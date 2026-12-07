@@ -64,7 +64,7 @@
   <label class="chk"><input type="checkbox" id="lines" checked> Geometry lines</label>
   <label class="chk"><input type="checkbox" id="dims"> Dimensions</label>
   <label class="chk" title="Solid circle: the rim/tyre crease as measured on the photo. Dashed circle: the measured tyre edge. Cross: the wheel centre used."><input type="checkbox" id="calib"> Rim calibration</label>
-  <label class="chk" title="A cartoon rider on each bike, built from standard body proportions for the height set below. Saddle at 0.883 × inseam from the BB, feet on 170 mm cranks, hands on the grips."><input type="checkbox" id="rider" checked> Rider</label>
+  <label class="chk" title="A cartoon rider on each bike, built from standard body proportions for the height set below. Saddle at 0.883 × inseam from the BB, feet on 170 mm cranks, hands on the grips."><input type="checkbox" id="rider"> Rider</label>
   <div class="ctl"><span>Rider height</span><input type="range" id="rh" min="1450" max="1950" step="10" value="1600"><span class="out" id="rhOut"></span></div>
   <div class="ctl" title="The visible crease is where the tyre meets the top of the rim's hook/flange, a few mm outside the ETRTO bead seat. 0 = treat the crease as exactly the ETRTO diameter."><span>Rim flange</span><input type="range" id="flange" min="0" max="8" step="0.5" value="6"><span class="out" id="flOut">6 mm</span></div>
   <div class="ctl" title="Height of the saddle top above the ground, the same on every bike. Fit puts the rider's saddle at her own fitted height on each bike (0.883 × inseam from the BB)."><span>Saddle height</span><input type="range" id="sh" min="650" max="1050" step="5" value="900"><span class="out" id="shOut"></span><span class="seg"><button id="fitBtn" aria-pressed="true">Fit</button></span></div>
@@ -107,7 +107,7 @@ const BIKES = [
   { key: 'gravis', short: 'Rockbros Gravis', color: '#ca8a04', op: 0.7, show: false },
   { key: 'rocky', short: 'Vello Rocky', color: '#0891b2', op: 0.7, show: false },
 ];
-const state = { align: 'rear', lines: true, dims: false, calib: false, rider: true, fit: true, rh: 1600, sh: 900, flange: 6 };
+const state = { align: 'rear', lines: true, dims: false, calib: false, rider: false, fit: true, rh: 1600, sh: 900, flange: 6 };
 const dataFor = b => b.key === 'brompton' ? DATA.brompton[b.bar] : DATA[b.key];
 
 function el(tag, attrs, parent) {
@@ -416,7 +416,7 @@ alignBox.addEventListener('click', e => {
 for (const id of ['lines', 'dims', 'calib', 'rider']) document.getElementById(id).addEventListener('change', e => { state[id] = e.target.checked; draw(); });
 const shOut = document.getElementById('shOut');
 const fitBtn = document.getElementById('fitBtn');
-const showSh = () => { shOut.textContent = state.fit && state.rider ? 'fitted' : state.sh + ' mm'; fitBtn.setAttribute('aria-pressed', state.fit); };
+const showSh = () => { shOut.textContent = state.fit && state.rider ? 'fitted' : state.sh + ' mm'; fitBtn.setAttribute('aria-pressed', state.fit && state.rider); };
 document.getElementById('sh').addEventListener('input', e => { state.sh = +e.target.value; state.fit = false; showSh(); draw(); });
 fitBtn.addEventListener('click', () => { state.fit = true; showSh(); draw(); });
 document.getElementById('rider').addEventListener('change', showSh);
