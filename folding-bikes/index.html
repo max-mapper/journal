@@ -38,6 +38,11 @@
   select { font: inherit; font-size: 13px; }
   label.chk { display: flex; gap: 6px; align-items: center; font-size: 13.5px; cursor: pointer; margin: 5px 0; }
   .out { font-variant-numeric: tabular-nums; font-size: 12.5px; }
+  .howto { background: #fff8db; border: 1px solid #ecd58a; border-radius: 8px; padding: 7px 10px 6px; margin: 2px 0 8px; font-size: 12px; line-height: 1.35; }
+  .howto summary { font-weight: 650; font-size: 12.5px; cursor: pointer; }
+  .howto[open] summary { margin-bottom: 3px; }
+  .howto ol { margin: 0; padding-left: 17px; }
+  .howto li { margin: 2px 0; }
   main { overflow-y: auto; height: 100vh; }
   .stage { height: 100vh; padding: 8px; position: relative; }
   .mode { position: absolute; top: 18px; left: 18px; z-index: 3; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.15); border-color: #b9bec5; }
@@ -122,6 +127,13 @@
   <div class="ctl" title="Height of the saddle top above the ground, the same on every bike. Moving it turns off the fitted height."><span>Saddle height</span><input type="range" id="sh" min="650" max="1050" step="5" value="900"><span class="out" id="shOut"></span></div>
   <div class="ctl" title="With Rider on, put her saddle on each bike's seatpost line by one of three common methods. LeMond: BB to saddle top = 0.883 × inseam. Hamley: pedal to saddle = 1.09 × inseam. Knee 30°: the height where her knee is bent 30° at its straightest (Holmes: 25–35°)."><span>Fit saddle</span><div class="seg" id="fitm"><button data-v="lemond">LeMond</button><button data-v="hamley">109%</button><button data-v="knee" aria-pressed="true">Knee 30°</button></div></div>
   <div class="ctl" title="Inside leg, floor to crotch, standing in socks. Until you move it, 0.47 × height."><span>Inseam</span><input type="range" id="ins" min="550" max="1000" step="5" value="752"><span class="out" id="insOut"></span></div>
+  <details class="howto"><summary>How to measure your cycling inseam</summary><ol>
+    <li>Take off your shoes and wear thin shorts, not jeans.</li>
+    <li>Stand with your back against a wall, feet about 15–20 cm (6–8 in) apart.</li>
+    <li>Pull a hardcover book up between your legs, spine up and level, as firmly as a saddle presses when you sit.</li>
+    <li>Mark the wall at the top of the book, step away and measure from the mark to the floor. A helper makes this easier.</li>
+    <li>Measure two or three times until you get the same number, then set the slider to it.</li>
+  </ol></details>
   <label class="chk" title="With Rider on: her leg at its straightest (dashed) with the knee bend, her torso angle from horizontal and her elbow bend. Fit checks are listed in the table."><input type="checkbox" id="fitAng" checked> Fit angles</label>
   </div>
   <div class="ctl" title="Put every View option back to its default (the bikes chosen and the Unfolded/Folded/3D mode stay as they are)."><span class="seg"><button id="resetView">Reset</button></span></div>
