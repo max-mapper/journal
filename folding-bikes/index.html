@@ -653,7 +653,11 @@ function drawStanding(g, x, gy, H) {
   // long hair behind the head and shoulders
   el('path', { d: `M${X(-0.068)} ${Y(0.9)} Q${X(-0.07)} ${Y(0.975)} ${X(0)} ${Y(0.972)} Q${X(0.07)} ${Y(0.975)} ${X(0.068)} ${Y(0.9)} L${X(0.072)} ${Y(0.82)} Q${X(0)} ${Y(0.8)} ${X(-0.072)} ${Y(0.82)}Z`, fill: hair }, g);
   line([-0.038, 0.04], [-0.034, 0.47], 0.05, leg); line([0.038, 0.04], [0.034, 0.47], 0.05, leg);
-  line([-0.065, 0.012], [-0.03, 0.012], 0.026, '#d8dee8'); line([0.03, 0.012], [0.065, 0.012], 0.026, '#d8dee8');
+  // shoes: dark uppers with a light sole and outline, so they show on the pale floor
+  for (const s of [-1, 1]) {
+    el('rect', { x: X(s > 0 ? 0.012 : -0.066), y: Y(0.04), width: 0.054 * H, height: 0.04 * H, rx: 0.018 * H, fill: '#3b4256', stroke: '#1f2430', 'stroke-width': 0.003 * H }, g);
+    el('rect', { x: X(s > 0 ? 0.01 : -0.068), y: Y(0.012), width: 0.058 * H, height: 0.012 * H, rx: 0.005 * H, fill: '#e8ebf0', stroke: '#1f2430', 'stroke-width': 0.003 * H }, g);
+  }
   line([-0.112, 0.79], [-0.122, 0.5], 0.032, skin); line([0.112, 0.79], [0.122, 0.5], 0.032, skin);
   el('rect', { x: X(-0.09), y: Y(0.82), width: 0.18 * H, height: 0.34 * H, rx: 0.04 * H, fill: shirt }, g);
   el('rect', { x: X(-0.075), y: Y(0.5), width: 0.15 * H, height: 0.05 * H, fill: leg }, g);
