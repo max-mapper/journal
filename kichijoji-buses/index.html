@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buses from Kichijoji Station / 吉祥寺駅から出るバス</title>
+<style>
+  :root {
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2328;
+    --muted: #5b6570;
+    --line: #dcd9d0;
+    --head: #eeece6;
+    --accent: #2f5d62;
+    --warn-bg: #fbf3e4;
+    --warn-line: #e0c58f;
+    --stop-bg: #f4e9e9;
+    --stop-line: #d8b2b2;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+      "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Noto Sans JP", sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1, h2, h3 { line-height: 1.3; margin: 0; }
+  h1 { font-size: 1.7rem; }
+  h2 { font-size: 1.35rem; margin-top: 44px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); }
+  h3 { font-size: 1.1rem; margin-top: 26px; }
+  h1 .ja, h2 .ja, h3 .ja { font-weight: 600; color: var(--muted); font-size: 0.8em; margin-top: 2px; }
+  p { margin: 10px 0; }
+  .ja { display: block; color: #3d4650; }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  a:hover { text-decoration-thickness: 2px; }
+  .date { color: var(--muted); margin-top: 8px; }
+
+  nav.toc {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 20px 0 8px;
+  }
+  nav.toc ol { margin: 6px 0 0; padding-left: 1.4em; }
+  nav.toc li { margin: 4px 0; }
+  nav.toc .ja { display: inline; color: var(--muted); margin-left: 6px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 16px 0;
+  }
+  .card h3 { margin-top: 0; }
+  .card.stopped { border-left: 5px solid var(--stop-line); }
+  .note {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-line);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 14px 0;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 10px;
+    background: var(--stop-bg);
+    border: 1px solid var(--stop-line);
+    vertical-align: middle;
+    margin-left: 6px;
+  }
+  dl.facts { display: grid; grid-template-columns: 11em 1fr; gap: 8px 14px; margin: 10px 0 4px; }
+  dl.facts dt { font-weight: 600; color: var(--muted); }
+  dl.facts dt .ja { font-weight: 500; }
+  dl.facts dd { margin: 0; }
+  dl.facts dd ul { margin: 0; padding-left: 1.1em; }
+  dl.facts dd li { margin: 2px 0; }
+
+  .tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 18px; }
+  table { border-collapse: collapse; width: 100%; background: var(--card); font-size: 0.93rem; }
+  th, td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: var(--head); font-weight: 600; }
+  th .ja { font-weight: 500; }
+  table.routes { min-width: 820px; }
+  table.routes col.c-stand { width: 4.5em; }
+  table.routes col.c-route { width: 7em; }
+  table.routes col.c-op { width: 8em; }
+  table.routes col.c-wd { width: 13em; }
+  table.routes col.c-we { width: 12em; }
+  td.stand, th.stand { text-align: center; white-space: nowrap; font-weight: 700; }
+  tr.group td { background: #f1efe9; font-weight: 600; }
+  .route { font-weight: 700; white-space: nowrap; }
+  .small { font-size: 0.86rem; color: var(--muted); }
+
+  ul.plain { padding-left: 1.2em; }
+  ul.plain li { margin: 8px 0; }
+  ul.sources { padding-left: 1.2em; }
+  ul.sources li { margin: 6px 0; word-break: break-all; }
+  ul.sources li .name { word-break: normal; }
+
+  footer { margin-top: 48px; color: var(--muted); font-size: 0.85rem; }
+
+  @media (max-width: 640px) {
+    body { font-size: 15px; }
+    h1 { font-size: 1.4rem; }
+    dl.facts { grid-template-columns: 1fr; gap: 2px; }
+    dl.facts dd { margin-bottom: 8px; }
+    th, td { padding: 6px 7px; }
+  }
+  @media print {
+    body { background: #fff; font-size: 10.5pt; }
+    main { max-width: none; padding: 0; }
+    nav.toc { display: none; }
+    @page { margin: 14mm; }
+    .note { break-inside: avoid; }
+    dl.facts dt, dl.facts dd { break-inside: avoid; }
+    .phone-only { display: none; }
+    tr { break-inside: avoid; }
+    h2, h3 { break-after: avoid; }
+    .tablewrap { overflow: visible; }
+    table.routes { min-width: 0; font-size: 9pt; }
+    table.routes col.c-wd, table.routes col.c-we { width: 10em; }
+    a { color: inherit; }
+    .card, .note { border-color: #999; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Buses from Kichijoji Station<span class="ja" lang="ja">吉祥寺駅から出るバス</span></h1>
+  <p class="date">Checked on 2026-12-08.<span class="ja" lang="ja">2026年12月8日に確認。</span></p>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <strong>Contents</strong> <span class="ja" lang="ja" style="display:inline;color:var(--muted)">目次</span>
+  <ol>
+    <li><a href="#about">About this report</a><span class="ja" lang="ja">この資料について</span></li>
+    <li><a href="#highway">Highway buses</a><span class="ja" lang="ja">高速バス</span></li>
+    <li><a href="#airport">Airport buses</a><span class="ja" lang="ja">空港バス</span></li>
+    <li><a href="#local">Local buses</a><span class="ja" lang="ja">路線バス</span></li>
+    <li><a href="#stands">Stand list</a><span class="ja" lang="ja">のりば一覧</span></li>
+    <li><a href="#ask">Ask before relying on it</a><span class="ja" lang="ja">使う前に確認すること</span></li>
+    <li><a href="#sources">Sources</a><span class="ja" lang="ja">出典</span></li>
+  </ol>
+</nav>
+
+<!-- 1 -->
+<section id="about">
+  <h2>1. About this report<span class="ja" lang="ja">1. この資料について</span></h2>
+  <p>This report lists the buses that leave Kichijoji Station: highway buses, airport buses and local buses.<span class="ja" lang="ja">吉祥寺駅から出るバスをまとめました。高速バス、空港バス、路線バスです。</span></p>
+  <p>For each bus it gives the operator, the stand, times, fare and how to book.<span class="ja" lang="ja">バスごとに、運行会社、のりば、時刻、運賃、予約方法を書いています。</span></p>
+  <p>The facts come from operator pages, timetables and route lists checked on 2026-12-08 (see <a href="#sources">Sources</a>). Departure counts are for one day.<span class="ja" lang="ja">内容は、2026年12月8日に確認した運行会社のページ、時刻表、系統一覧によります（7章「出典」）。発車本数は1日あたりです。</span></p>
+</section>
+
+<!-- 2 -->
+<section id="highway">
+  <h2>2. Highway buses<span class="ja" lang="ja">2. 高速バス</span></h2>
+
+  <div class="note">
+    <p><strong>No overnight bus leaves Kichijoji Station.</strong> Kanto Bus runs its overnight buses (Osaka/Nara, Toyokawa/Toyohashi, Akita and others) from Shinjuku.<span class="ja" lang="ja"><strong>吉祥寺駅から出る夜行バスはありません。</strong>関東バスの夜行バス（大阪・奈良、豊川・豊橋、秋田など）は新宿から出ます。</span></p>
+    <p>Booking sites list Kawaguchiko and Osaka buses under "Kichijoji". These buses board at 中央道三鷹 (Chuo-do Mitaka) and 中央道深大寺 (Chuo-do Jindaiji), not at Kichijoji Station.<span class="ja" lang="ja">予約サイトでは河口湖行きと大阪行きのバスが「吉祥寺」の欄に出ます。これらは中央道三鷹と中央道深大寺から乗るバスで、吉祥寺駅からは乗れません。</span></p>
+  </div>
+
+  <p>The highway bus stands are at the North Exit. From the JR Central Gate and North Exit, cross toward the shopping street, go straight, and turn right at the FamilyMart.<span class="ja" lang="ja">高速バスののりばは北口にあります。JRの中央改札・北口を出て、商店街の方へ横断歩道を渡り、まっすぐ進んでファミリーマートを右に曲がります。</span></p>
+
+  <!-- Kusatsu -->
+  <div class="card">
+    <h3>Kusatsu Onsen: 草津よいとこライナー<span class="ja" lang="ja">草津温泉：草津よいとこライナー</span></h3>
+    <dl class="facts">
+      <dt>Operator<span class="ja" lang="ja">運行会社</span></dt>
+      <dd>Kanto Bus and Kan-etsu Kotsu (joint). Runs every day since 2023-11-20.<span class="ja" lang="ja">関東バスと関越交通の共同運行。2023年11月20日から毎日運行。</span></dd>
+
+      <dt>Stand<span class="ja" lang="ja">のりば</span></dt>
+      <dd>North Exit stand 6.<span class="ja" lang="ja">北口6番のりば。</span></dd>
+
+      <dt>Stops<span class="ja" lang="ja">停留所</span></dt>
+      <dd>Kichijoji Station – Shibukawa Station (drop-off only) – Nakanojo-eki-iriguchi – Kusatsu Onsen Bus Terminal.<span class="ja" lang="ja">吉祥寺駅 – 渋川駅（降車のみ）– 中之条駅入口 – 草津温泉バスターミナル</span></dd>
+
+      <dt>Times<span class="ja" lang="ja">時刻</span></dt>
+      <dd>2 round trips a day (from 2025-12-01):
+        <ul>
+          <li>Kichijoji 7:10 → Kusatsu Onsen BT 11:00 (Kanto Bus)</li>
+          <li>Kichijoji 9:20 → Kusatsu Onsen BT 13:15 (Kan-etsu Kotsu)</li>
+          <li>Kusatsu 13:35 → Kichijoji 17:40</li>
+          <li>Kusatsu 16:25 → Kichijoji 20:20</li>
+        </ul>
+        <span class="ja" lang="ja">1日2往復（2025年12月1日から）：<br>
+          吉祥寺 7:10 → 草津温泉BT 11:00（関東バス）<br>
+          吉祥寺 9:20 → 草津温泉BT 13:15（関越交通）<br>
+          草津 13:35 → 吉祥寺 17:40<br>
+          草津 16:25 → 吉祥寺 20:20</span></dd>
+
+      <dt>Fare (adult)<span class="ja" lang="ja">運賃（大人）</span></dt>
+      <dd>Kusatsu Onsen: 3,800 yen one way, 7,200 yen round trip. Children half (1,900 / 3,600 yen). Shibukawa 2,600 yen, Nakanojo-eki-iriguchi 3,000 yen one way. Children under 6 need a child ticket to have a seat.
+        <span class="ja" lang="ja">草津温泉まで：片道3,800円、往復7,200円。小児は半額（1,900円／3,600円）。渋川駅まで片道2,600円、中之条駅入口まで片道3,000円。6歳未満の子どもも、座席を使うには小児の乗車券が必要です。</span></dd>
+
+      <dt>Booking<span class="ja" lang="ja">予約</span></dt>
+      <dd>All seats are reserved. Buy from 1 month before until 16:00 the day before, on 発車オーライネット (Hassha Orai Net, 5:00–26:00), or call the Kanto Bus seat center: 03-3386-5489. Pay by card, d払い, PayPay or at a convenience store. English booking: Japan Bus Online. If seats are free on the day, you can board without booking.
+        <span class="ja" lang="ja">全席指定制。乗車日の1か月前から前日16:00まで、発車オーライネット（5:00～26:00）で購入。電話は関東バス座席センター 03-3386-5489。支払いはカード、d払い、PayPay、コンビニ。英語での予約は Japan Bus Online。当日空席があれば予約なしで乗れます。</span></dd>
+
+      <dt>Official pages<span class="ja" lang="ja">公式ページ</span></dt>
+      <dd><a href="https://www.kanto-bus.co.jp/nightway/kusatsu.php">Kanto Bus: 草津よいとこライナー</a><br>
+          <a href="https://kan-etsu.net/pages/199/">Kan-etsu Kotsu: 草津温泉線</a>
+          <span class="ja" lang="ja">関東バス・関越交通の各ページ（上のリンク）</span></dd>
+    </dl>
+  </div>
+
+  <!-- TDR -->
+  <div class="card">
+    <h3>Tokyo Disney Resort direct bus<span class="ja" lang="ja">東京ディズニーリゾート直行バス</span></h3>
+    <dl class="facts">
+      <dt>Operator<span class="ja" lang="ja">運行会社</span></dt>
+      <dd>Kanto Bus, Seibu Bus, Keisei Bus Tokyo and Keisei Bus Chiba West (joint).<span class="ja" lang="ja">関東バス・西武バス・京成バス東京・京成バス千葉ウエストの4社共同運行。</span></dd>
+
+      <dt>Stand<span class="ja" lang="ja">のりば</span></dt>
+      <dd>North Exit stand 3.<span class="ja" lang="ja">北口3番のりば。</span></dd>
+
+      <dt>Times<span class="ja" lang="ja">時刻</span></dt>
+      <dd>Running with fewer trips. 3 trips each way:
+        <ul>
+          <li>Kichijoji 6:20 → Tokyo DisneySea 7:30 → Tokyo Disneyland 7:40</li>
+          <li>Kichijoji 6:55 → DisneySea 8:05 → Disneyland 8:15</li>
+          <li>Kichijoji 7:30 → DisneySea 8:40 → Disneyland 8:50</li>
+          <li>Back: DisneySea 18:55, 20:10, 21:05 → Kichijoji 20:15, 21:30, 22:25</li>
+        </ul>
+        About 70 minutes by expressway.
+        <span class="ja" lang="ja">便数を減らして運行中。片道3便：<br>
+          吉祥寺 6:20 → ディズニーシー 7:30 → ディズニーランド 7:40<br>
+          吉祥寺 6:55 → シー 8:05 → ランド 8:15<br>
+          吉祥寺 7:30 → シー 8:40 → ランド 8:50<br>
+          帰り：シー 18:55、20:10、21:05 発 → 吉祥寺 20:15、21:30、22:25 着<br>
+          高速道路経由で約70分。</span></dd>
+
+      <dt>Fare<span class="ja" lang="ja">運賃</span></dt>
+      <dd>Adult 1,500 yen, child 750 yen, one way.<span class="ja" lang="ja">大人1,500円、小児750円（片道）。</span></dd>
+
+      <dt>Booking<span class="ja" lang="ja">予約</span></dt>
+      <dd>Seats by reservation (予約定員制). Book online from 1 month before on 発車オーライネット or 高速バスドットコム. If seats are free, you can board without booking.
+        <span class="ja" lang="ja">予約定員制。1か月前から発車オーライネットまたは高速バスドットコムで予約。空席があれば予約なしで乗れます。</span></dd>
+
+      <dt>Official page<span class="ja" lang="ja">公式ページ</span></dt>
+      <dd><a href="https://www.kanto-bus.co.jp/express/">Kanto Bus: 吉祥寺～「東京ディズニーリゾート®」直行バス</a><span class="ja" lang="ja">関東バスのページ（上のリンク）</span></dd>
+    </dl>
+  </div>
+
+  <!-- Odaiba -->
+  <div class="card">
+    <h3>Odaiba / Ariake direct bus (湾01)<span class="ja" lang="ja">お台場直行バス（湾01）</span></h3>
+    <dl class="facts">
+      <dt>Operator<span class="ja" lang="ja">運行会社</span></dt>
+      <dd>Kanto Bus.<span class="ja" lang="ja">関東バス。</span></dd>
+
+      <dt>Stand<span class="ja" lang="ja">のりば</span></dt>
+      <dd>North Exit stand 2.<span class="ja" lang="ja">北口2番のりば。</span></dd>
+
+      <dt>Days<span class="ja" lang="ja">運行日</span></dt>
+      <dd>Weekends and holidays only.<span class="ja" lang="ja">土日・休日のみ。</span></dd>
+
+      <dt>Stops<span class="ja" lang="ja">停留所</span></dt>
+      <dd>Musashino depot – Kichijoji Station North Exit – Takaido Station – Grand Nikko Tokyo Daiba – Kokusai-tenjijo Station – Ariake Garden.<span class="ja" lang="ja">武蔵野営業所 – 吉祥寺駅北口 – 高井戸駅 – グランドニッコー東京 台場 – 国際展示場駅前 – 有明ガーデン</span></dd>
+
+      <dt>Times<span class="ja" lang="ja">時刻</span></dt>
+      <dd>2 trips each way:
+        <ul>
+          <li>Kichijoji 9:13 → Ariake Garden 10:40</li>
+          <li>Kichijoji 13:10 → Ariake Garden 14:45</li>
+          <li>Ariake Garden 11:15 → Kichijoji 12:55</li>
+          <li>Ariake Garden 17:50 → Kichijoji 19:30</li>
+        </ul>
+        About 90 minutes via the Shuto Expressway.
+        <span class="ja" lang="ja">片道2便：<br>
+          吉祥寺 9:13 → 有明ガーデン 10:40<br>
+          吉祥寺 13:10 → 有明ガーデン 14:45<br>
+          有明ガーデン 11:15 → 吉祥寺 12:55<br>
+          有明ガーデン 17:50 → 吉祥寺 19:30<br>
+          首都高経由で約90分。</span></dd>
+
+      <dt>Fare<span class="ja" lang="ja">運賃</span></dt>
+      <dd>Adult 880 yen, child 440 yen, one way. IC cards accepted.<span class="ja" lang="ja">大人880円、小児440円（片道）。ICカード可。</span></dd>
+
+      <dt>Booking<span class="ja" lang="ja">予約</span></dt>
+      <dd>No booking. First come, first served. When the bus is full, you cannot board.<span class="ja" lang="ja">予約不可。先着順。満席のときは乗れません。</span></dd>
+
+      <dt>Official page<span class="ja" lang="ja">公式ページ</span></dt>
+      <dd><a href="https://www.kanto-bus.co.jp/express/odaiba.php">Kanto Bus: 吉祥寺～お台場 直行バス</a><span class="ja" lang="ja">関東バスのページ（上のリンク）</span></dd>
+    </dl>
+  </div>
+
+  <!-- Hakkeijima -->
+  <div class="card stopped">
+    <h3>Yokohama Hakkeijima Sea Paradise direct bus <span class="badge">Winter break<span lang="ja"> 冬季運休</span></span><span class="ja" lang="ja">横浜・八景島シーパラダイス直行バス</span></h3>
+    <p><strong>Suspended for winter from Sat 2026-12-05 to Sun 2027-02-28.</strong><span class="ja" lang="ja"><strong>2026年12月5日（土）～2027年2月28日（日）は冬季運休。</strong></span></p>
+    <dl class="facts">
+      <dt>Operator<span class="ja" lang="ja">運行会社</span></dt>
+      <dd>Kanto Bus.<span class="ja" lang="ja">関東バス。</span></dd>
+
+      <dt>Stand<span class="ja" lang="ja">のりば</span></dt>
+      <dd>North Exit stand 2.<span class="ja" lang="ja">北口2番のりば。</span></dd>
+
+      <dt>Days<span class="ja" lang="ja">運行日</span></dt>
+      <dd>Weekends and holidays.<span class="ja" lang="ja">土日・休日。</span></dd>
+
+      <dt>Route<span class="ja" lang="ja">経路</span></dt>
+      <dd>Seibu-Yagisawa Station – Musashino depot – Kichijoji Station – Takaido Station – Hakkeijima.<span class="ja" lang="ja">西武柳沢駅 – 武蔵野営業所 – 吉祥寺駅 – 高井戸駅 – 八景島</span></dd>
+
+      <dt>Times<span class="ja" lang="ja">時刻</span></dt>
+      <dd>1 trip each way: Kichijoji 8:05 → Sea Paradise 9:35; Sea Paradise 16:00 → Kichijoji 17:50.<span class="ja" lang="ja">片道1便：吉祥寺 8:05 → シーパラダイス 9:35、シーパラダイス 16:00 → 吉祥寺 17:50。</span></dd>
+
+      <dt>Fare<span class="ja" lang="ja">運賃</span></dt>
+      <dd>Adult 1,600 yen, child 800 yen, one way.<span class="ja" lang="ja">大人1,600円、小児800円（片道）。</span></dd>
+
+      <dt>Booking<span class="ja" lang="ja">予約</span></dt>
+      <dd>Seat reservation on 発車オーライネット from 1 month before. If seats are free on the day, you can board and pay cash or PASMO.<span class="ja" lang="ja">座席予約制。1か月前から発車オーライネットで予約。当日空席があれば、現金・PASMOなどで乗れます。</span></dd>
+
+      <dt>Official page<span class="ja" lang="ja">公式ページ</span></dt>
+      <dd><a href="https://www.kanto-bus.co.jp/seapara-exp/">Kanto Bus: 吉祥寺～横浜・八景島シーパラダイス 直行バス</a><span class="ja" lang="ja">関東バスのページ（上のリンク）</span></dd>
+    </dl>
+  </div>
+
+  <!-- Ajinomoto -->
+  <div class="card stopped">
+    <h3>Ajinomoto Stadium event buses <span class="badge">Suspended<span lang="ja"> 運休中</span></span><span class="ja" lang="ja">味の素スタジアム直行便</span></h3>
+    <p>Odakyu Bus runs direct buses to Ajinomoto Stadium on event days. All are suspended because Odakyu cannot find enough drivers. The Kichijoji Station boarding point is marked 休止中 (suspended).<span class="ja" lang="ja">小田急バスはイベントの日に味の素スタジアムへの直行便を運行しています。乗務員が足りないため、すべて運休中です。吉祥寺駅の乗り場は「休止中」です。</span></p>
+    <p><a href="https://www.odakyubus.co.jp/regular/direct/ajinomoto.html">Odakyu Bus: 味の素スタジアム直行便</a><span class="ja" lang="ja">小田急バスのページ（上のリンク）</span></p>
+  </div>
+
+  <h3>Ticket office at the North Exit<span class="ja" lang="ja">北口の案内所</span></h3>
+  <p>Kanto Bus has an information office at the North Exit. It sells tickets and gives airport bus information. Open weekdays 8:00–20:00, weekends and holidays 11:00–18:00. Phone 0422-22-1801. (Hours from a j-bus article updated 2025-07-04.)<span class="ja" lang="ja">北口に関東バスの案内所があります。乗車券の販売と空港バスの案内をしています。営業は平日8:00～20:00、土日祝11:00～18:00。電話 0422-22-1801。（営業時間は2025年7月4日更新のバスレポ記事による）</span></p>
+</section>
+
+<!-- 3 -->
+<section id="airport">
+  <h2>3. Airport buses<span class="ja" lang="ja">3. 空港バス</span></h2>
+  <p>Both airport buses leave from stand 10 at the Central Exit, under the tracks. Kanto Bus calls it 吉祥寺駅(ガード下10番のりば). Odakyu Bus and Keisei Bus call it 吉祥寺駅中央口10番のりば.<span class="ja" lang="ja">空港バスはどちらも、線路の下の中央口10番のりばから出ます。関東バスは「吉祥寺駅(ガード下10番のりば)」、小田急バスと京成バスは「吉祥寺駅中央口10番のりば」と呼んでいます。</span></p>
+
+  <div class="card">
+    <h3>Haneda Airport (Terminals 1, 2, 3)<span class="ja" lang="ja">羽田空港（第1・第2・第3ターミナル）</span></h3>
+    <dl class="facts">
+      <dt>Operators<span class="ja" lang="ja">運行会社</span></dt>
+      <dd>Kanto Bus, Tokyo Airport Transportation (Limousine), Odakyu Bus and Keikyu Bus (joint).<span class="ja" lang="ja">関東バス・東京空港交通・小田急バス・京浜急行バスの4社共同運行。</span></dd>
+
+      <dt>Stand<span class="ja" lang="ja">のりば</span></dt>
+      <dd>Kichijoji: Central Exit stand 10. Haneda: Terminal 1 stop 9, Terminal 2 stop 10, Terminal 3 stop 4.<span class="ja" lang="ja">吉祥寺：中央口10番のりば。羽田：第1ターミナル9番、第2ターミナル10番、第3ターミナル4番のりば。</span></dd>
+
+      <dt>To Haneda<span class="ja" lang="ja">羽田行き</span></dt>
+      <dd>29 departures a day. First 4:45, last 21:50. Stops in order: T2, T1, T3. The last two buses (20:50, 21:50) skip T1. Example: 4:45 → T2 5:27, T1 5:32, T3 5:39.
+        <span class="ja" lang="ja">1日29便。始発4:45、最終21:50。羽田では第2→第1→第3の順に停車。最後の2便（20:50、21:50）は第1ターミナルに止まりません。例：4:45発 → 第2 5:27、第1 5:32、第3 5:39。</span></dd>
+
+      <dt>From Haneda<span class="ja" lang="ja">吉祥寺行き</span></dt>
+      <dd>28 departures a day. First leaves T3 at 5:55 (arrives Kichijoji 6:55). Last leaves T3 at 23:20 (arrives Kichijoji 24:20). Timetable revised 2024-10-01.
+        <span class="ja" lang="ja">1日28便。始発は第3ターミナル5:55発（吉祥寺6:55着）。最終は第3ターミナル23:20発（吉祥寺24:20着）。2024年10月1日改正の時刻表。</span></dd>
+
+      <dt>Journey time<span class="ja" lang="ja">所要時間</span></dt>
+      <dd>54–84 minutes (Odakyu Bus). Kanto Bus says about 45–90 minutes by expressway.<span class="ja" lang="ja">54～84分（小田急バス）。関東バスは高速道路経由で約45～90分としています。</span></dd>
+
+      <dt>Fare<span class="ja" lang="ja">運賃</span></dt>
+      <dd>Adult 1,700 yen, child 850 yen, one way (from 2026-04-01). Children under 6 also need a child ticket for a seat. Pay by IC card (PASMO etc.), cash, or contactless credit card (touch payment only on buses to Haneda). On board, bills of 2,000 yen or more cannot be changed.
+        <span class="ja" lang="ja">大人1,700円、小児850円（片道、2026年4月1日改定）。6歳未満の幼児も小児運賃で座席を確保します。支払いはPASMOなどの交通系ICカード、現金、クレジットカードのタッチ決済（タッチ決済は羽田行きのみ）。車内では2,000円以上の紙幣は両替できません。</span></dd>
+
+      <dt>Booking: to Haneda<span class="ja" lang="ja">予約：羽田行き</span></dt>
+      <dd>No booking. Board in queue order and pay on the bus. About 50 seats. When the seats are full, extra fold-down seats are used at the same fare. No standing.
+        <span class="ja" lang="ja">予約不要。並んだ順に乗り、車内で支払います。座席定員は約50名。正座席が満席のときは補助席（同額）を使います。立って乗ることはできません。</span></dd>
+
+      <dt>Booking: from Haneda<span class="ja" lang="ja">予約：吉祥寺行き</span></dt>
+      <dd>On the day, buy a ticket for a set departure at the Keikyu Bus ticket machines in the arrival lobby (IC card, credit card or cash). Or buy a mobile ticket on <a href="https://keikyubus.travel.navitime.com/">京急リムジンバス空席照会・ご予約サービス</a> (same day only). If you pay by IC card, tell the Terminal 3 ticket counter or the stop staff the time of your bus.
+        <span class="ja" lang="ja">乗車当日、羽田空港到着ロビーの京浜急行バス券売機で、乗る便を指定した乗車券を買います（ICカード・クレジットカード・現金）。スマホのモバイルチケットは「京急リムジンバス空席照会・ご予約サービス」で買えます（当日のみ）。ICカードで払う人は、第3ターミナルの乗車券カウンターかのりばの係員に乗る便の時刻を伝えます。</span></dd>
+
+      <dt>Official pages<span class="ja" lang="ja">公式ページ</span></dt>
+      <dd><a href="https://www.kanto-bus.co.jp/airport/">Kanto Bus: 空港連絡バス</a><br>
+          <a href="https://www.odakyubus.co.jp/airport/haneda/kitijyoji_haneda.html">Odakyu Bus: 吉祥寺駅→羽田空港</a><br>
+          <a href="https://www.odakyubus.co.jp/airport/haneda/haneda_kitijyoji.html">Odakyu Bus: 羽田空港→吉祥寺駅</a><br>
+          <a href="https://www.keikyu-bus.co.jp/en/airport/h-kichijyoji/">Keikyu Bus: Haneda Airport – Kichijoji Station (English)</a>
+          <span class="ja" lang="ja">関東バス・小田急バス・京浜急行バスの各ページ（上のリンク）</span></dd>
+    </dl>
+  </div>
+
+  <div class="card">
+    <h3>Narita Airport (Terminals 1, 2, 3)<span class="ja" lang="ja">成田空港（第1・第2・第3ターミナル）</span></h3>
+    <dl class="facts">
+      <dt>Operator<span class="ja" lang="ja">運行会社</span></dt>
+      <dd>Keisei Bus only. The route started again on 2026-03-16. Kanto Bus, Odakyu Bus and Limousine trips are still suspended, with no restart date. Enquiries: Keisei Bus Chiba East, Chiba-Higashi office, 047-433-3800.
+        <span class="ja" lang="ja">京成バスのみ。2026年3月16日に運行再開。関東バス・小田急バス・東京空港交通の便は運休中で、再開は未定。問い合わせ：京成バス千葉イースト 千葉東営業所 047-433-3800。</span></dd>
+
+      <dt>Stand<span class="ja" lang="ja">のりば</span></dt>
+      <dd>Kichijoji: Central Exit stand 10. Narita: Terminal 3 1F stop 11, Terminal 2 1F stop 10, Terminal 1 1F stop 8.<span class="ja" lang="ja">吉祥寺：中央口10番のりば。成田：第3ターミナル1階11番、第2ターミナル1階10番、第1ターミナル1階8番のりば。</span></dd>
+
+      <dt>Times<span class="ja" lang="ja">時刻</span></dt>
+      <dd>Every day, 2 round trips:
+        <ul>
+          <li>Kichijoji 6:10 → T3 8:02, T2 8:05, T1 8:10</li>
+          <li>Kichijoji 13:30 → T3 15:22, T2 15:25, T1 15:30</li>
+          <li>T3 9:35, T2 9:40, T1 9:45 → Kichijoji 11:40</li>
+          <li>T3 17:00, T2 17:05, T1 17:10 → Kichijoji 19:05</li>
+        </ul>
+        About 120 minutes.
+        <span class="ja" lang="ja">毎日2往復：<br>
+          吉祥寺 6:10 → 第3 8:02、第2 8:05、第1 8:10<br>
+          吉祥寺 13:30 → 第3 15:22、第2 15:25、第1 15:30<br>
+          第3 9:35、第2 9:40、第1 9:45 → 吉祥寺 11:40<br>
+          第3 17:00、第2 17:05、第1 17:10 → 吉祥寺 19:05<br>
+          所要時間は約120分。</span></dd>
+
+      <dt>Fare<span class="ja" lang="ja">運賃</span></dt>
+      <dd>Adult 3,700 yen, child 1,850 yen. A preschool child who uses a seat alone pays the child fare.<span class="ja" lang="ja">大人3,700円、小児1,850円。小学校入学前の子どもが一人で座席を使う場合は小児運賃が必要です。</span></dd>
+
+      <dt>Booking: to Narita<span class="ja" lang="ja">予約：成田行き</span></dt>
+      <dd>Reservation-based, free seating. Tickets go on sale at 10:00 one month before (same date of the previous month), until the day before. Buy at the Odakyu Bus counters (吉祥寺北口案内所, 三鷹案内所) or online on 発車オーライネット (5:00–26:00; mobile ticket or convenience-store payment). Ticket holders board first. Without a ticket, you can board if seats are left and pay cash on the bus. Tickets are collected on boarding. Without your ticket, you pay the fare again.
+        <span class="ja" lang="ja">予約定員制（自由席）。乗車券は1か月前（前月同日）の10:00から前日まで発売。小田急バスの吉祥寺北口案内所・三鷹案内所、または発車オーライネット（5:00～26:00、モバイルチケットかコンビニ決済）で買えます。予約済みの人から先に乗ります。乗車券がなくても空席があれば乗れ、車内で現金で払います。乗車券は乗るときに回収します。乗車券を持っていないと、もう一度運賃を払います。</span></dd>
+
+      <dt>Booking: from Narita<span class="ja" lang="ja">予約：吉祥寺行き</span></dt>
+      <dd>On the day, buy a ticket for a set departure at the bus ticket counter in Narita Airport. Booking ahead is only for buses to Narita.<span class="ja" lang="ja">乗車当日、成田空港内のバスチケットカウンターで、乗る便を指定した乗車券を買います。事前予約は成田行きのみです。</span></dd>
+
+      <dt>Official pages<span class="ja" lang="ja">公式ページ</span></dt>
+      <dd><a href="https://www.keiseibus.co.jp/express-bus/90109-2/">Keisei Bus: 成田空港 ～ 吉祥寺駅</a><br>
+          <a href="https://www.keiseibus.co.jp/wp-content/uploads/2026/03/f7f6f6a4afe8168833ee4c23720cd0fa.pdf">Keisei Bus: timetable PDF (from 2026-03-16)</a><br>
+          <a href="https://www.kanto-bus.co.jp/news/detail.php?id=2DACA9X">Kanto Bus: 吉祥寺駅〜成田空港線 運行再開について</a><br>
+          <a href="https://www.odakyubus.co.jp/airport/narita/kitijyoji_narita.html">Odakyu Bus: 吉祥寺駅→成田空港（予約定員制）</a>
+          <span class="ja" lang="ja">京成バス・関東バス・小田急バスの各ページ（上のリンク）</span></dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="local">
+  <h2>4. Local buses<span class="ja" lang="ja">4. 路線バス</span></h2>
+  <p class="small phone-only">On a phone, swipe the tables sideways.<span class="ja" lang="ja">スマホでは表を横にスクロールしてください。</span></p>
+  <p>Counts are departures from Kichijoji on timetables read on 2026-12-08. "~" means about. Times are first – last.<span class="ja" lang="ja">本数は2026年12月8日に見た時刻表での吉祥寺発の本数です。「~」は「約」。時刻は始発～最終です。</span></p>
+  <p>Late-night buses (深夜バス) charge double fare.<span class="ja" lang="ja">深夜バスは倍額運賃です。</span></p>
+
+  <h3>North Exit (北口): Kanto Bus, Seibu Bus, Mubus<span class="ja" lang="ja">北口：関東バス、西武バス、ムーバス</span></h3>
+  <div class="tablewrap">
+  <table class="routes">
+    <colgroup><col class="c-stand"><col class="c-route"><col class="c-op"><col><col class="c-wd"><col class="c-we"></colgroup>
+    <thead>
+      <tr>
+        <th class="stand">Stand<span class="ja" lang="ja">のりば</span></th>
+        <th>Route<span class="ja" lang="ja">系統</span></th>
+        <th>Operator<span class="ja" lang="ja">運行会社</span></th>
+        <th>Destination and main stops<span class="ja" lang="ja">行先・主な経由地</span></th>
+        <th>Weekday<span class="ja" lang="ja">平日</span></th>
+        <th>Sat / Sun-hol<span class="ja" lang="ja">土 / 日祝</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="stand" rowspan="3">0</td>
+        <td class="route">Route 1<span class="ja" lang="ja">1号路線</span></td>
+        <td>Mubus<span class="ja" lang="ja">ムーバス</span></td>
+        <td>吉祥寺東循環 (east loop): via Honjuku Elementary School, Kichijo Girls' School, Shoan 3-chome Kita, Minamicho 3-chome<span class="ja" lang="ja">吉祥寺東循環：本宿小学校、吉祥女子中・高校前、松庵三丁目北、南町三丁目 経由</span></td>
+        <td class="num">Every 20 min, 8:00–19:00 (34)<span class="ja" lang="ja">20分間隔 8:00～19:00（34便）</span></td>
+        <td>Same every day<span class="ja" lang="ja">毎日同じ</span></td>
+      </tr>
+      <tr>
+        <td class="route">Route 2<span class="ja" lang="ja">2号路線</span></td>
+        <td>Mubus<span class="ja" lang="ja">ムーバス</span></td>
+        <td>吉祥寺北西循環 (northwest loop): via Musashino Hachimangu, Aoba Park, Sawayaka Park, Keyaki Community Center, Fuso-dori. Some late trips end at けやき並木.<span class="ja" lang="ja">吉祥寺北西循環：武蔵野八幡宮、青葉公園入口、さわやか公園、けやきコミセン、扶桑通り 経由。遅い時間の一部はけやき並木止まり。</span></td>
+        <td class="num">Every 15 min, 8:03–19:48<span class="ja" lang="ja">15分間隔 8:03～19:48</span></td>
+        <td>Every 12 min most of the day, 8:03–19:48<span class="ja" lang="ja">日中ほぼ12分間隔 8:03～19:48</span></td>
+      </tr>
+      <tr>
+        <td class="route">Route 6<span class="ja" lang="ja">6号路線</span></td>
+        <td>Mubus<span class="ja" lang="ja">ムーバス</span></td>
+        <td>三鷹・吉祥寺循環: 5.2 km, 30-min loop from Mitaka Station North Exit, toward 吉祥寺西コミセン and 武蔵野警察署. Kichijoji stops: 吉祥寺駅北口, 吉祥寺駅南口, 吉祥寺駅前交差点.<span class="ja" lang="ja">三鷹・吉祥寺循環：三鷹駅北口発着、1周5.2km・30分。吉祥寺西コミセン、武蔵野警察署方面。吉祥寺の停留所：吉祥寺駅北口、吉祥寺駅南口、吉祥寺駅前交差点。</span></td>
+        <td class="num">Every 20 min<span class="ja" lang="ja">20分間隔</span></td>
+        <td>—</td>
+      </tr>
+
+      <tr>
+        <td class="stand" rowspan="5">1</td>
+        <td class="route">吉54</td>
+        <td>Kanto Bus<span class="ja" lang="ja">関東バス</span></td>
+        <td>Musashino City Hall, via Seikei Gakuen-mae<span class="ja" lang="ja">武蔵野市役所（成蹊学園前 経由）</span></td>
+        <td class="num">0</td>
+        <td>7 / 7 (08:20–15:12)</td>
+      </tr>
+      <tr>
+        <td class="route">吉55</td>
+        <td>Kanto Bus<span class="ja" lang="ja">関東バス</span></td>
+        <td>Yagisawa Station, via Musashino City Hall<span class="ja" lang="ja">柳沢駅（武蔵野市役所 経由）</span></td>
+        <td class="num">0</td>
+        <td>1 / 1 (09:00)</td>
+      </tr>
+      <tr>
+        <td class="route">吉73</td>
+        <td>Kanto Bus<span class="ja" lang="ja">関東バス</span></td>
+        <td>Mukodaicho 5-chome, via Musashino University. Through variant 吉73/境12-1 to Inari Jinja-mae.<span class="ja" lang="ja">向台町五丁目（武蔵野大学 経由）。直通の吉73／境12-1は稲荷神社前方面。</span></td>
+        <td class="num">~46 (06:39–22:16)</td>
+        <td>85 / 76 (06:49–22:16)</td>
+      </tr>
+      <tr>
+        <td class="route">吉74</td>
+        <td>Kanto Bus<span class="ja" lang="ja">関東バス</span></td>
+        <td>Sekimae Nishi Koen, some via Musashino University<span class="ja" lang="ja">関前西公園（一部 武蔵野大学 経由）</span></td>
+        <td class="num">2 (22:30, late-night 23:11)<span class="ja" lang="ja">2（22:30、深夜23:11）</span></td>
+        <td>4 / 1 (late-night 23:10)<span class="ja" lang="ja">4 / 1（深夜23:10）</span></td>
+      </tr>
+      <tr>
+        <td class="route">吉75</td>
+        <td>Kanto Bus<span class="ja" lang="ja">関東バス</span></td>
+        <td>Vie Garden Nishi-Tokyo, via Musashino University<span class="ja" lang="ja">ヴィーガーデン西東京（武蔵野大学 経由）</span></td>
+        <td class="num">~40 (07:05–21:12)</td>
+        <td>6 / 6 (10:40–17:40)</td>
+      </tr>
+
+      <tr>
+        <td class="stand" rowspan="5">2</td>
+        <td class="route">吉50</td>
+        <td>Kanto Bus<span class="ja" lang="ja">関東バス</span></td>
+        <td>Seikei Gakuen (school route, also 直行 express). No buses in school holidays.<span class="ja" lang="ja">成蹊学園（通学路線、直行便もあり）。学休期間は運休。</span></td>
+        <td class="num">33 (07:11–16:22)</td>
+        <td>4 (07:15–08:45) / 0</td>
+      </tr>
+      <tr>
+        <td class="route">吉51</td>
+        <td>Kanto Bus<span class="ja" lang="ja">関東バス</span></td>
+        <td>Musashino depot, via Seikei Gakuen-mae<span class="ja" lang="ja">武蔵野営業所（成蹊学園前 経由）</span></td>
+        <td class="num">~14 (09:04 – late-night 23:49)<span class="ja" lang="ja">~14（09:04～深夜23:49）</span></td>
+        <td>6 / 6 (11:32–22:32)</td>
+      </tr>
+      <tr>
+        <td class="route">吉53</td>
+        <td>Kanto Bus<span class="ja" lang="ja">関東バス</span></td>
+        <td>Yagisawa Station, via Midoricho 2-chome<span class="ja" lang="ja">柳沢駅（緑町二丁目 経由）</span></td>
+        <td class="num">~110 (06:01–23:25; late-night 23:03, 23:25)<span class="ja" lang="ja">~110（06:01～23:25、深夜 23:03・23:25）</span></td>
+        <td>99 / 99 (06:15–23:25)</td>
+      </tr>
+      <tr>
+        <td class="route">湾01</td>
+        <td>Kanto Bus<span class="ja" lang="ja">関東バス</span></td>
+        <td>Odaiba / Ariake Garden direct bus. See <a href="#highway">section 2</a>.<span class="ja" lang="ja">お台場直行バス（有明ガーデン）。2章を参照。</span></td>
+        <td class="num">0</td>
+        <td>2 / 2</td>
+      </tr>
+      <tr>
+        <td class="route">—</td>
+        <td>Kanto Bus<span class="ja" lang="ja">関東バス</span></td>
+        <td>Hakkeijima Sea Paradise direct bus. Winter break to 2027-02-28.<span class="ja" lang="ja">八景島シーパラダイス直行バス。2027年2月28日まで冬季運休。</span></td>
+        <td class="num">0</td>
+        <td>Suspended<span class="ja" lang="ja">運休中</span></td>
+      </tr>
+
+      <tr>
+        <td class="stand" rowspan="4">3</td>
+        <td class="route">吉80</td>
+        <td>Kanto Bus<span class="ja" lang="ja">関東バス</span></td>
+        <td>Ome-kaido depot, via Tokyo Joshidai-mae<span class="ja" lang="ja">青梅街道営業所（東京女子大前 経由）</span></td>
+        <td class="num">1 (11:06)</td>
+        <td>0 / 0</td>
+      </tr>
+      <tr>
+        <td class="route">吉81</td>
+        <td>Kanto Bus<span class="ja" lang="ja">関東バス</span></td>
+        <td>Kami-Shakujii Station, via Tokyo Joshidai-mae<span class="ja" lang="ja">上石神井駅（東京女子大前 経由）</span></td>
+        <td class="num">~35 (09:02–21:12)</td>
+        <td>42 / 42 (09:01–21:32)</td>
+      </tr>
+      <tr>
+        <td class="route">西10</td>
+        <td>Kanto Bus<span class="ja" lang="ja">関東バス</span></td>
+        <td>Nishi-Ogikubo Station, via Tokyo Joshidai-mae. Variant 西10/西01 to Ome-kaido depot.<span class="ja" lang="ja">西荻窪駅（東京女子大前 経由）。西10／西01は青梅街道営業所方面。</span></td>
+        <td class="num">~75 (06:26–20:34)</td>
+        <td>54 / 54 (06:30–20:53)</td>
+      </tr>
+      <tr>
+        <td class="route">—</td>
+        <td>Kanto Bus, Seibu Bus and others<span class="ja" lang="ja">関東バス・西武バスほか</span></td>
+        <td>Tokyo Disney Resort direct bus. See <a href="#highway">section 2</a>.<span class="ja" lang="ja">東京ディズニーリゾート直行バス。2章を参照。</span></td>
+        <td class="num" colspan="2">3 trips each way<span class="ja" lang="ja">片道3便</span></td>
+      </tr>
+
+      <tr>
+        <td class="stand" rowspan="3">4</td>
+        <td class="route">吉61-1</td>
+        <td>Seibu Bus<span class="ja" lang="ja">西武バス</span></td>
+        <td>Niiza-Sakae<span class="ja" lang="ja">新座栄</span></td>
+        <td class="num">109</td>
+        <td>97 / 93</td>
+      </tr>
+      <tr>
+        <td class="route">吉61</td>
+        <td>Seibu Bus<span class="ja" lang="ja">西武バス</span></td>
+        <td>Tomin Noen Sekonic (evening only)<span class="ja" lang="ja">都民農園セコニック（夜のみ）</span></td>
+        <td class="num">9 (18:27–22:27)</td>
+        <td>8 (18:30–23:17) / 3 (20:09–23:12)</td>
+      </tr>
+      <tr>
+        <td class="route">吉62-1<br>吉62</td>
+        <td>Seibu Bus<span class="ja" lang="ja">西武バス</span></td>
+        <td>吉62-1: Oizumi-gakuen Station South Exit. 吉62: Seibu Shako-mae. Late-night (深夜) buses to Oizumi-gakuen Station South Exit.<span class="ja" lang="ja">吉62-1：大泉学園駅南口。吉62：西武車庫前。深夜バスは大泉学園駅南口行き。</span></td>
+        <td class="num">~67 in all: 吉62-1 55 (06:41–23:24); 吉62 4 (08:34–19:57); late-night 8 (23:38–24:58)<span class="ja" lang="ja">計~67：吉62-1 55（06:41～23:24）、吉62 4（08:34～19:57）、深夜 8（23:38～24:58）</span></td>
+        <td>56 / 41 (吉62-1 50 / 39; late-night 6 / 2)<span class="ja" lang="ja">56 / 41（吉62-1 50 / 39、深夜 6 / 2）</span></td>
+      </tr>
+
+      <tr>
+        <td class="stand">5</td>
+        <td class="route">吉63</td>
+        <td>Seibu Bus<span class="ja" lang="ja">西武バス</span></td>
+        <td>Hoya Station South Exit, via Yagisawa-eki-dori<span class="ja" lang="ja">保谷駅南口（柳沢駅通り 経由）</span></td>
+        <td class="num">~50 (06:35–23:10)</td>
+        <td>45 / 45 (06:35–22:52)</td>
+      </tr>
+
+      <tr>
+        <td class="stand" rowspan="2">6</td>
+        <td class="route">中36<br><span class="small">(中35/36)</span></td>
+        <td>Kanto Bus<span class="ja" lang="ja">関東バス</span></td>
+        <td>Nakano Station, via Itsukaichi-kaido depot<span class="ja" lang="ja">中野駅（五日市街道営業所 経由）</span></td>
+        <td class="num">~63 (07:00–21:55)</td>
+        <td>65 / 65 (07:00–21:53)</td>
+      </tr>
+      <tr>
+        <td class="route">—</td>
+        <td>Kanto Bus, Kan-etsu Kotsu<span class="ja" lang="ja">関東バス・関越交通</span></td>
+        <td>Kusatsu Onsen (草津よいとこライナー). See <a href="#highway">section 2</a>.<span class="ja" lang="ja">草津温泉（草津よいとこライナー）。2章を参照。</span></td>
+        <td class="num">2 (7:10, 9:20)</td>
+        <td>2 / 2</td>
+      </tr>
+
+      <tr>
+        <td class="stand">7</td>
+        <td class="route">吉60 group<span class="ja" lang="ja">吉60 他</span></td>
+        <td>Seibu Bus<span class="ja" lang="ja">西武バス</span></td>
+        <td>吉60: Narimasu-cho, via Shakujii-koen Station. Short runs: 吉60-1 Seibu Shako-mae (via Kami-Shakujii Station), 吉60-2 Yahara 3-chome, 吉60-3 Shakujii-koen Station North Exit, 吉60-5 Tateno-bashi.<span class="ja" lang="ja">吉60：成増町（石神井公園駅 経由）。区間便：吉60-1 西武車庫前（上石神井駅 経由）、吉60-2 谷原三丁目、吉60-3 石神井公園駅北口、吉60-5 立野橋。</span></td>
+        <td class="num">~55 in all (06:30–22:30); 吉60 42 (06:30–21:20)<span class="ja" lang="ja">計~55（06:30～22:30）、うち吉60 42（06:30～21:20）</span></td>
+        <td>49 / 49 (吉60 37 / 37)<span class="ja" lang="ja">49 / 49（吉60 37 / 37）</span></td>
+      </tr>
+
+      <tr>
+        <td class="stand" rowspan="2">8</td>
+        <td class="route">吉64</td>
+        <td>Seibu Bus<span class="ja" lang="ja">西武バス</span></td>
+        <td>Hana-Koganei Station<span class="ja" lang="ja">花小金井駅</span></td>
+        <td class="num">~37 (07:00–21:38)</td>
+        <td>39 (07:25–22:20) / 36 (07:42–21:20)</td>
+      </tr>
+      <tr>
+        <td class="route">吉66</td>
+        <td>Seibu Bus<span class="ja" lang="ja">西武バス</span></td>
+        <td>Hoya Station South Exit, via Higashi-Fushimi Station<span class="ja" lang="ja">保谷駅南口（東伏見駅 経由）</span></td>
+        <td class="num">~29 (07:04–21:31)</td>
+        <td>28 / 28 (07:19–21:06)</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small">Mubus fare: 100 yen; preschool children free. PASMO and Suica accepted. Silver Pass and route-bus commuter passes not accepted. Small buses, about 30 passengers.<span class="ja" lang="ja">ムーバス運賃：100円（未就学児は無料）。PASMO・Suica可。シルバーパスと路線バスの定期券は使えません。小型バスで定員約30名。</span></p>
+
+  <h3>South Exit (南口): Odakyu Bus<span class="ja" lang="ja">南口：小田急バス</span></h3>
+  <div class="tablewrap">
+  <table class="routes">
+    <colgroup><col class="c-stand"><col class="c-route"><col class="c-op"><col><col class="c-wd"><col class="c-we"></colgroup>
+    <thead>
+      <tr>
+        <th class="stand">Stand<span class="ja" lang="ja">のりば</span></th>
+        <th>Route<span class="ja" lang="ja">系統</span></th>
+        <th>Operator<span class="ja" lang="ja">運行会社</span></th>
+        <th>Destination and main stops<span class="ja" lang="ja">行先・主な経由地</span></th>
+        <th>Weekday<span class="ja" lang="ja">平日</span></th>
+        <th>Sat / Sun-hol<span class="ja" lang="ja">土 / 日祝</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="stand" rowspan="2">2</td>
+        <td class="route">吉02</td>
+        <td>Odakyu Bus<span class="ja" lang="ja">小田急バス</span></td>
+        <td>Chitose-Karasuyama Station North Exit, via Shinkawa and Shimohonjuku; some end at Shimohonjuku<span class="ja" lang="ja">千歳烏山駅北口（新川・下本宿 経由）、一部は下本宿止まり</span></td>
+        <td class="num">~95 (05:49–23:37; late-night 23:16, 23:37)<span class="ja" lang="ja">~95（05:49～23:37、深夜 23:16・23:37）</span></td>
+        <td>84 / 81 (05:55–23:20)</td>
+      </tr>
+      <tr>
+        <td class="route">吉12</td>
+        <td>Odakyu Bus<span class="ja" lang="ja">小田急バス</span></td>
+        <td>Kitano, via Mitakadai Danchi<span class="ja" lang="ja">北野（三鷹台団地 経由）</span></td>
+        <td class="num">~28 (06:05–21:52)</td>
+        <td>27 / 27 (06:05–21:52)</td>
+      </tr>
+
+      <tr>
+        <td class="stand" rowspan="3">3</td>
+        <td class="route">吉01</td>
+        <td>Odakyu Bus<span class="ja" lang="ja">小田急バス</span></td>
+        <td>Osawa, via Mitaka City Hall; or via Osawa to Iguchi-shinden or Musashi-Sakai Station South Exit. Late-night trips to Osawa.<span class="ja" lang="ja">大沢（三鷹市役所前 経由）、または大沢経由で井口新田・武蔵境駅南口。深夜便は大沢行き。</span></td>
+        <td class="num">—</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td class="route">吉07</td>
+        <td>Odakyu Bus<span class="ja" lang="ja">小田急バス</span></td>
+        <td>Mitaka Station, via Mitaka City Hall. Late-night trips too.<span class="ja" lang="ja">三鷹駅（三鷹市役所前 経由）。深夜便もあり。</span></td>
+        <td class="num">—</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td class="route">吉15</td>
+        <td>Odakyu Bus<span class="ja" lang="ja">小田急バス</span></td>
+        <td>Loop back to Kichijoji Station, via MCC Mitaka Building and Shimorenjaku 6-chome (Shinkawa). 2 trips end at the Central Exit drop-off.<span class="ja" lang="ja">吉祥寺駅へ戻る循環（MCC三鷹ビル、下連雀六丁目、新川 経由）。2便は吉祥寺駅中央口（降車場）止まり。</span></td>
+        <td class="num">11, mornings only (05:14–08:35)<span class="ja" lang="ja">11（朝のみ 05:14～08:35）</span></td>
+        <td>0 / 0</td>
+      </tr>
+
+      <tr>
+        <td class="stand">4</td>
+        <td class="route">吉06</td>
+        <td>Odakyu Bus<span class="ja" lang="ja">小田急バス</span></td>
+        <td>Chofu Station North Exit, via Mitaka City Hall, Nozaki and Jindai Botanical Gardens; 1 late bus ends at Jindai Botanical Gardens<span class="ja" lang="ja">調布駅北口（三鷹市役所前・野崎・神代植物公園前 経由）、夜の1便は神代植物公園前止まり</span></td>
+        <td class="num">~73 (05:50–21:50)</td>
+        <td>70 / 70 (05:50–21:48)</td>
+      </tr>
+
+      <tr>
+        <td class="stand">5</td>
+        <td class="route">吉13</td>
+        <td>Odakyu Bus<span class="ja" lang="ja">小田急バス</span></td>
+        <td>Kyorin University Inokashira Campus (also non-stop 直行), via Shimorenjaku; some end at Mure Danchi / Mitaka East<span class="ja" lang="ja">杏林大学井の頭キャンパス（直行便もあり、下連雀 経由）、一部は牟礼団地・三鷹イースト前止まり</span></td>
+        <td class="num">~106 (05:50–23:31; late-night 23:31)<span class="ja" lang="ja">~106（05:50～23:31、深夜 23:31）</span></td>
+        <td>82 / 69 (05:50–22:58)</td>
+      </tr>
+
+      <tr>
+        <td class="stand" rowspan="2">6</td>
+        <td class="route">吉04</td>
+        <td>Odakyu Bus<span class="ja" lang="ja">小田急バス</span></td>
+        <td>Jindaiji, or short to Nogaya. Late-night trips to Nogaya.<span class="ja" lang="ja">深大寺、または野ヶ谷止まり。深夜便は野ヶ谷行き。</span></td>
+        <td class="num">~81 (06:00–00:00; 5 late-night 23:03–00:00)<span class="ja" lang="ja">~81（06:00～00:00、深夜5便 23:03～00:00）</span></td>
+        <td>68 / 68 (06:13–23:35 / 23:30)</td>
+      </tr>
+      <tr>
+        <td class="route">吉05</td>
+        <td>Odakyu Bus<span class="ja" lang="ja">小田急バス</span></td>
+        <td>Chofu Station North Exit, via Kyorin University Hospital and Nogaya<span class="ja" lang="ja">調布駅北口（杏林大学病院前・野ヶ谷 経由）</span></td>
+        <td class="num">2 (07:17, 19:06)</td>
+        <td>2 (07:20, 19:11) / 2 (07:20, 18:11)</td>
+      </tr>
+
+      <tr>
+        <td class="stand">7</td>
+        <td class="route">吉03</td>
+        <td>Odakyu Bus<span class="ja" lang="ja">小田急バス</span></td>
+        <td>Sengawa, via Kyorin University Hospital; some end at Shinkawa Danchi Chuo. Late-night trip to Shinkawa Danchi Chuo.<span class="ja" lang="ja">仙川（杏林大学病院前 経由）、一部は新川団地中央止まり。深夜便は新川団地中央行き。</span></td>
+        <td class="num">~96 (05:37–23:15; late-night 23:15)<span class="ja" lang="ja">~96（05:37～23:15、深夜 23:15）</span></td>
+        <td>70 / 67 (05:36–22:25)</td>
+      </tr>
+
+      <tr>
+        <td class="stand">8</td>
+        <td class="route">吉14</td>
+        <td>Odakyu Bus (alone since 2024-12-16)<span class="ja" lang="ja">小田急バス（2024年12月16日から単独運行）</span></td>
+        <td>Chofu Station North Exit, via Mitaka City Hall, Yakumodai and Koken-mae; 2 late buses end at Nishihara. Weekend buses run via Koshu-kaido (Route 20).<span class="ja" lang="ja">調布駅北口（三鷹市役所・八雲台・航研前 経由）、夜の2便は西原止まり。土日祝は甲州街道（国道20号線）経由。</span></td>
+        <td class="num">~47 (05:28–22:40)</td>
+        <td>46 / 46 (05:42–21:00)</td>
+      </tr>
+
+      <tr>
+        <td class="stand">11</td>
+        <td class="route">—</td>
+        <td>Odakyu Bus<span class="ja" lang="ja">小田急バス</span></td>
+        <td>Kichijoji depot (吉祥寺営業所前), short run<span class="ja" lang="ja">吉祥寺営業所前（短い区間）</span></td>
+        <td class="num">~139 (07:14–20:59)</td>
+        <td>151 (07:42–20:51) / 137 (07:50–20:58)</td>
+      </tr>
+
+      <tr>
+        <td class="stand">12</td>
+        <td class="route">Route 6<span class="ja" lang="ja">6号路線</span></td>
+        <td>Mubus<span class="ja" lang="ja">ムーバス</span></td>
+        <td>三鷹・吉祥寺循環, toward 武蔵野警察署前 (stop 吉祥寺駅南口)<span class="ja" lang="ja">三鷹・吉祥寺循環、武蔵野警察署前方面（吉祥寺駅南口停留所）</span></td>
+        <td class="num">Every 20 min<span class="ja" lang="ja">20分間隔</span></td>
+        <td>—</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Late-night buses (深夜)<span class="ja" lang="ja">深夜バス</span></h3>
+  <p>All late-night buses charge double fare.<span class="ja" lang="ja">深夜バスはすべて倍額運賃です。</span></p>
+  <ul class="plain">
+    <li>Kanto Bus 吉53 (North Exit 2): 23:03 and 23:25, every day. 吉51 (North Exit 2): last bus 23:49 on weekdays. 吉74 (North Exit 1): 23:11 weekdays, 23:10 Sat and Sun-hol.
+      <span class="ja" lang="ja">関東バス 吉53（北口2番）：毎日 23:03・23:25。吉51（北口2番）：平日最終 23:49。吉74（北口1番）：平日 23:11、土・日祝 23:10。</span></li>
+    <li>Seibu Bus 吉62-1 深夜 to Oizumi-gakuen Station South Exit (North Exit 4): weekdays 8 buses (23:38, 23:50, then 24:03–24:58); Sat 6 (23:40–24:55); holidays 2 (23:40, 23:55).
+      <span class="ja" lang="ja">西武バス 深夜 吉62-1 大泉学園駅南口行き（北口4番）：平日8便（23:38、23:50、24:03～24:58）、土曜6便（23:40～24:55）、休日2便（23:40、23:55）。</span></li>
+    <li>Odakyu Bus (South Exit), weekdays: 吉02 23:16 and 23:37; 吉03 23:15; 吉04 5 buses 23:03–00:00; 吉13 23:31. Weekends: 吉02 23:20; 吉04 23:00–23:35 (Sat 3) and 23:10–23:30 (Sun-hol 2).
+      <span class="ja" lang="ja">小田急バス（南口）平日：吉02 23:16・23:37、吉03 23:15、吉04 5便 23:03～00:00、吉13 23:31。土日祝：吉02 23:20、吉04 土曜3便 23:00～23:35・日祝2便 23:10～23:30。</span></li>
+    <li>Keio Bus late-night express from Shibuya (25:15) to 吉祥寺駅北口: all Keio late-night express buses are suspended.
+      <span class="ja" lang="ja">京王バスの渋谷発（25:15）吉祥寺駅北口行き深夜急行バス：深夜急行バスは全路線運休中です。</span></li>
+  </ul>
+</section>
+
+<!-- 5 -->
+<section id="stands">
+  <h2>5. Stand list<span class="ja" lang="ja">5. のりば一覧</span></h2>
+  <p>The North Exit and the South Exit each have their own stand numbers.<span class="ja" lang="ja">北口と南口は、それぞれ別ののりば番号を使っています。</span></p>
+  <div class="tablewrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Exit<span class="ja" lang="ja">出口</span></th>
+        <th class="stand">Stand<span class="ja" lang="ja">のりば</span></th>
+        <th>Buses<span class="ja" lang="ja">バス</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td rowspan="9">North Exit<span class="ja" lang="ja">北口</span></td>
+        <td class="stand">0</td><td>Mubus routes 1, 2, 6<span class="ja" lang="ja">ムーバス 1号・2号・6号路線</span></td></tr>
+      <tr><td class="stand">1</td><td>Kanto Bus 吉54, 吉55, 吉73, 吉74, 吉75<span class="ja" lang="ja">関東バス 吉54・吉55・吉73・吉74・吉75</span></td></tr>
+      <tr><td class="stand">2</td><td>Kanto Bus 吉50, 吉51, 吉53; Odaiba 湾01; Hakkeijima Sea Paradise<span class="ja" lang="ja">関東バス 吉50・吉51・吉53、お台場直行 湾01、八景島シーパラダイス直行</span></td></tr>
+      <tr><td class="stand">3</td><td>Kanto Bus 吉80, 吉81, 西10; Tokyo Disney Resort<span class="ja" lang="ja">関東バス 吉80・吉81・西10、東京ディズニーリゾート直行</span></td></tr>
+      <tr><td class="stand">4</td><td>Seibu Bus 吉61, 吉62 (incl. 深夜)<span class="ja" lang="ja">西武バス 吉61・吉62（深夜含む）</span></td></tr>
+      <tr><td class="stand">5</td><td>Seibu Bus 吉63<span class="ja" lang="ja">西武バス 吉63</span></td></tr>
+      <tr><td class="stand">6</td><td>Kanto Bus 中35/36; Kusatsu Onsen 草津よいとこライナー<span class="ja" lang="ja">関東バス 中35/36、草津よいとこライナー</span></td></tr>
+      <tr><td class="stand">7</td><td>Seibu Bus 吉60 group<span class="ja" lang="ja">西武バス 吉60 他</span></td></tr>
+      <tr><td class="stand">8</td><td>Seibu Bus 吉64, 吉66<span class="ja" lang="ja">西武バス 吉64・吉66</span></td></tr>
+
+      <tr><td>Central Exit (under the tracks)<span class="ja" lang="ja">中央口（ガード下）</span></td>
+        <td class="stand">10</td><td>Haneda Airport, Narita Airport<span class="ja" lang="ja">羽田空港、成田空港</span></td></tr>
+
+      <tr><td rowspan="9">South Exit<span class="ja" lang="ja">南口</span></td>
+        <td class="stand">2</td><td>Odakyu Bus 吉02, 吉12<span class="ja" lang="ja">小田急バス 吉02・吉12</span></td></tr>
+      <tr><td class="stand">3</td><td>Odakyu Bus 吉01, 吉07, 吉15<span class="ja" lang="ja">小田急バス 吉01・吉07・吉15</span></td></tr>
+      <tr><td class="stand">4</td><td>Odakyu Bus 吉06<span class="ja" lang="ja">小田急バス 吉06</span></td></tr>
+      <tr><td class="stand">5</td><td>Odakyu Bus 吉13<span class="ja" lang="ja">小田急バス 吉13</span></td></tr>
+      <tr><td class="stand">6</td><td>Odakyu Bus 吉04, 吉05<span class="ja" lang="ja">小田急バス 吉04・吉05</span></td></tr>
+      <tr><td class="stand">7</td><td>Odakyu Bus 吉03<span class="ja" lang="ja">小田急バス 吉03</span></td></tr>
+      <tr><td class="stand">8</td><td>Odakyu Bus 吉14<span class="ja" lang="ja">小田急バス 吉14</span></td></tr>
+      <tr><td class="stand">11</td><td>Odakyu Bus to 吉祥寺営業所前<span class="ja" lang="ja">小田急バス 吉祥寺営業所前行き</span></td></tr>
+      <tr><td class="stand">12</td><td>Mubus route 6 (三鷹・吉祥寺循環)<span class="ja" lang="ja">ムーバス 6号路線（三鷹・吉祥寺循環）</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- 6 -->
+<section id="ask">
+  <h2>6. Ask before relying on it<span class="ja" lang="ja">6. 使う前に確認すること</span></h2>
+  <ul class="plain">
+    <li>Kanto Bus 吉52 (to 電通裏) and 吉72 (to 桜堤団地): current status is unknown. A 2020 notice cut each to one trip into Kichijoji.
+      <span class="ja" lang="ja">関東バス 吉52（電通裏行き）と吉72（桜堤団地行き）：今も走っているか不明。2020年のお知らせで、どちらも吉祥寺行き1便だけになりました。</span></li>
+    <li>Kusatsu bus times: the operator pages say 7:10 and 9:20 (from 2025-12-01). An older j-bus article says 7:40 and 11:55.
+      <span class="ja" lang="ja">草津行きの時刻：運行会社のページは7:10と9:20（2025年12月1日から）。古いバスレポ記事は7:40と11:55。</span></li>
+    <li>Odakyu stand 11 (to 吉祥寺営業所前): about 140 weekday trips, but the route map calls it a depot run. Ask whether passengers can ride every trip.
+      <span class="ja" lang="ja">小田急バス 南口11番（吉祥寺営業所前行き）：平日約140便。路線図では出入庫便の扱い。全便に乗れるか確認が必要。</span></li>
+    <li>Odakyu 吉07 (to 三鷹駅): the stand count shows about 2 weekday trips and 23 on weekends. Not checked further.
+      <span class="ja" lang="ja">小田急バス 吉07（三鷹駅行き）：のりばの本数は平日約2便、土日約23便。詳しくは未確認。</span></li>
+    <li>Kanto Bus stand 1 counts look uneven (吉73: 46 weekday, 85 Sat; 吉75: 40 weekday, 6 Sat). They were read only once.
+      <span class="ja" lang="ja">関東バス 北口1番の本数がちぐはぐ（吉73：平日46・土曜85、吉75：平日40・土曜6）。一度しか確認していません。</span></li>
+    <li>Kanto Bus 吉54, 吉55, 吉74, 吉80 show only 0 to 7 buses a day from the North Exit.
+      <span class="ja" lang="ja">関東バス 吉54・吉55・吉74・吉80は、北口発が1日0～7便しかありません。</span></li>
+    <li>Mubus route 6: times at the Kichijoji stops were not read. The route page says every 20 minutes.
+      <span class="ja" lang="ja">ムーバス6号路線：吉祥寺の各停留所の時刻は未確認。路線ページでは20分間隔。</span></li>
+  </ul>
+</section>
+
+<!-- 7 -->
+<section id="sources">
+  <h2>7. Sources<span class="ja" lang="ja">7. 出典</span></h2>
+  <p>Official pages used, all read on 2026-12-08.<span class="ja" lang="ja">使った公式ページ。すべて2026年12月8日に確認。</span></p>
+
+  <h3>Kanto Bus<span class="ja" lang="ja">関東バス</span></h3>
+  <ul class="sources">
+    <li><span class="name">草津よいとこライナー 高速バス</span> — <a href="https://www.kanto-bus.co.jp/nightway/kusatsu.php">https://www.kanto-bus.co.jp/nightway/kusatsu.php</a></li>
+    <li><span class="name">高速バス</span> — <a href="https://www.kanto-bus.co.jp/nightway/">https://www.kanto-bus.co.jp/nightway/</a></li>
+    <li><span class="name">吉祥寺～「東京ディズニーリゾート®」直行バス</span> — <a href="https://www.kanto-bus.co.jp/express/">https://www.kanto-bus.co.jp/express/</a></li>
+    <li><span class="name">吉祥寺～お台場 直行バス</span> — <a href="https://www.kanto-bus.co.jp/express/odaiba.php">https://www.kanto-bus.co.jp/express/odaiba.php</a></li>
+    <li><span class="name">吉祥寺～横浜・八景島シーパラダイス 直行バス</span> — <a href="https://www.kanto-bus.co.jp/seapara-exp/">https://www.kanto-bus.co.jp/seapara-exp/</a></li>
+    <li><span class="name">空港連絡バス（羽田空港 成田空港）</span> — <a href="https://www.kanto-bus.co.jp/airport/">https://www.kanto-bus.co.jp/airport/</a></li>
+    <li><span class="name">吉祥寺駅〜成田空港線 運行再開について（京成バス）</span> — <a href="https://www.kanto-bus.co.jp/news/detail.php?id=2DACA9X">https://www.kanto-bus.co.jp/news/detail.php?id=2DACA9X</a></li>
+    <li><span class="name">路線バス（吉祥寺駅のりば）</span> — <a href="https://www.kanto-bus.co.jp/regular/">https://www.kanto-bus.co.jp/regular/</a></li>
+    <li><span class="name">系統廃止、大幅な減便、新設系統を伴うダイヤ改正について（2020）</span> — <a href="https://www.kanto-bus.co.jp/news/detail.php?id=28YRVY7">https://www.kanto-bus.co.jp/news/detail.php?id=28YRVY7</a></li>
+    <li><span class="name">関東バスナビ 吉祥寺駅北口（のりば・時刻表）</span> — <a href="https://kanto-bus.bus-navigation.jp/wgsys/wgp/search.htm?tabName=timetableSignpoleTab&amp;selectedLandmarkCatCd=&amp;selectfiftySoundCharacter=&amp;from=%E5%90%89%E7%A5%A5%E5%AF%BA%E9%A7%85%E5%8C%97%E5%8F%A3&amp;fromType=1&amp;to=&amp;toType=&amp;locale=ja&amp;fromlat=&amp;fromlng=&amp;tolat=&amp;tolng=&amp;fromSignpoleKey=&amp;routeLayoutCd=&amp;bsid=&amp;fromBusStopCd=&amp;toBusStopCd=&amp;mapFlag=false&amp;existYn=N&amp;routeKey=&amp;nextDiagramFlag=0&amp;diaRevisedDate=">kanto-bus.bus-navigation.jp (timetable)</a> · <a href="https://kanto-bus.bus-navigation.jp/wgsys/wgp/search.htm?tabName=signpoleTab&amp;selectedLandmarkCatCd=&amp;selectfiftySoundCharacter=&amp;from=%E5%90%89%E7%A5%A5%E5%AF%BA%E9%A7%85%E5%8C%97%E5%8F%A3&amp;fromType=1&amp;to=&amp;toType=&amp;locale=ja&amp;fromlat=&amp;fromlng=&amp;tolat=&amp;tolng=&amp;fromSignpoleKey=&amp;routeLayoutCd=&amp;bsid=&amp;fromBusStopCd=&amp;toBusStopCd=&amp;mapFlag=false&amp;existYn=N&amp;routeKey=&amp;nextDiagramFlag=0&amp;diaRevisedDate=">kanto-bus.bus-navigation.jp (stands)</a></li>
+  </ul>
+
+  <h3>Kan-etsu Kotsu, Keisei Bus, Keikyu Bus, Keio Bus<span class="ja" lang="ja">関越交通、京成バス、京浜急行バス、京王バス</span></h3>
+  <ul class="sources">
+    <li><span class="name">関越交通 高速乗合バス（草津温泉線）</span> — <a href="https://kan-etsu.net/pages/199/">https://kan-etsu.net/pages/199/</a></li>
+    <li><span class="name">京成バス 成田空港 ～ 吉祥寺駅</span> — <a href="https://www.keiseibus.co.jp/express-bus/90109-2/">https://www.keiseibus.co.jp/express-bus/90109-2/</a></li>
+    <li><span class="name">京成バス 時刻表PDF（2026年3月16日から）</span> — <a href="https://www.keiseibus.co.jp/wp-content/uploads/2026/03/f7f6f6a4afe8168833ee4c23720cd0fa.pdf">https://www.keiseibus.co.jp/wp-content/uploads/2026/03/f7f6f6a4afe8168833ee4c23720cd0fa.pdf</a></li>
+    <li><span class="name">Keikyu Bus: Haneda Airport – Kichijoji Station</span> — <a href="https://www.keikyu-bus.co.jp/en/airport/h-kichijyoji/">https://www.keikyu-bus.co.jp/en/airport/h-kichijyoji/</a></li>
+    <li><span class="name">京急リムジンバス空席照会・ご予約サービス</span> — <a href="https://keikyubus.travel.navitime.com/">https://keikyubus.travel.navitime.com/</a></li>
+    <li><span class="name">京王バス 深夜急行バス 渋谷駅発</span> — <a href="https://www.keio-bus.com/nightbus/shibuya.html">https://www.keio-bus.com/nightbus/shibuya.html</a></li>
+  </ul>
+
+  <h3>Odakyu Bus<span class="ja" lang="ja">小田急バス</span></h3>
+  <ul class="sources">
+    <li><span class="name">吉祥寺駅→羽田空港</span> — <a href="https://www.odakyubus.co.jp/airport/haneda/kitijyoji_haneda.html">https://www.odakyubus.co.jp/airport/haneda/kitijyoji_haneda.html</a></li>
+    <li><span class="name">羽田空港→吉祥寺駅</span> — <a href="https://www.odakyubus.co.jp/airport/haneda/haneda_kitijyoji.html">https://www.odakyubus.co.jp/airport/haneda/haneda_kitijyoji.html</a></li>
+    <li><span class="name">吉祥寺駅→成田空港（予約定員制）</span> — <a href="https://www.odakyubus.co.jp/airport/narita/kitijyoji_narita.html">https://www.odakyubus.co.jp/airport/narita/kitijyoji_narita.html</a></li>
+    <li><span class="name">味の素スタジアム直行便</span> — <a href="https://www.odakyubus.co.jp/regular/direct/ajinomoto.html">https://www.odakyubus.co.jp/regular/direct/ajinomoto.html</a></li>
+    <li><span class="name">吉祥寺営業所 運行系統図（2026年10月1日現在）</span> — <a href="https://www.odakyubus.co.jp/regular/map/doc/kitijyoji.pdf">https://www.odakyubus.co.jp/regular/map/doc/kitijyoji.pdf</a></li>
+    <li><span class="name">武蔵境営業所 運行系統図（2026年4月1日現在）</span> — <a href="https://www.odakyubus.co.jp/regular/map/doc/musashisakai.pdf">https://www.odakyubus.co.jp/regular/map/doc/musashisakai.pdf</a></li>
+    <li><span class="name">小田急バス・京王バス共同運行の吉14 鷹66 調35系統について</span> — <a href="https://www.odakyubus.co.jp/news/item/16e91576e879b008ec59403216fd06dee832b283.pdf">https://www.odakyubus.co.jp/news/item/16e91576e879b008ec59403216fd06dee832b283.pdf</a></li>
+    <li><span class="name">吉祥寺営業所管内 ダイヤ改正のお知らせ</span> — <a href="https://www.odakyubus.co.jp/news/item/18025d8587d1fb753ddc0e7406f2ced6bc71e2a6.pdf">https://www.odakyubus.co.jp/news/item/18025d8587d1fb753ddc0e7406f2ced6bc71e2a6.pdf</a></li>
+    <li><span class="name">吉祥寺駅 のりば地図</span> — <a href="https://transfer.navitime.biz/odakyubus/pc/diagram/BusAboardMap?stCode=00070027">https://transfer.navitime.biz/odakyubus/pc/diagram/BusAboardMap?stCode=00070027</a></li>
+    <li><span class="name">吉祥寺駅 系統一覧</span> — <a href="https://transfer.navitime.biz/odakyubus/pc/diagram/BusCourseSearch?busstopId=00070027">https://transfer.navitime.biz/odakyubus/pc/diagram/BusCourseSearch?busstopId=00070027</a></li>
+    <li><span class="name">吉祥寺駅 時刻表：吉02</span> — <a href="https://transfer.navitime.biz/odakyubus/pc/diagram/BusDiagram?orvCode=00070027&amp;course=0001501881&amp;stopNo=1">transfer.navitime.biz/odakyubus … course=0001501881</a></li>
+    <li><span class="name">吉祥寺駅 時刻表：吉03</span> — <a href="https://transfer.navitime.biz/odakyubus/pc/diagram/BusDiagram?orvCode=00070027&amp;course=0001500083&amp;stopNo=1">transfer.navitime.biz/odakyubus … course=0001500083</a></li>
+    <li><span class="name">吉祥寺駅 時刻表：吉04・吉05</span> — <a href="https://transfer.navitime.biz/odakyubus/pc/diagram/BusDiagram?orvCode=00070027&amp;course=0001500399&amp;stopNo=1">transfer.navitime.biz/odakyubus … course=0001500399</a></li>
+    <li><span class="name">吉祥寺駅 時刻表：吉06</span> — <a href="https://transfer.navitime.biz/odakyubus/pc/diagram/BusDiagram?orvCode=00070027&amp;course=0001501877&amp;stopNo=1">transfer.navitime.biz/odakyubus … course=0001501877</a></li>
+    <li><span class="name">吉祥寺駅 時刻表：吉12</span> — <a href="https://transfer.navitime.biz/odakyubus/pc/diagram/BusDiagram?orvCode=00070027&amp;course=0001501410&amp;stopNo=1">transfer.navitime.biz/odakyubus … course=0001501410</a></li>
+    <li><span class="name">吉祥寺駅 時刻表：吉13</span> — <a href="https://transfer.navitime.biz/odakyubus/pc/diagram/BusDiagram?orvCode=00070027&amp;course=0001500579&amp;stopNo=1">transfer.navitime.biz/odakyubus … course=0001500579</a></li>
+    <li><span class="name">吉祥寺駅 時刻表：吉14</span> — <a href="https://transfer.navitime.biz/odakyubus/pc/diagram/BusDiagram?orvCode=00070027&amp;course=0001501794&amp;stopNo=1">transfer.navitime.biz/odakyubus … course=0001501794</a></li>
+    <li><span class="name">吉祥寺駅 時刻表：吉15</span> — <a href="https://transfer.navitime.biz/odakyubus/pc/diagram/BusDiagram?orvCode=00070027&amp;course=0001500280&amp;stopNo=1">transfer.navitime.biz/odakyubus … course=0001500280</a></li>
+    <li><span class="name">吉祥寺駅 時刻表：吉祥寺駅-吉祥寺営業所前</span> — <a href="https://transfer.navitime.biz/odakyubus/pc/diagram/BusDiagram?orvCode=00070027&amp;course=0001501878&amp;stopNo=1">transfer.navitime.biz/odakyubus … course=0001501878</a></li>
+  </ul>
+
+  <h3>Seibu Bus<span class="ja" lang="ja">西武バス</span></h3>
+  <ul class="sources">
+    <li><span class="name">吉祥寺駅の系統・時刻表・のりば一覧</span> — <a href="https://transfer-cloud.navitime.biz/seibubus/courses?busstop=00110223">https://transfer-cloud.navitime.biz/seibubus/courses?busstop=00110223</a></li>
+    <li><span class="name">吉祥寺駅の時刻表：吉60</span> — <a href="https://transfer-cloud.navitime.biz/seibubus/courses/timetables?busstop=00110223&amp;course-sequence=0001900812-1">transfer-cloud.navitime.biz/seibubus … 0001900812-1</a></li>
+    <li><span class="name">吉祥寺駅の時刻表：吉61・吉62</span> — <a href="https://transfer-cloud.navitime.biz/seibubus/courses/timetables?busstop=00110223&amp;course-sequence=0001900822-1">transfer-cloud.navitime.biz/seibubus … 0001900822-1</a></li>
+    <li><span class="name">吉祥寺駅の時刻表：吉63</span> — <a href="https://transfer-cloud.navitime.biz/seibubus/courses/timetables?busstop=00110223&amp;course-sequence=0001900128-1">transfer-cloud.navitime.biz/seibubus … 0001900128-1</a></li>
+    <li><span class="name">吉祥寺駅の時刻表：吉64</span> — <a href="https://transfer-cloud.navitime.biz/seibubus/courses/timetables?busstop=00110223&amp;course-sequence=0001900868-1">transfer-cloud.navitime.biz/seibubus … 0001900868-1</a></li>
+    <li><span class="name">吉祥寺駅の時刻表：吉66</span> — <a href="https://transfer-cloud.navitime.biz/seibubus/courses/timetables?busstop=00110223&amp;course-sequence=0001900450-1">transfer-cloud.navitime.biz/seibubus … 0001900450-1</a></li>
+  </ul>
+
+  <h3>Musashino City (Mubus)<span class="ja" lang="ja">武蔵野市（ムーバス）</span></h3>
+  <ul class="sources">
+    <li><span class="name">ムーバスの概要</span> — <a href="https://www.city.musashino.lg.jp/kurashi_tetsuzuki/bus_churin_chusha_kotsuanzen/mubus/1005137.html">https://www.city.musashino.lg.jp/kurashi_tetsuzuki/bus_churin_chusha_kotsuanzen/mubus/1005137.html</a></li>
+    <li><span class="name">吉祥寺東循環（1号路線）路線図・時刻表</span> — <a href="https://www.city.musashino.lg.jp/kurashi_tetsuzuki/bus_churin_chusha_kotsuanzen/mubus/kichijojihigashi/index.html">https://www.city.musashino.lg.jp/kurashi_tetsuzuki/bus_churin_chusha_kotsuanzen/mubus/kichijojihigashi/index.html</a></li>
+    <li><span class="name">停留所：0 吉祥寺駅北口（ムーバス吉祥寺東循環）時刻表</span> — <a href="https://www.city.musashino.lg.jp/kurashi_tetsuzuki/bus_churin_chusha_kotsuanzen/mubus/kichijojihigashi/1005163.html">https://www.city.musashino.lg.jp/kurashi_tetsuzuki/bus_churin_chusha_kotsuanzen/mubus/kichijojihigashi/1005163.html</a></li>
+    <li><span class="name">吉祥寺北西循環（2号路線）路線図・時刻表</span> — <a href="https://www.city.musashino.lg.jp/kurashi_tetsuzuki/bus_churin_chusha_kotsuanzen/mubus/kichijojihokusei/index.html">https://www.city.musashino.lg.jp/kurashi_tetsuzuki/bus_churin_chusha_kotsuanzen/mubus/kichijojihokusei/index.html</a></li>
+    <li><span class="name">停留所：0 吉祥寺駅北口（ムーバス吉祥寺北西循環）時刻表</span> — <a href="https://www.city.musashino.lg.jp/kurashi_tetsuzuki/bus_churin_chusha_kotsuanzen/mubus/kichijojihokusei/1005187.html">https://www.city.musashino.lg.jp/kurashi_tetsuzuki/bus_churin_chusha_kotsuanzen/mubus/kichijojihokusei/1005187.html</a></li>
+    <li><span class="name">三鷹・吉祥寺循環（6号路線）路線図・時刻表</span> — <a href="https://www.city.musashino.lg.jp/kurashi_tetsuzuki/bus_churin_chusha_kotsuanzen/mubus/mitaka_kichijoji/1005315.html">https://www.city.musashino.lg.jp/kurashi_tetsuzuki/bus_churin_chusha_kotsuanzen/mubus/mitaka_kichijoji/1005315.html</a></li>
+  </ul>
+
+  <h3>Other pages used<span class="ja" lang="ja">その他に使ったページ</span></h3>
+  <p class="small">Route lists and stand numbers, booking-site listings and one news article.<span class="ja" lang="ja">系統一覧とのりば番号、予約サイトの一覧、記事1本。</span></p>
+  <ul class="sources">
+    <li><span class="name">NAVITIME 吉祥寺駅〔北口〕路線一覧</span> — <a href="https://www.navitime.co.jp/bus/diagram/direction/00022000/">https://www.navitime.co.jp/bus/diagram/direction/00022000/</a></li>
+    <li><span class="name">NAVITIME 吉祥寺駅〔南口〕路線一覧</span> — <a href="https://www.navitime.co.jp/bus/diagram/direction/00020241/">https://www.navitime.co.jp/bus/diagram/direction/00020241/</a></li>
+    <li><span class="name">ジョルダン 吉祥寺駅南口 バスのりば</span> — <a href="https://mb.jorudan.co.jp/os/bus/1371/stop/56333.html">https://mb.jorudan.co.jp/os/bus/1371/stop/56333.html</a></li>
+    <li><span class="name">東京バス案内WEB 吉祥寺駅</span> — <a href="https://www.tokyobus.or.jp/app/navi/navilist/start/%E5%90%89%E7%A5%A5%E5%AF%BA%E9%A7%85">https://www.tokyobus.or.jp/app/navi/navilist/start/吉祥寺駅</a></li>
+    <li><span class="name">駅探 西武バス【深夜】吉62-1 吉祥寺駅</span> — <a href="https://ekitan.com/timetable/route-bus/company/5053/1008797/1005006/d1">https://ekitan.com/timetable/route-bus/company/5053/1008797/1005006/d1</a></li>
+    <li><span class="name">バスレポ「吉祥寺駅北口高速バスターミナル」（2025年7月4日更新）</span> — <a href="https://secure.j-bus.co.jp/busrepo/2024/07/28/post-25555/">https://secure.j-bus.co.jp/busrepo/2024/07/28/post-25555/</a></li>
+    <li><span class="name">トラベルコ 吉祥寺・三鷹・調布発 河口湖行き</span> — <a href="https://www.tour.ne.jp/j_bus/list/?dpt_area_id=10485&amp;dpt_coty_id=16&amp;dst_area_id=10110&amp;dst_coty_id=22">https://www.tour.ne.jp/j_bus/list/?dpt_area_id=10485&amp;dpt_coty_id=16&amp;dst_area_id=10110&amp;dst_coty_id=22</a></li>
+    <li><span class="name">トラベルコ 吉祥寺・三鷹・調布発 大阪駅・梅田行き</span> — <a href="https://www.tour.ne.jp/j_bus/list/?dpt_area_id=10485&amp;dpt_coty_id=16&amp;dst_area_id=10677&amp;dst_coty_id=30">https://www.tour.ne.jp/j_bus/list/?dpt_area_id=10485&amp;dpt_coty_id=16&amp;dst_area_id=10677&amp;dst_coty_id=30</a></li>
+  </ul>
+</section>
+
+<footer>
+  <p>Made from the browser-research notes in this folder (facts/, sources/). Snapshot 2026-12-08.<span class="ja" lang="ja">このフォルダの調査メモ（facts/、sources/）から作成。2026年12月8日時点。</span></p>
+</footer>
+
+</main>
+</body>
+</html>
