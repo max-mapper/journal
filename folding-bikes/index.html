@@ -118,9 +118,10 @@
   <div class="ctl" title="The visible crease is where the tyre meets the top of the rim's hook/flange, a few mm outside the ETRTO bead seat. 0 = treat the crease as exactly the ETRTO diameter."><span>Rim flange</span><input type="range" id="flange" min="0" max="8" step="0.5" value="6"><span class="out" id="flOut">6 mm</span></div>
   <div class="ctl" title="Height of the saddle top above the ground, the same on every bike. Moving it turns off the fitted height."><span>Saddle height</span><input type="range" id="sh" min="650" max="1050" step="5" value="900"><span class="out" id="shOut"></span></div>
   <div class="ctl" title="With Rider on, put her saddle on each bike's seatpost line by one of three common methods. LeMond: BB to saddle top = 0.883 × inseam. Hamley: pedal to saddle = 1.09 × inseam. Knee 30°: the height where her knee is bent 30° at its straightest (Holmes: 25–35°)."><span>Fit saddle</span><div class="seg" id="fitm"><button data-v="lemond" aria-pressed="true">LeMond</button><button data-v="hamley">109%</button><button data-v="knee">Knee 30°</button></div></div>
-  <div class="ctl" title="Inside leg, floor to crotch, standing in socks. Auto = 0.47 × height."><span>Inseam</span><input type="range" id="ins" min="550" max="1000" step="5" value="752"><span class="out" id="insOut"></span><span class="seg"><button id="insAuto" aria-pressed="true">Auto</button></span></div>
+  <div class="ctl" title="Inside leg, floor to crotch, standing in socks. Until you move it, 0.47 × height."><span>Inseam</span><input type="range" id="ins" min="550" max="1000" step="5" value="752"><span class="out" id="insOut"></span></div>
   <label class="chk" title="With Rider on: her leg at its straightest (dashed) with the knee bend, her torso angle from horizontal and her elbow bend. Fit checks are listed in the table."><input type="checkbox" id="fitAng" checked> Fit angles</label>
   </div>
+  <div class="ctl" title="Put every View option back to its default (the bikes chosen and the Unfolded/Folded/3D mode stay as they are)."><span class="seg"><button id="resetView">Reset</button></span></div>
 </nav>
 <main>
   <div class="stage">
@@ -176,7 +177,7 @@ const BIKES = [
 ];
 const state = { mode: 'unfolded', src3: 'est', carry: false, fitm: 'lemond', inseam: null, fitAng: true, folded: false, boxes: true, side: true, align: 'rear', lines: true, dims: false, calib: false, rider: false, fit: true, rh: 1600, sh: 900, flange: 6 };
 // settings are remembered between visits (this browser only)
-const STORE = 'folding-bikes-settings-v1';
+const STORE = 'folding-bikes-settings-v1', DEFAULTS = { ...state };
 try {
   const s = JSON.parse(localStorage.getItem(STORE) || 'null');
   if (s) {
@@ -356,8 +357,8 @@ function limbPts(a, b, st, H) {
 // segment lengths after Winter / Drillis & Contini (thigh 0.245, shank 0.246, upper arm 0.186, forearm 0.146, hand 0.108,
 // hip to shoulder 0.288, chin 0.87, foot 0.152); side-view depths typical of an adult woman (buttocks 0.14, waist 0.11,
 // bust 0.145, thigh 0.10, knee 0.062, calf 0.068, ankle 0.04, upper arm 0.055, wrist 0.032, neck 0.06, head 0.115 deep × 0.13 tall).
-function drawRider(m, col, idx = 0, U = 1) {
-  const p = riderPose(m), H = p.H, g = el('g', { transform: `translate(${m.ox} 0)`, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none', opacity: 0.9 }, svg);
+function drawRider(m, col, idx = 0, U = 1, op = 1) {
+  const p = riderPose(m), H = p.H, g = el('g', { transform: `translate(${m.ox} 0)`, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none', opacity: op }, svg);   // the bike's opacity slider sets hers too
   const shape = (pts, fill, extra = {}) => el('path', { d: smoothPath(pts), fill, ...extra }, g);
   const skin = '#f6cdb0', skinFar = '#e2ae8e', legC = '#3d4a75', legFar = '#2b3557', hair = '#3a2a22';
   // saddle she sits on (her height, not the photo's)
@@ -495,7 +496,7 @@ function draw() {
   }
 
   if (state.rider) {
-    order.forEach((b, i) => drawRider(b.m, b.color, i, U));
+    order.forEach((b, i) => drawRider(b.m, b.color, i, U, b.op));
     // torso marker: horizontal from the hip, an arc up to the torso line, and the angle (the bike-fit convention)
     order.forEach((b, i) => {
       const p = riderPose(b.m), H = p.H, hip = [p.hip[0] + b.m.ox, p.hip[1]], g = el('g', { fill: 'none', stroke: b.color }, svg);
@@ -1014,7 +1015,7 @@ for (const b of BIKES) {
   d.className = 'bike' + (b.show ? '' : ' off') + (FOLD[b.key] ? '' : ' nf');
   if (!FOLD[b.key]) d.title = 'No folded photo yet';
   d.innerHTML = `<label class="top"><input type="checkbox" ${b.show ? 'checked' : ''}><span class="sw" style="background:${b.color}"></span><b>${dataFor(b).name}</b><span class="etrto">${dataFor(b).bsd}</span></label>
-    <div class="row2">photo <input type="range" min="0" max="1" step="0.05" value="${b.op}">
+    <div class="row2" title="Opacity of the bike photo, and of the rider on it">opacity <input type="range" min="0" max="1" step="0.05" value="${b.op}">
     ${b.key === 'brompton' ? `<span class="seg">${['low', 'mid', 'high'].map(v => `<button data-v="${v}" aria-pressed="${b.bar === v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</span>` : ''}</div>`;
   d.querySelector('input[type=checkbox]').addEventListener('change', e => { b.show = e.target.checked; d.classList.toggle('off', !b.show); draw(); });
   d.querySelector('input[type=range]').addEventListener('input', e => { b.op = +e.target.value; draw(); });
@@ -1069,10 +1070,13 @@ fitm.addEventListener('click', e => {
   if (!state.rider) { state.rider = true; document.getElementById('rider').checked = true; }
   showSh(); draw();
 });
-const insEl = document.getElementById('ins'), insOut = document.getElementById('insOut'), insAuto = document.getElementById('insAuto');
-const showIns = () => { const v = state.inseam || Math.round(0.47 * state.rh); insOut.textContent = `${Math.round(v / 10)} cm`; if (!state.inseam) insEl.value = v; insAuto.setAttribute('aria-pressed', !state.inseam); };
+const insEl = document.getElementById('ins'), insOut = document.getElementById('insOut');
+const showIns = () => { const v = state.inseam || Math.round(0.47 * state.rh); insOut.textContent = `${Math.round(v / 10)} cm`; if (!state.inseam) insEl.value = v; };
 insEl.addEventListener('input', e => { state.inseam = +e.target.value; showIns(); draw(); });
-insAuto.addEventListener('click', () => { state.inseam = null; showIns(); draw(); });
+document.getElementById('resetView').addEventListener('click', () => {
+  for (const k in DEFAULTS) if (k !== 'mode' && k !== 'folded') state[k] = DEFAULTS[k];
+  syncUI(); draw();
+});
 document.getElementById('rider').addEventListener('change', showSh);
 showSh();
 document.getElementById('flange').addEventListener('input', e => { state.flange = +e.target.value; document.getElementById('flOut').textContent = state.flange + ' mm'; draw(); });
