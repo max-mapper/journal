@@ -53,6 +53,7 @@
   thead th { font-size: 12px; font-weight: 650; line-height: 1.2; }
   td small { display: block; color: var(--muted); font-weight: 400; font-size: 11.5px; }
   td.v { font-weight: 600; }
+  td.v.bad { background: #fff1e6; }
   tr.group td { padding-top: 12px; font-size: 11.5px; color: var(--muted); font-weight: 650; text-transform: uppercase; letter-spacing: .04em; border-bottom: 0; }
   .note { color: var(--muted); font-size: 12.5px; }
   .note p { margin: 0 0 8px; }
@@ -107,10 +108,13 @@
   <label class="chk"><input type="checkbox" id="lines" checked> Geometry lines</label>
   <label class="chk"><input type="checkbox" id="dims"> Dimensions</label>
   <label class="chk" title="Solid circle: the rim/tyre crease as measured on the photo. Dashed circle: the measured tyre edge. Cross: the wheel centre used."><input type="checkbox" id="calib"> Rim calibration</label>
-  <label class="chk keep3d" title="A cartoon rider on each bike (in 3D, standing beside the boxes), built from standard body proportions for the height set below. Saddle at 0.883 × inseam from the BB, feet on 170 mm cranks, hands on the grips."><input type="checkbox" id="rider"> Rider</label>
+  <label class="chk keep3d" title="A cartoon rider on each bike (in 3D, standing beside the boxes), built from standard body proportions for the height set below. Saddle at her fitted height (see Fit saddle), feet on 170 mm cranks, hands on the grips."><input type="checkbox" id="rider"> Rider</label>
   <div class="ctl keep3d"><span>Rider height</span><input type="range" id="rh" min="1450" max="1950" step="10" value="1600"><span class="out" id="rhOut"></span></div>
   <div class="ctl" title="The visible crease is where the tyre meets the top of the rim's hook/flange, a few mm outside the ETRTO bead seat. 0 = treat the crease as exactly the ETRTO diameter."><span>Rim flange</span><input type="range" id="flange" min="0" max="8" step="0.5" value="6"><span class="out" id="flOut">6 mm</span></div>
-  <div class="ctl" title="Height of the saddle top above the ground, the same on every bike. Fit puts the rider's saddle at her own fitted height on each bike (0.883 × inseam from the BB)."><span>Saddle height</span><input type="range" id="sh" min="650" max="1050" step="5" value="900"><span class="out" id="shOut"></span><span class="seg"><button id="fitBtn" aria-pressed="true">Fit</button></span></div>
+  <div class="ctl" title="Height of the saddle top above the ground, the same on every bike. Moving it turns off the fitted height."><span>Saddle height</span><input type="range" id="sh" min="650" max="1050" step="5" value="900"><span class="out" id="shOut"></span></div>
+  <div class="ctl" title="With Rider on, put her saddle on each bike's seatpost line by one of three common methods. LeMond: BB to saddle top = 0.883 × inseam. Hamley: pedal to saddle = 1.09 × inseam. Knee 30°: the height where her knee is bent 30° at its straightest (Holmes: 25–35°)."><span>Fit saddle</span><div class="seg" id="fitm"><button data-v="lemond" aria-pressed="true">LeMond</button><button data-v="hamley">109%</button><button data-v="knee">Knee 30°</button></div></div>
+  <div class="ctl" title="Inside leg, floor to crotch, standing in socks. Auto = 0.47 × height."><span>Inseam</span><input type="range" id="ins" min="550" max="1000" step="5" value="752"><span class="out" id="insOut"></span><span class="seg"><button id="insAuto" aria-pressed="true">Auto</button></span></div>
+  <label class="chk" title="With Rider on: her leg at its straightest (dashed) with the knee bend, her torso angle from horizontal and her elbow bend. Fit checks are listed in the table."><input type="checkbox" id="fitAng" checked> Fit angles</label>
   </div>
 </nav>
 <main>
@@ -124,7 +128,8 @@
       <p><b>How it was measured.</b> Circles were fitted to each tyre's edge and to the inner edge of each rim. The rim/tyre crease radius on each photo was taken as half the ETRTO bead seat diameter, which sets that photo's mm scale. Turn on <b>Rim calibration</b> to see the measured crease (solid circle), tyre edge (dashed) and wheel centre (cross) drawn on each photo. Each photo was turned slightly so both axles sit at the same height. On the Birdy the tyre and rim are both black, so its crease was placed between the tyre's reflective stripe and the rim's inner edge (about ±2%). The Dahon K3 Plus photo was taken from close up and slightly above, so its wheels look about 2–4% flatter one way; its lengths are about ±3% and its angles about ±3°.</p>
       <p><b>Rim flange (default 6 mm).</b> The visible crease is where the tyre meets the top of the rim's flange, not the bead seat that ETRTO measures, so the crease is taken as ETRTO + 2 × 6 mm. At 6 mm the independent checks line up: Brompton C Line grip heights 924 / 1000 / 1067 mm against Brompton's published 924 / 1015 / 1072 (Low/Mid/High), Brompton crank 169 mm (real 170), G Line wheelbase 1115 mm (published 1105–1115), Java Neo cranks 169 and 170 mm, Mint BOB crank 152 mm. At 0 mm all of these read 3–5% short. Set the slider to 0 to use the crease as exactly the ETRTO diameter.</p>
       <p><b>Grip</b> is the middle of the near-side grip in the side view (on the Cranston, Mint BOB, All-Packa and G Line, where the two grips show apart, midway between them). <b>Reach</b> and <b>stack</b> are measured from the bottom bracket. The <b>saddle point</b> is the point on each seatpost line at the chosen height, so saddle-to-grip numbers compare all bikes at the same saddle height.</p>
-      <p><b>Rider.</b> A cartoon built from standard body-segment proportions for the height set (thigh and shin 0.245 × height each, torso 0.29, upper arm 0.19, forearm and hand 0.20, inseam 0.47). Her saddle sits on each bike's seatpost line at 0.883 × inseam from the bottom bracket (a common fitting rule), not at the photo's saddle height. Feet are on 170 mm cranks. Her torso leans until the grips are a little inside arm's length (elbows bent about 40°), so the lean shows how stretched out or upright each bike puts her. Her shirt is the bike's colour.</p>
+      <p><b>Rider.</b> A cartoon built from standard body-segment proportions for the height set (thigh and shin 0.245 × height each, torso 0.29, upper arm 0.19, forearm and hand 0.20, foot 0.15, inseam 0.47). Set your own inseam to scale her legs. Her saddle sits on each bike's seatpost line, not at the photo's saddle height. Feet are on 170 mm cranks with the ball of the foot over the pedal spindle; the foot tips from 4° toes-down at the top of the stroke to 20° at the bottom. Her torso leans until the grips are a little inside arm's length, so the lean shows how stretched out or upright each bike puts her. Her shirt is the bike's colour.</p>
+      <p><b>Bike fit.</b> Three ways to set her saddle height: <b>LeMond</b> (bottom bracket to saddle top = 0.883 × inseam), <b>109%</b> (Hamley and Thomas, 1967: pedal at its lowest to saddle = 1.09 × inseam) and <b>Knee 30°</b> (the height where her knee is bent 30° at its straightest point in a full turn of the crank; Holmes and others give 25–35° measured standing still). Of the fit ranges, only the knee range has real research behind it. The others are fitters' guidelines, mostly for road and racing bikes, and are shown for reference only. The dashed leg shows her leg at its straightest. Torso angle is measured up from horizontal, as fitters do: about 45° athletic, 60° moderate, 90° fully upright (Selle Royal's three saddle groups). The hip angle is the most closed angle between thigh and torso over a turn of the crank (road fitters aim for about 55–65°). Elbow bend is 0° for a straight arm. KOPS (knee over pedal spindle) is the knee's position over the pedal spindle with the crank at 3 o'clock; it is a common starting point, not a rule. Toe to front tyre is the gap with the wheel pointing straight ahead; the US bicycle safety rule (16 CFR 1512.17) asks for at least 89 mm. Knee to stem is the closest her kneecap comes to the stem or headtube over a turn of the crank (the kneecap is taken as 5% of her height in front of the knee joint); a negative number means they hit. All are estimates from a cartoon body and a side photo, and a real fit depends on the person.</p>
       <p><b>Folded.</b> Each folded photo was cut out of its background (macOS Vision) and scaled from a wheel: an ellipse was fitted to the tyre's outer edge, and its long axis was taken as that bike's tyre diameter measured on the unfolded photo (which is itself scaled from the ETRTO rim size). On the Mint Aero, Java Neo 349, Pacific Carryme and Bridgestone Picnica both wheels were measured and averaged (on the Carryme and Picnica the rim crease gives the same scale within 0.3%). Folded width and height are the outline as photographed, so on three-quarter views the width includes some depth and parts close to the camera look larger: about ±5%. For reference, the BOB and T9D photos print folded sizes of 50 × 56 cm and 73 × 66 cm (body, without the bar end and pedal); the BOB is 50 long × 56 high × 23 deep. The Crust Stupid Tourist is shown lying flat in its bag, photographed from above, so its box is the bag's length and width on the floor, not a standing height; the dashed line is the bag's outline. The bag (FAIRWEATHER mini velo carry bag) is sold as 102 × 74 cm laid flat, with a round bottom of 78 × 44 cm; the photo measures it at 952 × 758 mm. A second photo, looking down on the bike standing in the bag, gives its packed depth: about 18 cm across the two tyres and at most about 22 cm including the saddle, scaled from the 20 × 2.4 in Cult Pool tyre (about ±10%). It was scaled from the outer edge of both silver rims (the ETRTO 406 crease, 418 mm across). The upper wheel is closer to the camera and measures about 5% bigger than the lower one, so the two were averaged: about ±5%. On the Ahooga A-MAX, Dahon Lunden GR and Dahon K3 Plus the tyres have coloured sidewalls, so the rim crease itself was fitted instead and scaled straight from the ETRTO size, as on the unfolded view. The K3 Plus photo is a phone picture taken close up and from above (its wheel looks 8% wider than tall), so its size is about ±5%; a cardboard tube propping it up was removed. The wall shadow behind the Ahooga was removed by colour; a little may remain at the bottom left of its wheel. The Picnica's photos come from a 1980s Bridgestone brochure page that shows it both ways; both were cut out of the page's grey background. Folded, it lies on its side with its wheels in line, slightly tilted in the photo, so its box is long and low. As a check, the Aceoffix D10 comes out at 713 × 638 mm against the size chart on its Alibaba listing, 73 long × 64 high (× 35 thick) cm; the Rockbros Gravis at 817 × 624 mm against 30.3 × 25.2 × 14.2 in (77 × 64 × 36 cm), wider because its photo is a three-quarter view; the Mint Aero at 666 × 622 mm against 23.6 long × 24.8 high × 12.2 deep in (600 × 630 × 310 mm); the Pacific Carryme at 396 × 980 mm against 32 × 93 × 25 cm; the Bridgestone Picnica at 1253 × 556 mm against 122 long × 54 wide × 66 high cm; the Tern Verge P10 comes out at 799 × 719 mm against Tern's published 38 × 80 × 74 cm (axes not named), and the Tern BYB P8 at 783 mm high against 79 cm.</p>
       <p><b>3D.</b> Each folded size is drawn as a box in a true 3D view (seen from the front right and above, without perspective), so length, height and depth share one scale; the floor grid is 500 mm. Each box is drawn see-through, with the bike's folded photo on its back wall (at the photo's own scale). The optional carry-on suitcase is the common airline limit of 22 × 14 × 9 in (56 × 36 × 23 cm, 46 litres as a box), wheels and handles included. <b>Estimated</b> takes length and height from the folded photo (as in Folded view) and depth from the advertised size; the Crust's depth was measured from a photo of it standing in its bag, scaled from its 20 × 2.4 in tyre. <b>Advertised</b> uses the published three sizes. Where a source does not say which number is which, the smallest is taken as depth and the other two are matched to the photo's shape. Some figures come from dealers rather than the maker (see Source in the table), and the Cranston S20 ELP's depth is the regular S20's. Sizes may not be accurate: they are based on publicly available information.</p>
       <p><b>Accuracy.</b> About ±1–2% on lengths for the large photos (Aceoffix, Brompton) and ±2–3% for the small ones (about 0.4–0.65 px per mm), where the near wheel can look about 3% bigger than the far one and an average scale is used. Angles about ±1–2°. The three Brompton photos are one C Line shot with Low, Mid and High bars.</p>
@@ -164,7 +169,7 @@ const BIKES = [
   { key: 'verge', short: 'Tern Verge P10', color: '#e11d48', op: 0.7, show: false },
   { key: 'rocky', short: 'Vello Rocky', color: '#0891b2', op: 0.7, show: false },
 ];
-const state = { mode: 'unfolded', src3: 'est', carry: false, folded: false, boxes: true, side: true, align: 'rear', lines: true, dims: false, calib: false, rider: false, fit: true, rh: 1600, sh: 900, flange: 6 };
+const state = { mode: 'unfolded', src3: 'est', carry: false, fitm: 'lemond', inseam: null, fitAng: true, folded: false, boxes: true, side: true, align: 'rear', lines: true, dims: false, calib: false, rider: false, fit: true, rh: 1600, sh: 900, flange: 6 };
 const dataFor = b => b.key === 'brompton' ? DATA.brompton[b.bar] : DATA[b.key];
 
 function el(tag, attrs, parent) {
@@ -213,19 +218,66 @@ function joint(p, t, l1, l2, sx, sy) {
   const end = reach ? t : add(j, mul(unit(sub(t, j)), l2));
   return { j, end, reach };
 }
+// bike fit: legs scale with the inseam (default 0.47 × height); crank angle 0 = pedal forward at 3 o'clock, 90° = bottom
+const CRANK = 170;
+function legGeom(H) { const ins = state.inseam || Math.round(0.47 * H), k = ins / (0.47 * H); return { ins, thigh: 0.245 * H * k, shank: 0.246 * H * k }; }
+// foot from standard proportions: length 0.152 × height, ball of the foot over the pedal spindle (73% of the way from the heel),
+// ankle joint 0.082 × height behind the ball and 0.055 × height above the pedal (ankle height plus shoe and pedal).
+// The foot tips toes-down by 4° at the top of the stroke to 20° at the bottom.
+function legAt(hip, bb, ang, Lg, H) {
+  const p = add(bb, [CRANK * Math.cos(ang), CRANK * Math.sin(ang)]);
+  const fa = (12 + 8 * Math.sin(ang)) * Math.PI / 180, f = [Math.cos(fa), Math.sin(fa)], up = [Math.sin(fa), -Math.cos(fa)];
+  const ankle = add(add(p, mul(f, -0.082 * H)), mul(up, 0.055 * H));
+  const k = joint(hip, ankle, Lg.thigh, Lg.shank, 1, -0.3), sh = sub(k.end, ankle); // a leg that cannot reach leaves the foot short of the pedal
+  const at = q => add(q, sh);
+  return { spindle: p, pedal: at(p), knee: k.j, ankle: k.end, reach: k.reach,
+    heel: at(add(add(p, mul(f, -0.111 * H)), mul(up, 0.012 * H))), toe: at(add(add(p, mul(f, 0.041 * H)), mul(up, 0.012 * H))) };
+}
+const inclAngle = (a, b, c) => { const u = sub(a, b), v = sub(c, b); return Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / (len(u) * len(v))))) * 180 / Math.PI; };
+// the leg at its straightest over a full turn of the crank: knee flexion (0 = straight) and the crank angle where it happens
+function kneeSweep(hip, bb, Lg, H) {
+  let min = 999, at = 0, reach = true;
+  for (let d = 0; d < 360; d += 4) {
+    const l = legAt(hip, bb, d * Math.PI / 180, Lg, H);
+    const f = l.reach ? 180 - inclAngle(hip, l.knee, l.ankle) : 0;
+    if (!l.reach) reach = false;
+    if (f < min) { min = f; at = d; }
+  }
+  return { min, at, reach };
+}
+function distToPolyline(p, pl) {
+  let best = Infinity;
+  for (let i = 0; i < pl.length - 1; i++) {
+    const a = pl[i], b = pl[i + 1], ab = sub(b, a), t = Math.max(0, Math.min(1, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1]) / (ab[0] * ab[0] + ab[1] * ab[1] || 1)));
+    best = Math.min(best, len(sub(p, add(a, mul(ab, t)))));
+  }
+  return best;
+}
+const FIT_METHODS = { lemond: 'LeMond 0.883 × inseam', hamley: 'Hamley 109% × inseam', knee: 'knee bent 30° at its straightest' };
 function riderPose(m) {
-  const H = state.rh, inseam = 0.47 * H, crank = 170;
-  const thigh = 0.245 * H, shank = 0.246 * H, torso = 0.29 * H, upper = 0.186 * H, lower = 0.2 * H;
-  // saddle on the seatpost line, 0.883 x inseam from the BB
-  const u = unit(sub(m.seat[0], m.seat[1])), w = sub(m.seat[1], m.bb), R = 0.883 * inseam;
-  const bq = 2 * (u[0] * w[0] + u[1] * w[1]), cq = w[0] * w[0] + w[1] * w[1] - R * R;
-  const t = (-bq + Math.sqrt(Math.max(0, bq * bq - 4 * cq))) / 2;
-  const saddle = state.fit ? add(m.seat[1], mul(u, t)) : [xAtY(m.seat[0], m.seat[1], -state.sh), -state.sh];
-  const hip = add(saddle, [0.012 * H, -0.045 * H]);
+  const H = state.rh, Lg = legGeom(H), ins = Lg.ins;
+  const key = [H, ins, state.fit, state.fitm, state.sh].join();
+  if (m._pose && m._pose.key === key) return m._pose;
+  const torso = 0.29 * H, upper = 0.186 * H, lower = 0.2 * H;
+  // saddle on the seatpost line, R from the BB centre
+  const u = unit(sub(m.seat[0], m.seat[1])), w = sub(m.seat[1], m.bb);
+  const saddleAt = R => {
+    const bq = 2 * (u[0] * w[0] + u[1] * w[1]), cq = w[0] * w[0] + w[1] * w[1] - R * R;
+    return add(m.seat[1], mul(u, (-bq + Math.sqrt(Math.max(0, bq * bq - 4 * cq))) / 2));
+  };
+  const hipOf = s => add(s, [0.012 * H, -0.045 * H]);
+  let R = 0.883 * ins;
+  if (state.fitm === 'hamley') R = 1.09 * ins - CRANK;
+  else if (state.fitm === 'knee') {
+    let lo = 0.6 * ins, hi = 1.1 * ins;
+    for (let i = 0; i < 26; i++) { const mid = (lo + hi) / 2; if (kneeSweep(hipOf(saddleAt(mid)), m.bb, Lg, H).min > 30) lo = mid; else hi = mid; }
+    R = (lo + hi) / 2;
+  }
+  const saddle = state.fit ? saddleAt(R) : [xAtY(m.seat[0], m.seat[1], -state.sh), -state.sh];
+  const hip = hipOf(saddle);
   const ca = 25 * Math.PI / 180; // near crank 25 degrees below forward
-  const pedals = [add(m.bb, [crank * Math.cos(ca), crank * Math.sin(ca)]), add(m.bb, [-crank * Math.cos(ca), -crank * Math.sin(ca)])];
   // feet follow the leg: if the saddle is too high the leg goes straight and the foot hangs short of the pedal
-  const legs = pedals.map(p => { const ankle = add(p, [-0.02 * H, -0.045 * H]); const k = joint(hip, ankle, thigh, shank, 1, -0.3); return { pedal: add(k.end, sub(p, ankle)), knee: k.j, ankle: k.end, reach: k.reach }; });
+  const legs = [ca, ca + Math.PI].map(a => legAt(hip, m.bb, a, Lg, H));
   const legsReach = legs.every(l => l.reach);
   // torso lean: the angle that puts the grip just inside arm's length (slightly bent elbows)
   const target = 0.93 * (upper + lower);
@@ -237,12 +289,27 @@ function riderPose(m) {
   }
   const shoulder = best.sh;
   const arm = joint(shoulder, m.grip, upper, lower, 0.2, 1);
-  const elbow = 180 - Math.acos(Math.max(-1, Math.min(1, ((arm.j[0] - shoulder[0]) * (arm.end[0] - arm.j[0]) + (arm.j[1] - shoulder[1]) * (arm.end[1] - arm.j[1])) / (upper * lower)))) * 180 / Math.PI;
+  const elbow = 180 - inclAngle(shoulder, arm.j, arm.end);
   const dir = unit(sub(shoulder, hip));
   const head = add(add(shoulder, mul(dir, 0.05 * H)), [0.03 * H, -0.06 * H]);
-  return { H, saddle, hip, legs, shoulder, elbowPt: arm.j, hand: arm.end, head, lean: best.deg, elbow: 180 - elbow, reach: arm.reach, legsReach };
+  // fit measures
+  const sweep = kneeSweep(hip, m.bb, Lg, H);
+  let hipMin = 180, kneeBar = Infinity;
+  for (let d = 0; d < 360; d += 6) {
+    const l = legAt(hip, m.bb, d * Math.PI / 180, Lg, H);
+    hipMin = Math.min(hipMin, inclAngle(l.knee, hip, shoulder));
+    kneeBar = Math.min(kneeBar, distToPolyline(l.knee, m.stem) - 0.05 * H); // knee surface, about 5% of height in front of the joint line
+  }
+  const l3 = legAt(hip, m.bb, 0, Lg, H), toe = l3.toe;
+  const ext = legAt(hip, m.bb, sweep.at * Math.PI / 180, Lg, H);
+  const fit = {
+    R: len(sub(saddle, m.bb)), knee: sweep.min, kneeReach: sweep.reach, ext, hipMin, torso: 90 - best.deg, shoulder: inclAngle(hip, shoulder, arm.j), elbow,
+    kops: l3.knee[0] - l3.spindle[0], toe, toeGap: len(sub(toe, m.front)) - m.tireR[0], kneeBar, gripAbove: saddle[1] - m.grip[1],
+  };
+  return (m._pose = { key, H, saddle, hip, legs, shoulder, elbowPt: arm.j, hand: arm.end, head, lean: best.deg, elbow, reach: arm.reach, legsReach, fit });
 }
-function drawRider(m, col) {
+const torsoClass = a => a >= 75 ? 'relaxed' : a >= 52 ? 'moderate' : 'athletic';
+function drawRider(m, col, idx = 0, U = 1) {
   const p = riderPose(m), H = p.H, g = el('g', { transform: `translate(${m.ox} 0)`, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none', opacity: 0.88 }, svg);
   const seg = (a, b, w, c) => el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: c, 'stroke-width': w }, g);
   const skin = '#f6cdb0', skinFar = '#e2ae8e', legC = '#3d4a75', legFar = '#2b3557', shoe = '#ffffff', hair = '#3a2a22';
@@ -250,9 +317,13 @@ function drawRider(m, col) {
   el('rect', { x: p.saddle[0] - 0.085 * H, y: p.saddle[1] - 0.012 * H, width: 0.15 * H, height: 0.024 * H, rx: 0.012 * H, fill: '#2d2d2d' }, g);
   const leg = (L, c, sc) => {
     seg(p.hip, L.knee, 0.048 * H, c); seg(L.knee, L.ankle, 0.036 * H, c);
-    const heel = add(L.ankle, [-0.012 * H, 0.014 * H]), toe = add(L.pedal, [0.028 * H, 0.002 * H]);
-    seg(heel, toe, 0.03 * H, '#9aa7bd'); seg(heel, toe, 0.024 * H, sc);
-    el('circle', { cx: L.ankle[0] + 0.004 * H, cy: L.ankle[1] + 0.006 * H, r: 0.01 * H, fill: '#ff8fab' }, g);
+    // shoe: sole from heel to toe, a rounded toe box, and the collar around the ankle
+    const fwd = unit(sub(L.toe, L.heel)), upv = [fwd[1], -fwd[0]], P_ = (s, h) => add(add(L.heel, mul(fwd, s * 0.152 * H)), mul(upv, h * H));
+    const shoePts = [P_(0.02, 0), P_(0.97, 0), P_(1, 0.012), P_(0.9, 0.03), P_(0.62, 0.045), P_(0.4, 0.07), P_(0.12, 0.068), P_(0, 0.035)];
+    el('path', { d: `M${shoePts[0]} L${shoePts[1]} Q${P_(1.03, 0)} ${shoePts[2]} Q${P_(0.99, 0.027)} ${shoePts[3]} L${shoePts[4]} L${shoePts[5]} L${shoePts[6]} Q${P_(-0.02, 0.06)} ${shoePts[7]} Q${P_(-0.01, 0)} ${shoePts[0]}Z`,
+      fill: sc, stroke: '#9aa7bd', 'stroke-width': 0.005 * H }, g);
+    el('line', { x1: P_(0.04, 0.004)[0], y1: P_(0.04, 0.004)[1], x2: P_(0.95, 0.004)[0], y2: P_(0.95, 0.004)[1], stroke: '#8792a6', 'stroke-width': 0.008 * H }, g);
+    el('circle', { cx: L.ankle[0], cy: L.ankle[1], r: 0.009 * H, fill: '#ff8fab' }, g);
   };
   const armDraw = (c) => { seg(p.shoulder, p.elbowPt, 0.03 * H, c); seg(p.elbowPt, p.hand, 0.026 * H, c); el('circle', { cx: p.hand[0], cy: p.hand[1], r: 0.017 * H, fill: c }, g); };
   // far side first (behind), then body, then near side
@@ -275,6 +346,12 @@ function drawRider(m, col) {
   el('circle', { cx: c[0] + 0.53 * r, cy: c[1] - 0.03 * r, r: 0.035 * r, fill: '#fff' }, g);
   el('ellipse', { cx: c[0] + 0.38 * r, cy: c[1] + 0.38 * r, rx: 0.17 * r, ry: 0.1 * r, fill: '#ff9eb0', opacity: 0.75 }, g);
   el('path', { d: `M${c[0] + 0.55 * r} ${c[1] + 0.45 * r} Q${c[0] + 0.72 * r} ${c[1] + 0.62 * r} ${c[0] + 0.86 * r} ${c[1] + 0.42 * r}`, stroke: '#9a4a3c', 'stroke-width': 0.05 * r }, g);
+  if (state.fitAng) {
+    // fit: the leg at its straightest, dashed (labels are drawn in draw(), stacked)
+    const f = p.fit;
+    el('polyline', { points: [p.hip, f.ext.knee, f.ext.ankle].map(q => q.join(',')).join(' '), stroke: col, 'stroke-width': 4, 'stroke-dasharray': '14 9' }, g);
+
+  }
 }
 
 function draw() {
@@ -355,17 +432,37 @@ function draw() {
   }
 
   if (state.rider) {
-    for (const b of order) drawRider(b.m, b.color);
-    // lean marker: vertical from the hip, an arc to the torso line, and the angle
+    order.forEach((b, i) => drawRider(b.m, b.color, i, U));
+    // torso marker: horizontal from the hip, an arc up to the torso line, and the angle (the bike-fit convention)
     order.forEach((b, i) => {
       const p = riderPose(b.m), H = p.H, hip = [p.hip[0] + b.m.ox, p.hip[1]], g = el('g', { fill: 'none', stroke: b.color }, svg);
       const r = 0.2 * H + i * Math.max(0.035 * H, 36 * U), a = p.lean * Math.PI / 180;
-      el('line', { x1: hip[0], y1: hip[1], x2: hip[0], y2: hip[1] - 0.34 * H, 'stroke-width': 3, 'stroke-dasharray': '10 8' }, g);
+      el('line', { x1: hip[0], y1: hip[1], x2: hip[0] + 0.34 * H, y2: hip[1], 'stroke-width': 3, 'stroke-dasharray': '10 8' }, g);
       el('line', { x1: hip[0], y1: hip[1], x2: hip[0] + 0.34 * H * Math.sin(a), y2: hip[1] - 0.34 * H * Math.cos(a), 'stroke-width': 3 }, g);
-      el('path', { d: `M${hip[0]} ${hip[1] - r} A${r} ${r} 0 0 1 ${hip[0] + r * Math.sin(a)} ${hip[1] - r * Math.cos(a)}`, 'stroke-width': 5 }, g);
-      const t = el('text', { x: hip[0] - 18, y: hip[1] - r + 12, 'text-anchor': 'end', 'font-size': 34 * U, 'font-weight': 700, fill: b.color, stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke' }, g);
-      t.textContent = `${Math.round(p.lean)}°`;
+      el('path', { d: `M${hip[0] + r} ${hip[1]} A${r} ${r} 0 0 0 ${hip[0] + r * Math.sin(a)} ${hip[1] - r * Math.cos(a)}`, 'stroke-width': 5 }, g);
     });
+    {
+      // torso angles in one column behind her back
+      const ps = order.map(b => ({ b, p: riderPose(b.m) })), narrow = (svg.clientWidth || 1300) < 600, fsz = (narrow ? 18 : 28) * U, lh = fsz * 1.25;
+      const x = Math.min(...ps.map(({ b, p }) => p.hip[0] + b.m.ox)) - 0.1 * state.rh, y0 = Math.min(...ps.map(({ p }) => p.hip[1])) - 0.2 * state.rh;
+      ps.forEach(({ b, p }, i) => {
+        const tt = el('text', { x, y: y0 + i * lh, 'text-anchor': 'end', 'font-size': fsz, 'font-weight': 700, fill: b.color, stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke' }, svg);
+        tt.textContent = `torso ${Math.round(90 - p.lean)}°`;
+      });
+    }
+    if (state.fitAng) {
+      // knee and elbow labels in two stacked columns, one line per bike in its colour
+      const ps = order.map(b => ({ b, p: riderPose(b.m) })), narrow = (svg.clientWidth || 1300) < 600, fsz = (narrow ? 18 : 28) * U, lh = fsz * 1.25;
+      const col = (pts, dx, dyTop, txt) => {
+        const x = Math.max(...pts.map(q => q[0])) + dx, y0 = Math.min(...pts.map(q => q[1])) + dyTop;
+        ps.forEach(({ b, p }, i) => {
+          const tt = el('text', { x, y: y0 + i * lh, 'font-size': fsz, 'font-weight': 700, fill: b.color, stroke: '#fff', 'stroke-width': 7, 'paint-order': 'stroke' }, svg);
+          tt.textContent = txt(p.fit);
+        });
+      };
+      col(ps.map(({ b, p }) => [p.fit.ext.knee[0] + b.m.ox, p.fit.ext.knee[1]]), 0.05 * state.rh, 0, f => !f.kneeReach ? 'knee: saddle too high' : `knee ${Math.round(f.knee)}°${f.knee >= 25 && f.knee <= 35 ? '' : narrow ? ' !' : ' (target 25–35)'}`);
+      col(ps.map(({ b, p }) => [p.elbowPt[0] + b.m.ox, p.elbowPt[1]]), 0.04 * state.rh, 0.05 * state.rh, f => `elbow ${Math.round(f.elbow)}°`);
+    }
   }
 
   if (state.dims) {
@@ -813,11 +910,25 @@ function table(vis) {
   row('Headset top → grip', m => Math.hypot(m.grip[0] - m.headset[0], m.grip[1] - m.headset[1]));
   if (state.rider) {
     grp(`Rider ${heightLabel(state.rh)}`);
+    const F = m => riderPose(m).fit;
+    // a fit check: value, and whether it is inside the target (null = no target, shown for reference)
+    const chk = (label, fn) => rows.push(`<tr><td>${label}</td>${cols.map(b => {
+      const [txt, ok] = fn(b.m);
+      return `<td class="v${ok === false ? ' bad' : ''}" style="color:${b.color}">${txt}${ok === false ? ' ✗' : ok ? ' ✓' : ''}</td>`;
+    }).join('')}</tr>`);
+    chk(`BB → saddle top<small>inseam ${Math.round(legGeom(state.rh).ins)} mm${state.inseam ? '' : ' (0.47 × height)'}${state.fit ? '; fitted by ' + FIT_METHODS[state.fitm] : ''}</small>`, m => [`${Math.round(F(m).R)} mm`, null]);
     row('Her saddle height (ground)', m => -riderPose(m).saddle[1]);
-    row('Legs reach the pedals', m => riderPose(m).legsReach ? 1 : 0, 'yn');
-    row('Torso lean from vertical', m => riderPose(m).lean, '°', 0);
-    row('Elbow bend', m => riderPose(m).elbow, '°', 0);
-    row('Hands reach the grips', m => riderPose(m).reach ? 1 : 0, 'yn');
+    chk('Legs reach the pedals', m => [riderPose(m).legsReach ? 'yes' : 'no', riderPose(m).legsReach]);
+    chk('Knee bend at its straightest<small>target 25–35° (Holmes, static)</small>', m => F(m).kneeReach ? [`${Math.round(F(m).knee)}°`, F(m).knee >= 25 && F(m).knee <= 35] : ['saddle too high', false]);
+    chk('Torso angle from horizontal<small>relaxed ~90°, moderate ~60°, athletic ~45°</small>', m => [`${Math.round(F(m).torso)}° ${torsoClass(F(m).torso)}`, null]);
+    chk('Hip angle, most closed<small>road bikes 55–65° (reference)</small>', m => [`${Math.round(F(m).hipMin)}°`, null]);
+    chk('Shoulder angle (torso to upper arm)', m => [`${Math.round(F(m).shoulder)}°`, null]);
+    chk('Elbow bend<small>road, hands on hoods 20–30° (reference)</small>', m => [`${Math.round(F(m).elbow)}°`, null]);
+    chk('Hands reach the grips', m => [riderPose(m).reach ? 'yes' : 'no', riderPose(m).reach]);
+    chk('Grips above saddle', m => [`${Math.round(F(m).gripAbove)} mm`, null]);
+    chk('Knee ahead of pedal spindle, crank at 3 o\'clock<small>KOPS: about 0 is the classic start point</small>', m => [`${Math.round(F(m).kops)} mm`, null]);
+    chk('Toe to front tyre, wheel straight<small>CPSC: ≥ 89 mm with the bars turned</small>', m => [`${Math.round(F(m).toeGap)} mm`, F(m).toeGap >= 89 ? null : false]);
+    chk('Knee to stem, closest over a turn', m => [`${Math.round(F(m).kneeBar)} mm`, F(m).kneeBar > 0 ? null : false]);
   }
   grp(state.rider && state.fit ? 'At her fitted saddle height' : `At saddle height ${state.sh} mm`);
   row('Saddle point → grip (horiz.)', m => m.grip[0] - sp(m)[0]);
@@ -875,17 +986,30 @@ src3.addEventListener('click', e => {
   src3.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === t));
   state.src3 = t.dataset.v; draw();
 });
-for (const id of ['lines', 'dims', 'calib', 'rider', 'carry']) document.getElementById(id).addEventListener('change', e => { state[id] = e.target.checked; draw(); });
+for (const id of ['lines', 'dims', 'calib', 'rider', 'carry', 'fitAng']) document.getElementById(id).addEventListener('change', e => { state[id] = e.target.checked; draw(); });
 const shOut = document.getElementById('shOut');
-const fitBtn = document.getElementById('fitBtn');
-const showSh = () => { shOut.textContent = state.fit && state.rider ? 'fitted' : state.sh + ' mm'; fitBtn.setAttribute('aria-pressed', state.fit && state.rider); };
+const fitm = document.getElementById('fitm');
+const showSh = () => {
+  shOut.textContent = state.fit && state.rider ? 'fitted' : state.sh + ' mm';
+  fitm.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', state.fit && state.rider && x.dataset.v === state.fitm));
+};
 document.getElementById('sh').addEventListener('input', e => { state.sh = +e.target.value; state.fit = false; showSh(); draw(); });
-fitBtn.addEventListener('click', () => { state.fit = true; showSh(); draw(); });
+fitm.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  state.fit = true; state.fitm = t.dataset.v;
+  if (!state.rider) { state.rider = true; document.getElementById('rider').checked = true; }
+  showSh(); draw();
+});
+const insEl = document.getElementById('ins'), insOut = document.getElementById('insOut'), insAuto = document.getElementById('insAuto');
+const showIns = () => { const v = state.inseam || Math.round(0.47 * state.rh); insOut.textContent = `${Math.round(v / 10)} cm`; if (!state.inseam) insEl.value = v; insAuto.setAttribute('aria-pressed', !state.inseam); };
+insEl.addEventListener('input', e => { state.inseam = +e.target.value; showIns(); draw(); });
+insAuto.addEventListener('click', () => { state.inseam = null; showIns(); draw(); });
 document.getElementById('rider').addEventListener('change', showSh);
 showSh();
 document.getElementById('flange').addEventListener('input', e => { state.flange = +e.target.value; document.getElementById('flOut').textContent = state.flange + ' mm'; draw(); });
 const rhOut = document.getElementById('rhOut');
-document.getElementById('rh').addEventListener('input', e => { state.rh = +e.target.value; rhOut.textContent = heightLabel(state.rh); draw(); });
+document.getElementById('rh').addEventListener('input', e => { state.rh = +e.target.value; rhOut.textContent = heightLabel(state.rh); showIns(); draw(); });
+showIns();
 rhOut.textContent = heightLabel(state.rh);
 draw();
 // redraw when the window size changes (phone rotation, resizing), since label sizes depend on the drawing's width
