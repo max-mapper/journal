@@ -10,7 +10,11 @@
   html, body { height: 100%; }
   body { margin: 0; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
   .app { display: grid; grid-template-columns: 310px minmax(0, 1fr); height: 100vh; }
-  nav.side { overflow-y: auto; background: var(--card); border-right: 1px solid var(--line); padding: 14px 14px 24px; }
+  nav.side { overflow-y: auto; background: var(--card); border-right: 1px solid var(--line); padding: 14px 14px 24px; display: flex; flex-direction: column; }
+  nav.side > * { flex: none; }
+  /* the bikes list takes the height the View section leaves, and scrolls */
+  nav.side > #bikes { flex: 1 1 0; min-height: 140px; overflow-y: auto; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-right: 2px; overscroll-behavior: contain; }
+  #bikes .bike:last-child { border-bottom: 0; }
   nav.side h1 { font-size: 16px; margin: 0 0 4px; font-weight: 650; }
   nav.side .sub { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
   nav.side h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 14px 0 6px; font-weight: 650; }
@@ -20,7 +24,7 @@
   .bike b { font-weight: 600; font-size: 13.5px; }
   .bike .etrto { color: var(--muted); font-size: 11.5px; margin-left: auto; }
   .bike .row2 { display: flex; align-items: center; gap: 8px; margin: 3px 0 0 22px; color: var(--muted); font-size: 12px; }
-  .bike .row2 input[type=range] { width: 90px; }
+  .bike .row2 input[type=range] { width: 74px; }
   .bike.off .row2 { display: none; }
   .ctl { display: flex; align-items: center; gap: 8px; margin: 7px 0; flex-wrap: wrap; }
   .ctl > span:first-child { color: var(--muted); font-size: 12.5px; min-width: 78px; }
@@ -70,6 +74,7 @@
     body.folded.side svg#view, body.three svg#view { max-height: none; }
     .mode button { padding: 7px 14px; font-size: 14px; }
     nav.side { order: 1; overflow: visible; border-right: 0; padding: 12px 14px 8px; }
+    nav.side > #bikes { flex: none; max-height: 45vh; }
     .below { order: 2; padding: 6px 12px 28px; gap: 18px; }
     .bike { padding: 7px 0 8px; }
     .bike .top { min-height: 28px; }
@@ -145,7 +150,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const svg = document.getElementById('view');
 
 const BIKES = [
-  { key: 'd10', short: 'Aceoffix D10', color: '#0b7a75', op: 0.7, show: true },
+  { key: 'd10', short: 'Aceoffix D10', color: '#0b7a75', op: 0.7, show: false },
   { key: 'amax', short: 'Ahooga A-MAX', color: '#1f2937', op: 0.7, show: false },
   { key: 'allpacka', short: 'All-Packa', color: '#854d0e', op: 0.7, show: false },
   { key: 'birdy', short: 'Birdy Standard Disc', color: '#10b981', op: 0.7, show: false },
@@ -170,6 +175,24 @@ const BIKES = [
   { key: 'rocky', short: 'Vello Rocky', color: '#0891b2', op: 0.7, show: false },
 ];
 const state = { mode: 'unfolded', src3: 'est', carry: false, fitm: 'lemond', inseam: null, fitAng: true, folded: false, boxes: true, side: true, align: 'rear', lines: true, dims: false, calib: false, rider: false, fit: true, rh: 1600, sh: 900, flange: 6 };
+// settings are remembered between visits (this browser only)
+const STORE = 'folding-bikes-settings-v1';
+try {
+  const s = JSON.parse(localStorage.getItem(STORE) || 'null');
+  if (s) {
+    for (const k in s.state || {}) if (k in state && (state[k] === null || s.state[k] === null || typeof s.state[k] === typeof state[k])) state[k] = s.state[k];
+    if (!['unfolded', 'folded', '3d'].includes(state.mode)) state.mode = 'unfolded';
+    for (const b of BIKES) {
+      const v = s.bikes && s.bikes[b.key]; if (!v) continue;
+      b.show = !!v.show;
+      if (typeof v.op === 'number') b.op = v.op;
+      if (b.bar && ['low', 'mid', 'high'].includes(v.bar)) b.bar = v.bar;
+    }
+  }
+} catch (e) { /* storage blocked or bad data: use the defaults */ }
+function saveSettings() {
+  try { localStorage.setItem(STORE, JSON.stringify({ state, bikes: Object.fromEntries(BIKES.map(b => [b.key, { show: b.show, op: b.op, bar: b.bar }])) })); } catch (e) { /* ignore */ }
+}
 const dataFor = b => b.key === 'brompton' ? DATA.brompton[b.bar] : DATA[b.key];
 
 function el(tag, attrs, parent) {
@@ -394,6 +417,7 @@ function drawRider(m, col, idx = 0, U = 1) {
 }
 
 function draw() {
+  saveSettings();
   if (state.mode === 'folded') return drawFolded();
   if (state.mode === '3d') return draw3D();
   const all = BIKES.map(b => ({ ...b, m: model(dataFor(b)) }));
@@ -991,7 +1015,7 @@ for (const b of BIKES) {
   if (!FOLD[b.key]) d.title = 'No folded photo yet';
   d.innerHTML = `<label class="top"><input type="checkbox" ${b.show ? 'checked' : ''}><span class="sw" style="background:${b.color}"></span><b>${dataFor(b).name}</b><span class="etrto">${dataFor(b).bsd}</span></label>
     <div class="row2">photo <input type="range" min="0" max="1" step="0.05" value="${b.op}">
-    ${b.key === 'brompton' ? `<span class="seg"><button data-v="low">Low</button><button data-v="mid" aria-pressed="true">Mid</button><button data-v="high">High</button></span>` : ''}</div>`;
+    ${b.key === 'brompton' ? `<span class="seg">${['low', 'mid', 'high'].map(v => `<button data-v="${v}" aria-pressed="${b.bar === v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</span>` : ''}</div>`;
   d.querySelector('input[type=checkbox]').addEventListener('change', e => { b.show = e.target.checked; d.classList.toggle('off', !b.show); draw(); });
   d.querySelector('input[type=range]').addEventListener('input', e => { b.op = +e.target.value; draw(); });
   const seg = d.querySelector('.seg');
@@ -1054,8 +1078,22 @@ showSh();
 document.getElementById('flange').addEventListener('input', e => { state.flange = +e.target.value; document.getElementById('flOut').textContent = state.flange + ' mm'; draw(); });
 const rhOut = document.getElementById('rhOut');
 document.getElementById('rh').addEventListener('input', e => { state.rh = +e.target.value; rhOut.textContent = heightLabel(state.rh); showIns(); draw(); });
-showIns();
-rhOut.textContent = heightLabel(state.rh);
+// put every control in step with the state (restored from the last visit, or the defaults)
+function syncUI() {
+  const press = (id, v) => document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute('aria-pressed', x.dataset.v === v));
+  press('mode', state.mode); press('flay', state.side ? 'side' : 'over'); press('align', state.align); press('src3', state.src3);
+  state.folded = state.mode === 'folded';
+  document.body.classList.toggle('folded', state.folded);
+  document.body.classList.toggle('three', state.mode === '3d');
+  document.body.classList.toggle('side', state.side);
+  for (const id of ['lines', 'dims', 'calib', 'rider', 'carry', 'fitAng', 'boxes']) document.getElementById(id).checked = state[id];
+  document.getElementById('rh').value = state.rh; rhOut.textContent = heightLabel(state.rh);
+  document.getElementById('flange').value = state.flange; document.getElementById('flOut').textContent = state.flange + ' mm';
+  document.getElementById('sh').value = state.sh;
+  if (state.inseam) insEl.value = state.inseam;
+  showSh(); showIns();
+}
+syncUI();
 draw();
 // redraw when the window size changes (phone rotation, resizing), since label sizes depend on the drawing's width
 let resizeFrame = 0, lastW = svg.clientWidth;
