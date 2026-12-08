@@ -254,7 +254,7 @@ const angleFromHorizontal = (a, c) => Math.atan2(Math.abs(a[1] - c[1]), Math.abs
 const r0 = v => Math.round(v);
 
 // ---- rider: a cartoon figure built from standard body-segment proportions (fractions of height) ----
-const heightLabel = mm => { const inch = mm / 25.4; return `${Math.round(mm / 10)} cm (${Math.floor(inch / 12)}′${Math.round(inch % 12)}″)`; };
+const heightLabel = mm => { const inch = Math.round(mm / 25.4); return `${Math.round(mm / 10)} cm (${Math.floor(inch / 12)}′${inch % 12}″)`; }; // whole inches first, so 182 cm reads 6′0″, not 5′12″
 const add = (a, b) => [a[0] + b[0], a[1] + b[1]], sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
 const mul = (a, k) => [a[0] * k, a[1] * k], len = a => Math.hypot(a[0], a[1]), unit = a => mul(a, 1 / len(a));
 // two-link joint: from p to target with segment lengths l1, l2; pick the joint solution with larger x*sx + y*sy
