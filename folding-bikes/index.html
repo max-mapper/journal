@@ -99,7 +99,7 @@
     <div class="ctl"><span>Sizes</span><div class="seg" id="src3"><button data-v="est" aria-pressed="true">Estimated</button><button data-v="adv" aria-pressed="false">Advertised</button></div></div>
     <label class="chk"><input type="checkbox" id="carry"> Carry-on case (56 × 45 × 25 cm)</label>
     <label class="chk"><input type="checkbox" id="checked"> Checked case (158 cm, 78 × 50 × 30 cm)</label>
-    <p class="hint">Estimated: length and height from the folded photo, depth as advertised (the Crust's measured from a photo). Advertised: the published three sizes. Depth is drawn back at half scale. Sizes may not be accurate: they are based on publicly available information.</p>
+    <p class="hint">Estimated: length and height from the folded photo, depth as advertised (the Crust's measured from a photo). Advertised: the published three sizes. Sizes may not be accurate: they are based on publicly available information.</p>
   </div>
   <div class="viewctl">
   <div class="ctl"><span>Line up at</span>
@@ -613,7 +613,7 @@ function draw3D() {
   });
   const leftX = -halfW - 90, rightX = halfW + 90, W0 = rightX - leftX;
   const px = W0 / Math.min(cw, 2000), fs = (narrow ? 12 : 15) * px, lab = fs * 1.4, toggleRoom = 52 * px;
-  const topY = -maxH - 40 - (narrow ? 3 : 2) * lab - toggleRoom, botY = (rows.length - 1) * rowH + 40 + (narrow ? 76 : 36) * px;
+  const topY = -maxH - 40 - (narrow ? 3 : 2) * lab - toggleRoom, botY = (rows.length - 1) * rowH + 40 + (narrow ? 56 : 36) * px;
   svg.setAttribute('viewBox', `${leftX} ${topY} ${W0} ${botY - topY}`);
   svg.style.aspectRatio = `${W0} / ${botY - topY}`;
   rows.forEach((row, ri) => {
@@ -628,15 +628,11 @@ function draw3D() {
       t.textContent = heightLabel(state.rh);
     }
   });
-  const sb = el('g', { stroke: '#686d76', fill: '#686d76' }, svg), sx = leftX + 30, sy = botY - (narrow ? 76 : 36) * px;
-  el('line', { x1: sx, y1: sy, x2: sx + 500, y2: sy, 'stroke-width': 3 }, sb);
-  for (const x of [sx, sx + 500]) el('line', { x1: x, y1: sy - 8, x2: x, y2: sy + 8, 'stroke-width': 3 }, sb);
-  const st = el('text', { x: narrow ? sx : sx + 250, y: sy + 20 * px, 'text-anchor': narrow ? 'start' : 'middle', 'font-size': 13 * px, stroke: 'none' }, sb);
-  st.textContent = '500 mm (depth drawn at half scale)';
-  const disc = el('text', { x: narrow ? leftX + 30 : rightX - 30, y: sy + (narrow ? 40 : 20) * px, 'text-anchor': narrow ? 'start' : 'end', 'font-size': 13 * px, fill: '#686d76' }, svg);
+  const sy = botY - (narrow ? 56 : 36) * px;
+  const disc = el('text', { x: narrow ? leftX + 30 : rightX - 30, y: sy + 20 * px, 'text-anchor': narrow ? 'start' : 'end', 'font-size': 13 * px, fill: '#686d76' }, svg);
   if (narrow) {
     disc.textContent = 'Sizes may not be accurate. They are based';
-    const d2 = el('text', { x: leftX + 30, y: sy + 58 * px, 'font-size': 13 * px, fill: '#686d76' }, svg);
+    const d2 = el('text', { x: leftX + 30, y: sy + 38 * px, 'font-size': 13 * px, fill: '#686d76' }, svg);
     d2.textContent = 'on publicly available information.';
   } else disc.textContent = 'Sizes may not be accurate. They are based on publicly available information.';
   for (const it of items) {
