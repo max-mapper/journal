@@ -7,10 +7,10 @@
 <meta property="og:type" content="website"><meta property="og:title" content="Tokyo bike &amp; backpacking shops"><meta property="og:description" content="Bike and backpacking shops in and around Tokyo: touring and custom builders, mini velo and folding bike shops, and ultralight gear shops.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%231f5fbf' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../map-ui/maplibre-gl.4.7.1.css">
-<link rel="stylesheet" href="../map-ui/map-ui.392d2cd47c.css">
+<link rel="stylesheet" href="../map-ui/map-ui.47d2da3590.css">
 <script>
 // The places start downloading now, beside the map library. A failure is kept as { error } and shown in the list.
-window.__mapData = (function (get) { return { get: get, pins: get("pins.json?v=0b98c247a3") }; })(function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(function (e) { return { error: String(e && e.message || e) }; }); });
+window.__mapData = (function (get) { return { get: get, pins: get("pins.json?v=c86c9e0b42") }; })(function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(function (e) { return { error: String(e && e.message || e) }; }); });
 </script>
 </head><body class="loading">
 <div id="map"></div>
@@ -65,7 +65,7 @@ window.__mapData = (function (get) { return { get: get, pins: get("pins.json?v=0
       address: '住所', station: '最寄り駅', hours: '営業時間', closed: '定休日', trading: '営業の確認：', sources: '情報源' },
   };
   window.MAP_PAGE = {
-    id: 'tokyo-bike-shops',
+    id: 'tokyo-bike-shops', rowNote: 3, // the list shows the first 3 lines of each description
     stateKey: 'tokyobikeshops.state.v3',
     oldStateKeys: ['tokyobikeshops.state.v2'],
     // the old page kept: q, kinds, today, on, off, view {c, z}, sel {name}
@@ -79,14 +79,14 @@ window.__mapData = (function (get) { return { get: get, pins: get("pins.json?v=0
       en: {
         title: 'Tokyo bike & backpacking shops',
         about: ['Bike and backpacking shops in and around Tokyo: touring and custom builders, mini velo and folding bike shops, and ultralight gear shops.',
-          'Each shop was checked against dated 2025–26 sources, linked on its card. Shop notes are in English only. The black diamond marks Kichijoji Station.',
+          'Each shop was checked against dated 2025–26 sources, linked on its card. Hours, closing days and stations are in English only. The black diamond marks Kichijoji Station.',
           'Today in Tokyo is ' + DAY.en[DOW] + '. "Usually open" comes from the regular closing days only: public holidays and one-off closures are not in the data.'],
         ring: 'Ring: placed at the block, not the building',
       },
       ja: {
         title: '東京の\u200b自転車・\u200bバックパッキング店',
         about: ['東京とその周辺の自転車店とバックパッキング用品店。ツーリング・オーダー車、ミニベロ・折りたたみ、ウルトラライト用品の店など。',
-          '各店は2025〜26年の日付入りの情報源で確認し、カードにリンクを載せています。店の説明は英語のみです。黒いひし形は吉祥寺駅です。',
+          '各店は2025〜26年の日付入りの情報源で確認し、カードにリンクを載せています。営業時間・定休日・最寄り駅は英語のみです。黒いひし形は吉祥寺駅です。',
           '東京の今日は' + DAY.ja[DOW] + '。「通常の営業日」は定休日だけから判断しています。祝日や臨時休業はデータにありません。'],
         ring: '輪：建物ではなく街区の位置',
       },
@@ -111,7 +111,7 @@ window.__mapData = (function (get) { return { get: get, pins: get("pins.json?v=0
       'bike gear': ['Bike gear', '自転車用品'], clothing: ['Clothing', 'ウェア'],
     },
     toggles: [{ id: 'today', en: 'Hide shops usually closed on ' + DAY.en[DOW] + 's (today)', ja: '今日（' + DAY.ja[DOW] + '）が定休日の店を隠す', test: (d) => openToday(d) !== false }],
-    search: (d) => [d.name, d.ja, d.addr, d.addr_note, d.station, d.notes],
+    search: (d) => [d.name, d.ja, d.addr, d.addr_note, d.station, d.notes, d.notes_ja],
     row: (d, h) => { const o = openToday(d); const T = TXT[h.lang];
       return { title: h.lang === 'ja' ? d.ja || d.name : d.name, sub: [h.lang === 'ja' ? d.name : d.ja, d.kind === 'closed' ? T.goneS : o === true ? T.openS : o === false ? T.shutS : T.checkS, ...d.tags.slice(0, 3).map(h.tag)].filter(Boolean).join(' · ') }; },
     card: (d, h) => { const o = openToday(d); const T = TXT[h.lang]; const day = DAY[h.lang][DOW];
@@ -120,7 +120,7 @@ window.__mapData = (function (get) { return { get: get, pins: get("pins.json?v=0
         meta: [h.cat(d.kind, true)], tags: d.tags,
         status: d.kind === 'closed' ? { text: T.gone, tone: 'bad' } : o === true ? { text: T.open(day), tone: 'ok' } : o === false ? { text: T.shut(day), tone: 'bad' } : { text: T.check, tone: 'warn' },
         facts: [[T.address, [d.addr, d.addr_note].filter(Boolean).join(' ')], [T.station, d.station], [T.hours, d.hours], [T.closed, d.closed_txt]],
-        notes: d.notes, notesLang: 'en',
+        notes: h.lang === 'ja' ? d.notes_ja || d.notes : d.notes, notesLang: h.lang === 'ja' && d.notes_ja ? 'ja' : 'en',
         small: [d.status ? T.trading + d.status : null],
         links: d.sources && d.sources.length ? { label: T.sources, items: d.sources.map((u, i) => ({ text: String(i + 1), href: u, title: u })) } : null,
         website: d.url || null, query: (d.ja || d.name) + ' ' + d.addr,
@@ -132,8 +132,8 @@ window.__mapData = (function (get) { return { get: get, pins: get("pins.json?v=0
     _openToday: openToday, // for the page test
   };
 })();
-window.MAP_PAGE.data = { pins: "pins.json?v=0b98c247a3", details: null };
+window.MAP_PAGE.data = { pins: "pins.json?v=c86c9e0b42", details: null };
 </script>
 <script src="../map-ui/maplibre-gl.4.7.1.js" defer></script>
-<script src="../map-ui/map-ui.bfd6d22931.js" defer></script>
+<script src="../map-ui/map-ui.f90675c58a.js" defer></script>
 </body></html>
