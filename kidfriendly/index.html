@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../map-ui/map-ui.47d2da3590.css">
 <script>
 // The places start downloading now, beside the map library. A failure is kept as { error } and shown in the list.
-window.__mapData = (function (get) { return { get: get, pins: get("pins.json?v=cf62cdbe98") }; })(function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(function (e) { return { error: String(e && e.message || e) }; }); });
+window.__mapData = (function (get) { return { get: get, pins: get("pins.json?v=5da4b8659d") }; })(function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(function (e) { return { error: String(e && e.message || e) }; }); });
 </script>
 </head><body class="loading">
 <div id="map"></div>
@@ -50,7 +50,7 @@ window.MAP_PAGE = {
   oldStateKeys: ['kidfriendly.state.v1'],
   // fields needed to draw and filter pins; every other field is fetched after the pins are on the map
   core: ['name', 'lat', 'lon', 'pref', 'tags', 'kind', 'start', 'end', 'approx', 'sec', 'url'],
-  map: { bounds: [[128.8, 30.8], [146.0, 45.7]], locateZoom: 13, clusterMaxZoom: 8, labelZoom: 10 },
+  map: { attribution: '<a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a> | <a href="https://nlftp.mlit.go.jp/ksj/" target="_blank" rel="noopener">国土数値情報（国土交通省）</a> | <a href="https://www.digital.go.jp/policies/base_registry_address" target="_blank" rel="noopener">アドレス・ベース・レジストリ（デジタル庁）</a>', bounds: [[128.8, 30.8], [146.0, 45.7]], locateZoom: 13, clusterMaxZoom: 8, labelZoom: 10 },
   rowNote: 3, // the list shows the first 3 lines of each description
   dates: true, // places, events and seasonal openings with start and end
   text: {
@@ -92,7 +92,7 @@ window.MAP_PAGE = {
     { href: '../tokyo-bike-shops/', en: 'Tokyo bike & backpacking shops', ja: '東京の自転車・バックパッキング店' },
   ],
 };
-window.MAP_PAGE.data = { pins: "pins.json?v=cf62cdbe98", details: "details.json?v=cf62cdbe98" };
+window.MAP_PAGE.data = { pins: "pins.json?v=5da4b8659d", details: "details.json?v=5da4b8659d" };
 </script>
 <script src="../map-ui/maplibre-gl.4.7.1.js" defer></script>
 <script src="../map-ui/map-ui.352426b034.js" defer></script>
