@@ -1,0 +1,109 @@
+/* trains.css: what the train map adds to map-ui.css. */
+body.trains { --peek: 140px; }
+
+/* company badge: filled, in the company colour. Line badge: white with a thick ring in the line colour. */
+.bdg { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 18px; padding: 0 4px; border-radius: 4px; background: var(--c); color: var(--k, #fff); font: 700 10.5px/1 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; letter-spacing: .01em; white-space: nowrap; vertical-align: middle; position: relative; top: -1px; flex: none; }
+.bdg.pale { box-shadow: inset 0 0 0 1px #6b7078; }
+.bdg.ln { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2.5px var(--c); border-radius: 5px; padding: 0 5px; }
+.bdg.ln.pale { box-shadow: inset 0 0 0 2.5px var(--c), 0 0 0 1px #6b7078; }
+.bdg.big { height: 30px; min-width: 36px; font-size: 15px; border-radius: 7px; padding: 0 8px; }
+.logo { max-width: 120px; max-height: 32px; display: block; }
+
+/* time colours: dot with a dark ring, as on the map */
+.dot.tm { width: 12px; height: 12px; margin-left: -1px; background: var(--c); box-shadow: inset 0 0 0 1.5px #1c1e21; }
+.dot.no { background: #fff; box-shadow: inset 0 0 0 1.5px #a3a9b2; } .dot.yes { background: #fff; box-shadow: inset 0 0 0 2px #30353d; }
+#scale { flex: none; padding: 0 12px 8px; }
+#scale .bar { display: flex; }
+#scale button { flex: 1 1 0; min-width: 0; border: 0; background: none; padding: 6px 0 0; min-height: 40px; display: grid; justify-items: stretch; gap: 3px; font-size: 11.5px; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#scale button i { display: block; height: 12px; background: var(--c); border: solid #1c1e21; border-width: 1px 0 1px 1px; }
+#scale button:first-child i { border-radius: 6px 0 0 6px; } #scale button:last-child i { border-radius: 0 6px 6px 0; border-right-width: 1px; }
+#scale button span { text-align: right; padding-right: 1px; } #scale button:last-child span { text-align: center; }
+#scale button.off i { background: #fff; border-color: #a9afb8; } #scale button.off span { color: var(--ink2); }
+#scale button[aria-pressed="true"] span { font-weight: 700; color: var(--accent-ink); }
+@media (hover: hover) { #scale button:hover i { filter: brightness(1.08); } #scale button:hover span { text-decoration: underline; } }
+#scale .cap { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ink2); }
+#origin-x { background: var(--bg2); width: 36px; height: 36px; }
+
+/* list */
+.trains .sheet-head h2 { font-size: 16px; } .trains .sheet-head h2 small { overflow: hidden; text-overflow: ellipsis; }
+.row .km.time { color: var(--ink); font-size: 14px; font-weight: 700; padding-top: 1px; }
+.trains .row .t { grid-column: 2 / -1; font-size: 13.5px; line-height: 1.45; margin-top: 3px; color: var(--ink); display: block; }
+.trains .row .t span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trains .row .s .bdg { height: 16px; min-width: 18px; font-size: 9.5px; }
+.sortbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px 6px 16px; border-top: 1px solid var(--line); }
+.sortbar .seg button { min-height: 32px; font-size: 13px; padding: 0 10px; }
+.startbar { display: flex; gap: 8px; padding: 4px 16px 14px; } .startbar .btn { flex: 1; padding: 0 10px; font-size: 14px; } .startbar svg { color: var(--accent); }
+.lead { padding: 0 16px 10px; color: var(--ink2); font-size: 14px; }
+.co-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 16px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; }
+@media (hover: hover) { .co-row:hover { background: var(--bg2); } }
+.co-row .bw { flex: 0 0 46px; display: flex; } .co-row .nm { flex: 1; min-width: 0; font-weight: 600; line-height: 1.3; } .co-row .nm small { display: block; font-weight: 400; font-size: 12.5px; color: var(--ink2); }
+.co-row .sw { flex: 0 0 30px; height: 6px; border-radius: 3px; background: var(--c); } .co-row .sw.pale { box-shadow: 0 0 0 1px #6b7078; }
+.trains #filters-scroll { padding: 0 0 12px; }
+
+/* card */
+.st-share { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.big-time { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; } .big-time .dot { align-self: center; } .big-time b { font-size: 26px; line-height: 1.15; letter-spacing: -.01em; } .big-time span { color: var(--ink2); font-size: 14px; }
+.acts .act.wide { flex: 2.2 1 0; grid-auto-flow: column; justify-content: center; gap: 8px; font-size: 15px; min-height: 50px; } .acts .act { min-height: 50px; }
+.tt { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; } .tt th { text-align: left; font-weight: 400; color: var(--ink2); font-size: 12.5px; padding: 0 0 4px; } .tt td { border-top: 1px solid var(--line); padding: 8px 0; vertical-align: top; line-height: 1.35; } .tt .r { text-align: right; white-space: nowrap; padding-left: 12px; } .tt td small { display: block; color: var(--ink2); font-size: 12.5px; }
+.tt tr.off td { color: var(--ink2); }
+.lns { margin: 0 -18px; min-width: 0; } .lns h3 { font-size: 13px; padding: 4px 18px 6px; }
+.lns .co-row { padding: 6px 18px; min-height: 46px; font-size: 14.5px; }
+.seq { display: grid; } .seq button { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 40px; padding: 0 18px; border: 0; background: none; text-align: left; position: relative; }
+.seq button::before { content: ""; position: absolute; left: 24px; top: 0; bottom: 0; width: 6px; background: var(--lc); } .seq button.pale::before { border: solid #6b7078; border-width: 0 1px; width: 8px; margin-left: -1px; } .seq button:first-child::before { top: 50%; } .seq button:last-child::before { bottom: 50%; } .seq button.brk::before { bottom: 50%; }
+.seq .dot { position: relative; margin: 0 auto; width: 12px; height: 12px; }
+.seq span:last-child { color: var(--ink2); font-size: 13px; } @media (hover: hover) { .seq button:hover { background: var(--bg2); } }
+
+/* legend: a line in its colour, the dark track one can ride, a chosen line, a line in the background (as drawn in trains.js) */
+.lg { display: inline-block; flex: none; position: relative; top: -4px; width: 24px; height: 5px; border-radius: 3px; background: #1f7a3d; vertical-align: middle; } .lg.lit { background: #2b3038; } .lg.sel { height: 6px; box-shadow: 0 0 0 1.5px #1c1e21, 0 0 0 3px #fff; } .lg.bg { height: 3px; background: #bdc4c5; }
+
+#tip { position: fixed; z-index: 9; left: 0; top: 0; pointer-events: none; max-width: 280px; padding: 6px 10px; border-radius: 8px; background: var(--bg); box-shadow: var(--shadow); font-size: 13.5px; line-height: 1.35; } #tip small { display: block; color: var(--ink2); font-size: 12.5px; }
+
+/* weekday or weekend */
+.day { display: inline-flex; padding: 0; flex: none; } .day button { border: 1px solid #c5c9d0; background: var(--bg); height: 34px; padding: 0 12px; font-size: 13.5px; color: var(--ink2); white-space: nowrap; } .day button:first-child { border-radius: 17px 0 0 17px; } .day button:last-child { border-radius: 0 17px 17px 0; border-left: 0; }
+.day button[aria-pressed="true"] { background: var(--accent-bg); color: var(--accent-ink); font-weight: 600; }
+.chev { flex: none; display: inline-block; width: 7px; height: 7px; margin: -3px 2px 0 6px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); } [aria-expanded="true"] .chev { transform: rotate(-135deg); margin-top: 3px; }
+
+/* train types of the starting station */
+.blank { margin: 0; padding: 2px 16px 10px; font-size: 13px; line-height: 1.5; color: var(--ink2); } .blank .bdg { height: 16px; min-width: 18px; font-size: 9.5px; } .blank span { color: var(--ink); }
+.sortbar.tabs .seg { margin-right: auto; } .sortbar.tabs small { font-weight: 400; font-variant-numeric: tabular-nums; } .sortbar.tabs .tool { white-space: nowrap; } .sortbar.second { border-top: 0; padding-top: 0; }
+.ty { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: stretch; } .ty.gr, .ty.solo { border-top: 1px solid var(--line); }
+.ty button { border: 0; background: none; } .ty .tk { display: grid; place-items: start center; padding: 11px 0 0 6px; min-height: 40px; }
+.ty .tk i { width: 20px; height: 20px; border-radius: 5px; background: var(--c); border: 2px solid var(--c); position: relative; box-sizing: border-box; } .ty .tk i.pale { border-color: #6b7078; }
+.ty .tk i::after { content: ""; position: absolute; left: 2px; top: 3px; width: 11px; height: 6px; border: solid var(--k); border-width: 0 0 2.4px 2.4px; transform: rotate(-45deg); box-sizing: border-box; }
+.ty .tk[aria-checked="mixed"] i::after { transform: none; border-width: 0 0 2.4px; left: 3px; top: 1px; width: 10px; } .ty .tk[aria-checked="false"] i { background: #fff; border-color: #7d838c; } .ty .tk[aria-checked="false"] i::after { display: none; }
+.ty .tx { text-align: left; padding: 8px 4px; min-width: 0; line-height: 1.35; font-size: 14.5px; } .ty .tx b { font-weight: 600; } .ty .tx small { display: block; font-size: 12.5px; color: var(--ink2); } .ty .gl { display: flex; align-items: center; gap: 6px; } .ty.gr .gl { font-weight: 700; } .ty.solo .gl { font-size: 13px; color: var(--ink2); }
+.ty .gl .bdg { flex: none; } .ty .gl .chev { margin-left: auto; } .ty.no .tx b, .ty s { color: var(--ink2); font-weight: 400; } .ty s { text-decoration-color: #8d939c; } .ty.sub .tk { padding-left: 24px; } .ty.sub { grid-template-columns: 60px minmax(0, 1fr) auto; }
+.ty .on { align-self: center; margin-right: 10px; padding: 0 10px; min-width: 48px; min-height: 32px; border-radius: 16px; font-size: 13px; color: var(--accent-ink); } .ty .on[aria-pressed="true"] { background: var(--accent-bg); font-weight: 600; } @media (hover: hover) { .ty .on:hover, .ty .tx:hover { background: var(--bg2); } }
+.tt td small .bdg { height: 16px; min-width: 18px; font-size: 9.5px; }
+
+@media (min-width: 701px) { #types-btn { display: none; } }
+@media (max-width: 700px) {
+  .has-origin #sheet .js-lang { display: none; }
+  #scale button { min-height: 44px; } #origin-x { width: 44px; height: 44px; }
+  .day button { height: 36px; border-color: transparent; box-shadow: var(--shadow-s); position: relative; } .day button::after { content: ""; position: absolute; inset: -4px 0; } .day button:last-child { border-left: 1px solid var(--line); }
+  .sortbar .seg button { min-height: 44px; }
+  .seq button { min-height: 46px; }
+  .ty .tk, .ty .on { min-height: 44px; }
+  #types-btn[data-some] > span { color: var(--accent-ink); background: var(--accent-bg); }
+  .trains #place { max-height: 58%; }
+}
+@media (forced-colors: active) { #scale button i, .bdg { forced-color-adjust: none; } }
+
+.xp-row { padding: 7px 18px; display: grid; gap: 1px; font-size: 14.5px; line-height: 1.35; } .xp-row a { color: inherit; text-underline-offset: 3px; } .xp-row small { color: var(--ink2); font-size: 12.5px; } .xp > .small { padding: 4px 18px 0; }
+
+/* card of a train type */
+.ty .tx.go { padding-right: 20px; position: relative; } .ty .tx.go::after { content: ""; position: absolute; right: 6px; top: 50%; width: 6px; height: 6px; margin-top: -4px; border: solid #7d838c; border-width: 2px 2px 0 0; transform: rotate(45deg); }
+.tyb { border: 0; background: none; padding: 0; text-align: left; color: inherit; font: inherit; } .tyb:not([disabled]) { text-decoration: underline; text-decoration-color: #a9afb8; text-underline-offset: 3px; } .tyb[disabled] { opacity: 1; cursor: default; } .tt .tyb { position: relative; } .tt .tyb::after { content: ""; position: absolute; inset: -13px -8px; }
+.tyi { display: grid; gap: 4px; } .tytext { line-height: 1.55; }
+.model { padding: 12px 18px; border-top: 1px solid var(--line); } .model img { display: block; width: calc(var(--w) * (100% + 36px)); max-width: none; height: auto; margin: 2px -18px 8px; background: #fff; }
+.model .mh { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; } .model .mh span { font-weight: 400; } .model small { display: block; color: var(--ink2); font-size: 12.5px; line-height: 1.45; } .model p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; }
+.model .sh { flex: none; font: 12px/1.4 inherit; font-style: normal; font-size: 12px; color: var(--ink2); white-space: nowrap; } .model .sh.s0 { color: var(--ink); font-weight: 600; }
+.model img.can { cursor: pointer; } .model .tool.wh { margin: 0 0 10px; }
+.model .strip { overflow-x: auto; overscroll-behavior-x: contain; margin: 4px -18px 10px; padding: 0 18px 6px; -webkit-overflow-scrolling: touch; } .model .strip .in { position: relative; } .model .strip ol { position: relative; height: 52px; margin: 4px 0 0; padding: 0; list-style: none; }
+.model .strip li { position: absolute; top: 0; box-sizing: border-box; padding: 0 6px; font-size: 12px; line-height: 1.3; color: var(--ink2); text-align: center; overflow: hidden; max-height: 52px; } .model .strip li b { display: block; color: var(--ink); font-weight: 600; } .model .strip li.sp span { color: var(--ink); font-weight: 600; }
+.model .sets { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; } .model .sets button { min-height: 34px; padding: 0 12px; border: 1px solid #c5c9d0; border-radius: 17px; background: var(--bg); font-size: 13px; color: var(--ink2); } .model .sets button[aria-pressed="true"] { background: var(--accent-bg); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
+.model .ends { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--ink2); margin-bottom: 4px; } .model small.use { margin: -4px 0 10px; }
+@media (max-width: 700px) { .model .sets button, .model .wh { min-height: 44px; border-radius: 22px; } .model .tool.wh { margin-left: -4px; } }
+.pic button { display: block; width: 100%; min-height: 44px; padding: 10px 0 2px; border: 0; background: none; } .pic img { display: block; width: calc(var(--w) * 100%); height: auto; } .pic img + img { margin-top: 8px; } .pic.no img { opacity: .35; }
+.pic + .ty.solo, .pic + .ty.sub { border-top: 0; } .ty.solo + .pic, .ty.sub + .pic { border-top: 1px solid var(--line); } .group.kind { font-size: 13.5px; color: var(--ink); } .ty.solo .gl { margin-top: 1px; }
+.stack .ty { grid-template-columns: minmax(0, 1fr); } .stack .ty .tx { padding-left: 18px; } .stack .ty button.tx { min-height: 44px; } .stack .group { padding-left: 18px; } .tth { font-size: 13px; margin: 0 0 -4px; }
