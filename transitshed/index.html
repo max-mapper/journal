@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="../map-ui/maplibre-gl.4.7.1.css">
 <link rel="stylesheet" href="../map-ui/map-ui.47d2da3590.css">
-<link rel="stylesheet" href="../map-ui/trains.8d37489f5e.css">
+<link rel="stylesheet" href="../map-ui/trains.b8c186cdf5.css">
 <script>
 // The network and the background map start downloading now, beside the map library. A failure is kept as { error } and shown in the list.
 window.__mapData = (function (get) { return { get: get, net: get('net.json'), style: get('https://tiles.openfreemap.org/styles/positron') }; })(function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(function (e) { return { error: String(e && e.message || e) }; }); });
@@ -90,5 +90,5 @@ window.__mapData = (function (get) { return { get: get, net: get('net.json'), st
 })();
 </script>
 <script src="../map-ui/maplibre-gl.4.7.1.js" defer></script>
-<script src="../map-ui/trains.c9a696e6ae.js" defer></script>
+<script src="../map-ui/trains.16a650701d.js" defer></script>
 </body></html>
