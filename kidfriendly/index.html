@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../map-ui/map-ui.392d2cd47c.css">
 <script>
 // The places start downloading now, beside the map library. A failure is kept as { error } and shown in the list.
-window.__mapData = (function (get) { return { get: get, pins: get("pins.json?v=03b29f70f8") }; })(function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(function (e) { return { error: String(e && e.message || e) }; }); });
+window.__mapData = (function (get) { return { get: get, pins: get("pins.json?v=cf62cdbe98") }; })(function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(function (e) { return { error: String(e && e.message || e) }; }); });
 </script>
 </head><body class="loading">
 <div id="map"></div>
@@ -91,7 +91,7 @@ window.MAP_PAGE = {
     { href: '../tokyo-bike-shops/', en: 'Tokyo bike & backpacking shops', ja: '東京の自転車・バックパッキング店' },
   ],
 };
-window.MAP_PAGE.data = { pins: "pins.json?v=03b29f70f8", details: "details.json?v=03b29f70f8" };
+window.MAP_PAGE.data = { pins: "pins.json?v=cf62cdbe98", details: "details.json?v=cf62cdbe98" };
 </script>
 <script src="../map-ui/maplibre-gl.4.7.1.js" defer></script>
 <script src="../map-ui/map-ui.bfd6d22931.js" defer></script>
