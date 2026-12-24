@@ -4,13 +4,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>Japan by train</title>
-<meta name="description" content="Every railway line and station in Japan. Choose a station and the map shows how far one train takes you, without a change: the dots show the minutes on board, and the track you can ride stands out.">
-<meta property="og:type" content="website"><meta property="og:title" content="Japan by train"><meta property="og:description" content="Every railway line and station in Japan. Choose a station and the map shows how far one train takes you, without a change: the dots show the minutes on board, and the track you can ride stands out.">
+<meta name="description" content="Every railway line and station in Japan. Choose a station and the map shows how far one train takes you, without a change: the dots show the minutes on board, the track you can ride turns dark and every other line grey.">
+<meta property="og:type" content="website"><meta property="og:title" content="Japan by train"><meta property="og:description" content="Every railway line and station in Japan. Choose a station and the map shows how far one train takes you, without a change: the dots show the minutes on board, the track you can ride turns dark and every other line grey.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 26C10 26 10 8 28 8' fill='none' stroke='%231f5fbf' stroke-width='5'/%3E%3Ccircle cx='11' cy='20' r='5' fill='%23fff' stroke='%231c1e21' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="../map-ui/maplibre-gl.4.7.1.css">
 <link rel="stylesheet" href="../map-ui/map-ui.47d2da3590.css">
-<link rel="stylesheet" href="../map-ui/trains.9fce4ce0cd.css">
+<link rel="stylesheet" href="../map-ui/trains.a2058c4680.css">
 <script>
 // The network and the background map start downloading now, beside the map library. A failure is kept as { error } and shown in the list.
 window.__mapData = (function (get) { return { get: get, net: get('net.json'), style: get('https://tiles.openfreemap.org/styles/positron') }; })(function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(function (e) { return { error: String(e && e.message || e) }; }); });
@@ -61,15 +61,15 @@ window.__mapData = (function (get) { return { get: get, net: get('net.json'), st
     text: {
       en: {
         title: 'Japan by train',
-        about: ['Every railway line and station in Japan. Choose a station and the map shows how far one train takes you, without a change: the dots show the minutes on board, and the track you can ride stands out.',
-          'The times are the fastest train of the day on weekdays or on weekends and holidays, read from timetables. Waiting time is not included. Trains that run only on certain dates are left out.',
-          'Lines and stations without a timetable here yet are drawn too, and say so when you tap them. No time on this map is estimated.'],
+        about: ['Every railway line and station in Japan. Choose a station and the map shows how far one train takes you, without a change: the dots show the minutes on board, the track you can ride turns dark and every other line grey.',
+          'The times are the fastest train of the day on weekdays or on weekends and holidays, read from timetables. Waiting time is not included. Trains that run only on certain dates are left out. A few railways, such as Nishitetsu and the ordinary trains of Nankai, had no timetable we could read: their times are estimated and marked with ~.',
+          'Lines and stations without a timetable here yet are drawn too, and say so when you tap them. Tap the name of a train to read about it and see which models run it.'],
       },
       ja: {
         title: '列車で日本めぐり',
-        about: ['日本の鉄道の全路線と全駅の地図です。駅を選ぶと、乗り換えなしの1本の列車でどこまで行けるかが分かります。点の色は乗車時間、太い線は乗れる区間です。',
-          '所要時間は、時刻表から読み取ったその日の最速列車のものです（平日、または土休日）。待ち時間は含みません。特定の日だけ走る列車は除いています。',
-          'まだ時刻表のない路線や駅も描いています。タップするとその旨を表示します。この地図に推定の時間はありません。'],
+        about: ['日本の鉄道の全路線と全駅の地図です。駅を選ぶと、乗り換えなしの1本の列車でどこまで行けるかが分かります。点の色は乗車時間、濃い線は乗れる区間で、そのほかの路線は灰色になります。',
+          '所要時間は、時刻表から読み取ったその日の最速列車のものです（平日、または土休日）。待ち時間は含みません。特定の日だけ走る列車は除いています。西鉄や南海の普通・急行など、時刻表を読み取れなかった一部の鉄道は推定の時間で、「約」をつけています。',
+          'まだ時刻表のない路線や駅も描いています。タップするとその旨を表示します。列車の名前をタップすると、説明と使われる車両を表示します。'],
       },
     },
     // company -> letters on its badge [English, Japanese], where the company has no letter code of its own in the data
@@ -90,5 +90,5 @@ window.__mapData = (function (get) { return { get: get, net: get('net.json'), st
 })();
 </script>
 <script src="../map-ui/maplibre-gl.4.7.1.js" defer></script>
-<script src="../map-ui/trains.79b5f297ab.js" defer></script>
+<script src="../map-ui/trains.6d025b71dc.js" defer></script>
 </body></html>
