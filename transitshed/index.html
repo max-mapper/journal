@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="../map-ui/maplibre-gl.4.7.1.css">
 <link rel="stylesheet" href="../map-ui/map-ui.47d2da3590.css">
-<link rel="stylesheet" href="../map-ui/trains.b8c186cdf5.css">
+<link rel="stylesheet" href="../map-ui/trains.28a3841ec9.css">
 <script>
 // The network and the background map start downloading now, beside the map library. A failure is kept as { error } and shown in the list.
 window.__mapData = (function (get) { return { get: get, net: get('net.json'), style: get('https://tiles.openfreemap.org/styles/positron') }; })(function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(function (e) { return { error: String(e && e.message || e) }; }); });
@@ -25,6 +25,7 @@ window.__mapData = (function (get) { return { get: get, net: get('net.json'), st
       <button type="button" id="filters-btn" aria-expanded="false" aria-controls="filters-view"><span class="ic" aria-hidden="true"></span><span class="lbl" data-t="railways"></span></button>
     </div>
     <div id="cats" role="group" data-ta="trains" hidden></div>
+    <div id="show" role="status" hidden><button type="button" id="show-open"></button><button type="button" id="show-x" class="icon"></button></div>
   </header>
   <section id="sheet" data-snap="peek" data-ta="stations">
     <button type="button" id="grab" data-ta="expand" aria-expanded="false"><i></i></button>
@@ -34,8 +35,9 @@ window.__mapData = (function (get) { return { get: get, net: get('net.json'), st
       <div id="list-scroll"><div id="list-top"></div><ul id="list"></ul><div id="list-foot"></div></div>
     </div>
     <div id="filters-view" hidden>
-      <div class="sheet-head"><h2 data-t="railways"></h2><button type="button" id="filters-close" class="icon" data-ta="close"></button></div>
-      <div id="filters-scroll"></div>
+      <div class="sheet-head"><h2 data-t="menuHead"></h2><button type="button" id="filters-close" class="icon" data-ta="close"></button></div>
+      <form id="msearch" role="search" action="#"><span class="glass" aria-hidden="true"></span><input id="mq" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" data-tp="menuPh" data-ta="menuSearch"><button type="button" id="mq-clear" class="icon" data-ta="clearSearch" hidden></button></form>
+      <div id="filters-scroll"><div id="kinds" class="chips" role="group" data-ta="kindsLabel"></div><div id="menu-list"></div></div><p id="menu-say" class="sr" role="status"></p>
     </div>
   </section>
 </div>
@@ -75,6 +77,14 @@ window.__mapData = (function (get) { return { get: get, net: get('net.json'), st
     },
     // company -> letters on its badge [English, Japanese], where the company has no letter code of its own in the data
     badges: { "紀州鉄道": ["Kishu", "紀州"], "JR東日本": ["JR-E", "JR東"], "JR西日本": ["JR-W", "JR西"], "JR東海": ["JR-C", "JR海"], "JR北海道": ["JR-H", "JR北"], "JR四国": ["JR-S", "JR四"], "JR九州": ["JR-K", "JR九"], "東京メトロ": ["Metro", "メトロ"], "東京都交通局": ["Toei", "都営"], "東京モノレール": ["TM", "東モノ"], "東京臨海高速鉄道": ["TWR", "TWR"], "大阪メトロ": ["Metro", "メトロ"], "大阪モノレール": ["OM", "大モノ"], "京王電鉄": ["Keio", "京王"], "小田急電鉄": ["Odakyu", "小田急"], "小田急箱根": ["Hakone", "箱根"], "東急電鉄": ["Tokyu", "東急"], "東武鉄道": ["Tobu", "東武"], "西武鉄道": ["Seibu", "西武"], "南海電気鉄道": ["Nankai", "南海"], "京阪電気鉄道": ["Keihan", "京阪"], "阪神電気鉄道": ["Hanshin", "阪神"], "近畿日本鉄道": ["Kintetsu", "近鉄"], "名古屋鉄道": ["Meitetsu", "名鉄"], "西日本鉄道": ["Nishitetsu", "西鉄"], "山陽電気鉄道": ["Sanyo", "山陽"], "能勢電鉄": ["Nose", "能勢電"], "京福電気鉄道（嵐電）": ["Randen", "嵐電"], "叡山電鉄": ["Eiden", "叡電"], "阪堺電気軌道": ["Hankai", "阪堺"], "江ノ島電鉄": ["Enoden", "江ノ電"], "広島電鉄": ["Hiroden", "広電"], "広島高速交通": ["Astram", "アストラム"], "高松琴平電気鉄道": ["Kotoden", "ことでん"], "とさでん交通": ["Tosaden", "とさでん"], "伊予鉄道": ["Iyotetsu", "伊予鉄"], "岡山電気軌道": ["Okaden", "岡電"], "長崎電気軌道": ["Nagaden", "長崎電軌"], "熊本市交通局": ["Kumamoto", "熊本市電"], "鹿児島市交通局": ["Kagoshima", "鹿児島市電"], "函館市企業局交通部": ["Hakodate", "函館市電"], "札幌市電": ["Sapporo", "札幌市電"], "富山地方鉄道": ["Chitetsu", "地鉄"], "宇都宮ライトレール": ["Utsunomiya", "ライトライン"], "豊橋鉄道": ["Toyotetsu", "豊鉄"], "万葉線": ["Manyosen", "万葉線"], "福井鉄道": ["Fukutetsu", "福鉄"], "札幌市交通局": ["Sapporo", "札幌市営"], "仙台市交通局": ["Sendai", "仙台市営"], "横浜市交通局": ["Yokohama", "横浜市営"], "名古屋市交通局": ["Nagoya", "名古屋市営"], "京都市交通局": ["Kyoto", "京都市営"], "神戸市交通局": ["Kobe", "神戸市営"], "福岡市交通局": ["Fukuoka", "福岡市営"], "沖縄都市モノレール": ["Yui Rail", "ゆいレール"], "千葉都市モノレール": ["Chiba", "千葉モノ"], "湘南モノレール": ["Shonan", "湘南モノ"], "北九州高速鉄道": ["Kitakyushu", "北九モノ"], "横浜シーサイドライン": ["Seaside", "シーサイド"], "埼玉新都市交通": ["Shuttle", "シャトル"], "埼玉高速鉄道": ["SR", "埼玉高速"], "神戸新交通": ["KNT", "神戸新交通"], "舞浜リゾートライン": ["Resort", "リゾート"], "山万": ["Yamaman", "山万"], "仙台空港鉄道": ["SAT", "空港鉄道"], "IRいしかわ鉄道": ["IR", "IR"], "IGRいわて銀河鉄道": ["IGR", "IGR"], "あいの風とやま鉄道": ["Ainokaze", "あいの風"], "えちごトキめき鉄道": ["Tokitetsu", "トキ鉄"], "ハピラインふくい": ["Hapi-Line", "ハピライン"], "しなの鉄道": ["Shinano", "しなの"], "青い森鉄道": ["Aoimori", "青い森"], "道南いさりび鉄道": ["Isaribi", "いさりび"], "肥薩おれんじ鉄道": ["Orange", "おれんじ"], "三陸鉄道": ["Sanriku", "三鉄"], "北越急行": ["Hokuhoku", "ほくほく"], "阿武隈急行": ["Abukuma", "阿武急"], "智頭急行": ["Chizu", "智頭急"], "愛知環状鉄道": ["Aikan", "愛環"], "東海交通事業": ["TKJ", "城北"], "京都丹後鉄道": ["Tantetsu", "丹鉄"], "北陸鉄道": ["Hokutetsu", "北鉄"], "のと鉄道": ["Noto", "のと"], "富士急行線（富士山麓電気鉄道）": ["Fujikyu", "富士急"], "伊豆箱根鉄道": ["Izuhakone", "伊豆箱根"], "大井川鐵道": ["Oigawa", "大鐵"], "天竜浜名湖鉄道": ["Tenhama", "天浜"], "遠州鉄道": ["Entetsu", "遠鉄"], "長良川鉄道": ["Nagaragawa", "長良川"], "樽見鉄道": ["Tarumi", "樽見"], "明知鉄道": ["Akechi", "明知"], "三岐鉄道": ["Sangi", "三岐"], "四日市あすなろう鉄道": ["Asunarou", "あすなろう"], "伊勢鉄道": ["Ise", "伊勢"], "伊賀鉄道": ["Iga", "伊賀"], "信楽高原鐵道": ["Shigaraki", "信楽"], "和歌山電鐵": ["Wakayama", "和歌山"], "水間鉄道": ["Mizuma", "水間"], "北条鉄道": ["Hojo", "北条"], "若桜鉄道": ["Wakasa", "若桜"], "一畑電車": ["Bataden", "ばたでん"], "井原鉄道": ["Ibara", "井原"], "水島臨海鉄道": ["Mizushima", "水島"], "錦川鉄道": ["Nishikigawa", "錦川"], "阿佐海岸鉄道": ["Asa", "阿佐"], "土佐くろしお鉄道": ["Kuroshio", "くろしお"], "筑豊電気鉄道": ["Chikutetsu", "筑鉄"], "平成筑豊鉄道": ["Heichiku", "平筑"], "甘木鉄道": ["Amagi", "甘鉄"], "松浦鉄道": ["Matsuura", "松浦"], "島原鉄道": ["Shimatetsu", "島鉄"], "くま川鉄道": ["Kumagawa", "くま川"], "南阿蘇鉄道": ["Minami-Aso", "南阿蘇"], "津軽鉄道": ["Tsugaru", "津軽"], "弘南鉄道": ["Konan", "弘南"], "秋田内陸縦貫鉄道": ["Nairiku", "内陸線"], "由利高原鉄道": ["Yuri", "由利鉄"], "山形鉄道": ["Yamagata", "山形"], "福島交通": ["Fukuko", "福交"], "会津鉄道": ["Aizu", "会津"], "野岩鉄道": ["Yagan", "野岩"], "上信電鉄": ["Joshin", "上信"], "上毛電気鉄道": ["Jomo", "上電"], "真岡鐵道": ["Moka", "真岡"], "関東鉄道": ["Kantetsu", "関鉄"], "ひたちなか海浜鉄道": ["Hitachinaka", "ひたちなか"], "鹿島臨海鉄道": ["Rintetsu", "臨鉄"], "秩父鉄道": ["Chichibu", "秩鉄"], "いすみ鉄道": ["Isumi", "いすみ"], "小湊鐵道": ["Kominato", "小湊"], "銚子電気鉄道": ["Choshi", "銚電"], "嵯峨野観光鉄道": ["Sagano", "嵯峨野"], "黒部峡谷鉄道": ["Kurobe", "黒部"], "立山黒部貫光": ["Tateyama", "立山"], "高尾登山電鉄": ["Takao", "高尾"], "大山観光電鉄": ["Oyama", "大山"], "御岳登山鉄道": ["Mitake", "御岳"], "筑波観光鉄道": ["Tsukuba", "筑波"], "十国峠": ["Jukkoku", "十国峠"], "比叡山鉄道": ["Hieizan", "比叡山"], "鞍馬寺": ["Kurama", "鞍馬"], "丹後海陸交通": ["Tankai", "丹海"], "神戸六甲鉄道": ["Rokko", "六甲"], "こうべ未来都市機構": ["Maya", "摩耶"], "四国ケーブル": ["Yakuri", "八栗"], "皿倉登山鉄道": ["Sarakura", "皿倉"], "別府ラクテンチ": ["Rakutenchi", "ラクテンチ"], "青函トンネル記念館": ["Seikan", "青函"] },
+    // more words to find trains by in the menu: brands = one name for all limited expresses of a company [Japanese, English, company, class 0-3 (S L R O)]; kinds = the four kinds of the
+    // filter (x: trams and others get theirs from the line); lineKinds = kinds of line in net.json; services = names of types, by the characters in them
+    trainWords: {
+      brands: { romancecar: ['ロマンスカー', 'Romancecar', '小田急電鉄', 1] },
+      kinds: { 0: ['新幹線', 'しんかんせん', 'Shinkansen', 'bullet train'], 1: ['特急', 'とっきゅう', 'Limited express', 'tokkyu', 'Ltd. Exp.'] },
+      lineKinds: { 3: ['地下鉄', 'ちかてつ', 'subway', 'metro', 'underground'], 4: ['モノレール', '新交通', 'monorail', 'people mover'], 5: ['路面電車', 'ろめんでんしゃ', '市電', 'tram', 'streetcar', 'light rail'], 6: ['ケーブルカー', 'cable car', 'funicular'] },
+      services: { 特急: ['とっきゅう', 'tokkyu'], 急行: ['きゅうこう', 'kyuko'], 準急: ['じゅんきゅう', 'junkyu'], 快速: ['かいそく', 'kaisoku', 'rapid'], 普通: ['ふつう', '各停', '各駅停車', 'futsu', 'local'], 各駅停車: ['普通', '各停', 'かくえきていしゃ', 'local'] },
+    },
     // Japanese service name -> English. A name that is missing here is shown in Japanese.
     services: {
       のぞみ: 'Nozomi', ひかり: 'Hikari', こだま: 'Kodama', みずほ: 'Mizuho', さくら: 'Sakura', つばめ: 'Tsubame', はやぶさ: 'Hayabusa', はやて: 'Hayate', やまびこ: 'Yamabiko', なすの: 'Nasuno', こまち: 'Komachi', つばさ: 'Tsubasa', とき: 'Toki', たにがわ: 'Tanigawa', かがやき: 'Kagayaki', はくたか: 'Hakutaka', あさま: 'Asama', つるぎ: 'Tsurugi', かもめ: 'Kamome',
@@ -89,7 +99,8 @@ window.__mapData = (function (get) { return { get: get, net: get('net.json'), st
     },
   };
 })();
+window.MAP_PAGE.runs = "1c150c54"; // runs.json of this build: which trains run where
 </script>
 <script src="../map-ui/maplibre-gl.4.7.1.js" defer></script>
-<script src="../map-ui/trains.b69d859b76.js" defer></script>
+<script src="../map-ui/trains.604a91b1d7.js" defer></script>
 </body></html>
