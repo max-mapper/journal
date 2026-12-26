@@ -1,0 +1,28 @@
+:root { --ink: #1c1e21; --ink2: #5b6068; --line: #e3e5e9; --bg: #fff; --bg2: #f2f3f5; --accent: #1f5fbf; --shadow: 0 1px 2px rgba(16,24,40,.12), 0 4px 18px rgba(16,24,40,.14); }
+* { box-sizing: border-box; } [hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; font: 14px/1.45 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", sans-serif; color: var(--ink); }
+#map { position: fixed; inset: 0; background: #f2f3f0; }
+button, input, summary { font: inherit; color: inherit; } button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#ui { position: fixed; z-index: 2; left: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); width: 330px; max-width: calc(100vw - 24px); background: var(--bg); border-radius: 14px; box-shadow: var(--shadow); padding: 10px 12px; }
+header { display: flex; align-items: center; gap: 6px; } h1 { flex: 1; margin: 0; font-size: 16px; line-height: 1.25; }
+.tool, .row button { min-height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); } .tool:hover, .row button:hover { background: var(--bg2); }
+.row button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+#nowrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+#trains { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px 0 8px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); font-weight: 600; white-space: nowrap; }
+#trains i { width: 34px; height: 20px; border-radius: 10px; background: #b9bec6; position: relative; } #trains i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+#trains[aria-checked="true"] i { background: var(--accent); } #trains[aria-checked="true"] i::after { left: 16px; }
+#clock { text-align: right; line-height: 1.25; } #clock b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; } #clock span { font-size: 12px; color: var(--ink2); }
+#notlive { margin: 6px 0 0; font-size: 12px; color: var(--ink2); }
+#test { margin-top: 6px; border-top: 1px solid var(--line); padding-top: 4px; } #test summary { min-height: 32px; line-height: 32px; cursor: pointer; font-size: 13px; color: var(--ink2); }
+.row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; } .row input { flex: 1; min-width: 0; min-height: 34px; padding: 0 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); }
+#card { position: fixed; z-index: 2; right: 12px; top: 12px; width: 320px; background: var(--bg); border-radius: 14px; box-shadow: var(--shadow); padding: 12px 14px; }
+#card h2 { margin: 0 36px 2px 0; font-size: 16px; line-height: 1.3; } #card .ln { display: flex; align-items: center; gap: 6px; color: var(--ink2); font-size: 13px; } #card .ln i { width: 14px; height: 5px; border-radius: 3px; }
+#card dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 8px 0; } dt { color: var(--ink2); } dd { margin: 0; } #card small { display: block; color: var(--ink2); font-size: 12px; }
+#card .x { position: absolute; right: 6px; top: 6px; width: 38px; height: 38px; border: 0; border-radius: 10px; background: none; font-size: 20px; } #card .x:hover { background: var(--bg2); }
+#about { width: min(520px, calc(100vw - 24px)); max-height: 80vh; border: 0; border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); } #about h2 { margin: 0 0 8px; font-size: 17px; } #about h3 { margin: 14px 0 4px; font-size: 14px; } #about .small { font-size: 12px; } #about a { color: #164a99; }
+#toast, noscript p { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 3; background: var(--ink); color: #fff; border-radius: 10px; padding: 8px 14px; margin: 0; }
+@media (max-width: 640px) {
+  #ui { left: 8px; right: 8px; top: calc(8px + env(safe-area-inset-top, 0px)); width: auto; max-width: none; padding: 8px 10px; } #nowrow { margin-top: 4px; } #notlive { margin-top: 3px; } #test summary { min-height: 40px; line-height: 40px; } .row button, .tool { min-height: 40px; }
+  #card { left: 8px; right: 8px; top: auto; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); width: auto; } .maplibregl-ctrl-bottom-right { bottom: 0; } body.carded .maplibregl-ctrl-bottom-right, body.carded .maplibregl-ctrl-bottom-left { visibility: hidden; }
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Moving trains (trial) / 動く列車（試作）</title>
+<meta name="description" content="Trial: trains of four railway lines of Japan where the timetable has them now. By timetable, not live.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 26C10 26 10 8 28 8' fill='none' stroke='%231f5fbf' stroke-width='5'/%3E%3Ccircle cx='11' cy='20' r='5' fill='%23fff' stroke='%231c1e21' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+<link rel="stylesheet" href="maplibre-gl.css">
+<link rel="stylesheet" href="page.css">
+</head><body>
+<div id="map"></div>
+<section id="ui">
+  <header><h1 data-t="title"></h1><button type="button" id="lang" class="tool"></button><button type="button" id="about-btn" class="tool" data-t="about"></button></header>
+  <div id="nowrow"><button type="button" id="trains" role="switch" aria-checked="true"><i aria-hidden="true"></i><span data-t="now"></span></button><div id="clock"><b></b><span></span></div></div>
+  <p id="notlive" data-t="notlive"></p>
+  <details id="test"><summary data-t="test"></summary>
+    <div class="row" id="jumps" role="group"></div>
+    <div class="row"><input type="datetime-local" id="when" step="60"><button type="button" id="back" data-t="nowBtn"></button></div>
+    <div class="row" id="speeds" role="group"></div>
+  </details>
+</section>
+<article id="card" hidden aria-live="polite"></article>
+<dialog id="about"></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript><p>This map needs JavaScript. / この地図を表示するにはJavaScriptが必要です。</p></noscript>
+<script src="maplibre-gl.js" defer></script>
+<script src="train-live.js" defer></script>
+<script src="page.js" defer></script>
+</body></html>
