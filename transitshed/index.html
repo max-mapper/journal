@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="../map-ui/maplibre-gl.4.7.1.css">
 <link rel="stylesheet" href="../map-ui/map-ui.47d2da3590.css">
-<link rel="stylesheet" href="../map-ui/trains.c4327371d7.css">
+<link rel="stylesheet" href="../map-ui/trains.7f38cfa16c.css">
 <script>
 // The network and the background map start downloading now, beside the map library. A failure is kept as { error } and shown in the list.
 window.__mapData = (function (get) { return { get: get, net: get('net.json'), style: get('https://tiles.openfreemap.org/styles/positron') }; })(function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(function (e) { return { error: String(e && e.message || e) }; }); });
@@ -99,9 +99,9 @@ window.__mapData = (function (get) { return { get: get, net: get('net.json'), st
     },
   };
 })();
-window.MAP_PAGE.runs = "6626f9ae"; // runs.json of this build: which trains run where
+window.MAP_PAGE.runs = "5b5ad325"; // runs.json of this build: which trains run where
 window.MAP_PAGE.feet = "06a485d3"; // footprints.json of this build: the shapes of the stations
 </script>
 <script src="../map-ui/maplibre-gl.4.7.1.js" defer></script>
-<script src="../map-ui/trains.3e8449e355.js" defer></script>
+<script src="../map-ui/trains.d06245687d.js" defer></script>
 </body></html>
