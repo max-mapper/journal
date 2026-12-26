@@ -53,4 +53,5 @@
 /* folded: beside the two lines of the next stop, and no higher than these */
 .card-off.has-tr #place .pc-body > [data-p="next"]:not([hidden]) { display: flex; flex: none; } .card-off.has-tr #place > .pc-body.pc-body:has(> [data-p="next"]:not([hidden])) { display: flex; align-items: center; gap: 10px; } .card-off.has-tr #place .pc-body:has(> [data-p="next"]:not([hidden])) > [data-p="now"] { flex: 1 1 0; } #place [data-p="next"] .act { min-height: 44px; margin: -2px 0; padding: 0 10px; font-size: 13px; }
 @media (min-width: 1100px) { .card-off.has-tr #place:has([data-p="next"]:not([hidden])) { width: min(700px, calc(100vw - var(--panel-w) - 90px)); } .card-off.has-tr #place > .pc-body.pc-body:has(> [data-p="next"]:not([hidden])) { min-width: 320px; } }
+@media (max-width: 700px) { .ride3 #cats { display: none; } /* a train is followed in 3D: the picture has the room */ }
 @media (max-width: 480px) { #place .vw-nx .i { display: none; } /* the names of the stations need the room */ #vw-bar.looks #vw-stop i:first-child { display: none; } #vw-bar.looks #vw-stop i + i { display: inline; } }
