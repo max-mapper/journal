@@ -56,7 +56,7 @@
 
   /* ---------- trains ---------- */
   let on = keep.get('trains') !== '0', sel = null, cardKey = '';
-  Promise.all([net, styled]).then(() => { layers(); live = window.__live = TrainLive.create({ base: 'data/', v: '3', color: (l) => N.lnAt.get(l).color, ends: (id) => { const j = N.secAt.get(id); return [N.st.id[N.sec.a[j]], N.st.id[N.sec.b[j]]]; } }); live.S.on = on; map.addLayer(live.layer, 'st-l'); live.ready.then(() => { tracks(live.D); paint(); if (window.__after) window.__after(); }).catch(() => toast(t('err')));
+  Promise.all([net, styled]).then(() => { layers(); live = window.__live = TrainLive.create({ base: 'data/', v: '4', color: (l) => N.lnAt.get(l).color, ends: (id) => { const j = N.secAt.get(id); return [N.st.id[N.sec.a[j]], N.st.id[N.sec.b[j]]]; } }); live.S.on = on; map.addLayer(live.layer, 'st-l'); live.ready.then(() => { tracks(live.D); paint(); if (window.__after) window.__after(); }).catch(() => toast(t('err')));
     map.on('click', (e) => { const q = live.pick(e.point.x, e.point.y, matchMedia('(pointer: coarse)').matches ? 22 : 12); show(q ? q.t.id : null); }); if (matchMedia('(hover: hover)').matches) map.on('mousemove', (e) => { map.getCanvas().style.cursor = live.pick(e.point.x, e.point.y, 8) ? 'pointer' : ''; }); }).catch(() => toast(t('err')));
   const two = (n) => String(n).padStart(2, '0'); const hm = (m) => two(Math.floor(m / 60)) + ':' + two(m % 60);
   function show(id) { sel = id; if (live) { live.S.sel = id; live.wake(); } cardKey = ''; card(); }
