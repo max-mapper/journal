@@ -17,7 +17,7 @@ void main(){ int i = int(q.z + .5); vec4 a = texelFetch(feat, ivec2(0, i), 0), b
   // It comes in the grey of the street and turns into its photo
   const FS = `#version 300 es
 precision highp float; in vec2 uv; in vec3 at; in float up; in float old; flat in float left; uniform sampler2D pic; uniform float has; uniform vec3 eye; out vec4 o;
-void main(){ vec3 n = normalize(cross(dFdx(at), dFdy(at)) + vec3(0., 0., 1e-9)); if (dot(n, eye - at) < 0.) n = -n; vec4 c = texture(pic, uv); float light = n.z > .5 ? 1. : .80 + .13 * dot(n, vec3(-.55, .75, 0.)); light *= mix(.86, 1., clamp(max(up, 0.) / 30., 0., 1.)); vec3 g = vec3(.46, .47, .47) * light; /* parts without a picture, and the first moment: grey as the street, no white */ g = mix(g, 1. - pow(1. - min(c.rgb, 1.), vec3(1.25)), has * old); o = vec4(mix(g, vec3(.9, .93, .95), .15 * smoothstep(1500., 6000., distance(at, eye))) * left, left); }`;
+void main(){ vec3 n = normalize(cross(dFdx(at), dFdy(at)) + vec3(0., 0., 1e-9)); if (dot(n, eye - at) < 0.) n = -n; vec4 c = texture(pic, uv); float light = n.z > .5 ? 1. : .89 + .1 * dot(n, vec3(-.55, .75, 0.)); light *= mix(.93, 1., clamp(max(up, 0.) / 10., 0., 1.)); vec3 g = vec3(.475, .475, .465) * light; /* parts without a picture, and the first moment: grey as the street, no white */ g = mix(g, .04 + .96 * (1. - pow(1. - min(c.rgb, 1.), vec3(1.25))), has * old); /* .04: no photo is quite black */ o = vec4(mix(g, vec3(.9, .93, .95), .15 * smoothstep(1500., 6000., distance(at, eye))) * left, left); }`;
 
   class Photo {
     // f: the state of chase.js. o: { strong, low, local, worker(), get(url) -> json, z: zoom of the plain tiles }
