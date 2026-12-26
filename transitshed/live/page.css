@@ -1,0 +1,14 @@
+/* trains-live.css: the button, the note and the card of the moving trains. Shipped as transitshed/live/page.css, loaded with page.js. */
+.maplibregl-ctrl.lv { display: flex; align-items: flex-end; gap: 8px; }
+#lv-on { display: grid; place-items: center; color: var(--ink2); } #lv-on svg { width: 22px; height: 22px; } #lv-on[aria-pressed="true"] { background: var(--accent-bg); color: var(--accent-ink); }
+#lv-note { max-width: 330px; min-height: 40px; padding: 5px 12px; border: 0; border-radius: 10px; background: var(--bg); box-shadow: var(--shadow-s); color: var(--ink); font: inherit; font-size: 12.5px; line-height: 1.35; text-align: left; font-variant-numeric: tabular-nums; } #lv-note[hidden] { display: none; }
+#lv-note b { display: block; font-weight: 600; } #lv-note span { display: block; color: var(--ink2); font-size: 12px; } #lv-note span:empty { display: none; }
+@media (hover: hover) { #lv-note:hover { background: var(--bg2); } }
+.lv-why { color: var(--warn); }
+.pc-top { position: sticky; top: 0; z-index: 1; } .pc-body > [data-p][hidden] { display: none; } .pc-body > [data-p] { min-width: 0; }
+.tr-now { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; margin: 0; font-size: 15px; line-height: 1.4; } .tr-now dt { color: var(--ink2); font-size: 13.5px; padding-top: 1px; } .tr-now dd { margin: 0; } .tr-now .tm { font-variant-numeric: tabular-nums; white-space: nowrap; } .tr-now small { color: var(--ink2); font-size: 12.5px; }
+.has-tr #place .act[aria-pressed="true"] { background: var(--accent-bg); color: var(--accent-ink); }
+.has-tr #place .model { padding-bottom: 4px; } .has-tr #place .model p { color: var(--ink2); font-size: 13px; }
+/* The map keeps a followed train in its middle, so the card of a train leaves the middle free: on the right on a wide screen, low on a phone */
+@media (min-width: 1100px) { .has-tr #place { left: auto; right: 60px; width: 340px; } }
+@media (max-width: 700px) { .has-tr.trains #place { max-height: 44%; } .maplibregl-ctrl.lv { max-width: calc(100vw - 20px); } #lv-note { min-height: 44px; max-width: calc(100vw - 76px); } }
