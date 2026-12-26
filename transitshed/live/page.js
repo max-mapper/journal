@@ -111,9 +111,8 @@ window.TrainsView = function (T, H) {
   /* ---------------- 3D: only while a train is followed ---------------- */
   const has3 = H.parts.includes('chase'); let asked = false; // asked: its file is on the way
   const fly = () => asked || !!(window.TrainChase && window.TrainChase.state().on); const redo = () => { mini(); H.card(); credit(); };
-  // the source of the heights stands on the map during the whole flight, also with the panels away
-  const src = document.createElement('a'); src.id = 'vw-src'; src.hidden = true; src.target = '_blank'; src.rel = 'noopener'; src.href = 'https://gbank.gsj.jp/seamless/elev/'; body.append(src);
-  function credit() { const v = !!(window.TrainChase && window.TrainChase.state().on); src.hidden = !v; if (!v) return; src.textContent = x('d3src'); const top = bare || !T.phone() ? 0 : Math.max(0, ...['show', 'cats', 'searchrow'].map((k) => { const e = $(k); return e && e.offsetParent ? e.getBoundingClientRect().bottom : 0; })); src.style.top = 'calc(var(--sat, 0px) + ' + Math.round(top + 6) + 'px)'; }
+  // the source of the heights is in the credits of the map as long as it is in 3D
+  const credit = () => T.credits.extra(window.TrainChase && window.TrainChase.state().on ? [{ text: x('d3src'), url: 'https://gbank.gsj.jp/seamless/elev/' }] : []);
   function flight() { if (!has3 || H.following() == null) return; if (asked) { asked = false; redo(); return; } if (fly()) { window.TrainChase.stop(); redo(); return; } const fresh = !window.TrainChase; asked = true; redo();
     load('chase.js').then(() => { const C = window.TrainChase; if (fresh) { C.on('start', redo); C.on('end', (e) => { if (e && (e.why === 'error' || e.why === 'graphics')) T.toast(x('no3')); redo(); }); } if (!asked) return; asked = false; if (H.following() != null && !C.start(H.live(), map, { id: H.following() })) T.toast(x('no3')); redo(); }, () => { asked = false; T.toast(x('no3')); redo(); }); }
 
