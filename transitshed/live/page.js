@@ -136,7 +136,7 @@ window.TrainsView = function (T, H) {
     lowDots = new Map(); for (const l of map.getStyle().layers) if (l.type === 'circle') { lowDots.set(l.id, map.getPaintProperty(l.id, 'circle-pitch-scale') || 'map'); map.setPaintProperty(l.id, 'circle-pitch-scale', 'viewport'); } names(0); }
   const load3 = () => load('chase.js').then(() => { const C = C3(); if (C.page) return; C.page = true; setInterval(lowNames, 400); if (C.tiles) C.tiles(tiles.roof); C.buildings(b3); if (hasP) { C.photos(p3); C.on('photos', redo); } C.on('mode', redo); C.on('buildings', redo); if (C.look) { C.look(eye, eyeSide ? { side: eyeSide } : undefined); C.on('look', () => { const v = C.look().want; if (LOOKS.includes(v) && v !== eye) { eye = v; keep(); } /* changed in the map, by its own key */ redo(); }); } setInterval(credit, 1000); /* the source of the buildings depends on the place */
     C.on('start', () => { if (T.on3) T.on3(true); want = null; tilted = true; lay(); redo(); T.writePlace(true); });
-    C.on('end', (e) => { if (T.on3) T.on3(false); want = null; tilted = false; lay(); if (e && (e.why === 'error' || e.why === 'graphics')) T.toast(x('no3')); redo(); const f = after; after = null; if (f) f(); else T.writePlace(true); }); });
+    C.on('end', (e) => { if (T.on3) T.on3(false); want = null; tilted = false; lay(); if (e && (e.why === 'error' || (e.why === 'graphics' && !T.lost /* trains-lost.js begins it again */))) T.toast(x('no3')); redo(); const f = after; after = null; if (f) f(); else T.writePlace(true); }); });
   const fail3 = (w) => { if (want !== w) return; want = null; T.toast(x('no3')); redo(); T.writePlace(true); };
   // o: a view to begin with, from a link or for the way back from the whole reach. Without it: the place and zoom of now
   function solid(o) { if (!has3) return; if (up()) { if (o) C3().go(o); return; } if (want) return; const { center, zoom, bearing, pitch } = o || {}; const at = center ? { center, zoom, bearing, pitch } : {}; const w = (want = at); redo(); said.textContent = x('wait'); /* the files of 3D and the ground can take seconds on a phone: the buttons pulse (.busy) and a screen reader hears it */ Promise.all([load3(), H.need()]).then(() => { if (want !== w) return; if (!C3().start(H.live(), map, { ...at, buildings: b3 })) fail3(w); else redo(); }, () => fail3(w)); }
@@ -265,6 +265,26 @@ window.TrainsTimes = function (T, L) {
     L.pin(v.id); L.setTime(at(Math.max(dep - 20, t.t0 + 0.5))); const n2 = L.stamp(); const q = await wait(() => (gone() || n2 !== L.stamp() ? {} : live.train(v.id)), 5000); if (gone() || n2 !== L.stamp()) return; if (!q) { fail(x('lost')); return; } if (open) open.say = ''; T.openCard({ k: 'tr', i: q.id }, { push: true, focus: true }); live.follow(q.id); }
   return { row, count, under, tick, go, stop: () => { run++; }, _: { listOf, reached, dayFor, leaves, nums, sums } };
 };
+/* trains-lost.js: when the browser takes the graphics memory away and gives it back (phones do that to pages in the background). Shipped in live/page.js.
+   trains.js, `mend`: the flat map, its lines and names; train-live.js makes the trains again. Here: 3D ends with the loss, so it is begun again with the same view, and Follow with the same train.
+   If the graphics do not come back within 30 s on the screen, or the lines do not, the page is loaded again, at most once in a minute; it opens at the same place with the same card, time, Follow and view.
+   T.lost: true from the loss until the map is mended. H = { live(), following(), time() -> { ms, speed } or null for now, setTime(ms, speed), need() } */
+window.TrainsLost = function (T, H, view) {
+  'use strict';
+  const { map } = T, KEY = 'transitshed.again', WAIT = 30000, GAP = 60000; let kept = null /* what 3D and Follow were at the loss, until they are there again */, timer = 0, seen = 0;
+  const mem = (v) => { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.setItem(KEY, JSON.stringify(v)); return v; } catch (e) { return null; } };
+  const state = () => ({ d3: view.in3 || view.view3 ? view.view3 || {} : null, id: H.following() });
+  map.on('webglcontextlost', () => { if (!kept) kept = state(); T.lost = true; seen = 0; clearInterval(timer); timer = setInterval(() => { if (document.hidden) return; seen += 1000; if (seen >= WAIT) again(); }, 1000); });
+  map.on('webglcontextrestored', () => { clearInterval(timer); const k = kept; const done = () => { if (kept !== k || map.painter.context.gl.isContextLost()) return; /* lost once more meanwhile */ T.lost = false; kept = null; back(k); }; map.once('render', () => setTimeout(done)); setTimeout(() => { if (!T.lost && bare()) again(); }, 12000); });
+  // the lines of the page are there but none of their tiles came
+  const bare = () => { try { return !document.hidden && map.areTilesLoaded() && map.getZoom() > 8 && !!map.getLayer('ln') && !map.querySourceFeatures('ln').length; } catch (e) { return false; } };
+  // Follow first: 3D then flies to the train and not to the place
+  function back(k) { const L = H.live(); if (k.id != null && L && H.following() !== k.id) { try { L.follow(k.id); } catch (e) { /* its trip is over */ } } if (k.d3) view.solid(H.following() == null && k.d3.center ? k.d3 : undefined); }
+  function again() { clearInterval(timer); const m = mem(); if (m && Date.now() - m.at < GAP) return; const k = kept || state(), c = T.card; if (!mem({ at: Date.now(), card: c && c.k === 'tr' ? c.i : null, time: H.time(), ...k })) return; /* without a memory it could go round and round */ T.writePlace(true); setTimeout(() => location.reload(), 600); }
+  // after such a reload. The place, the starting station and other cards are in the address
+  const m = mem(); if (m && 'time' in m && Date.now() - m.at < GAP) { mem({ at: m.at }); H.need().then(async () => { if (m.time) H.setTime(m.time.ms, m.time.speed); const id = m.id ?? m.card, L = H.live(); for (let i = 0; id != null && i < 100 && !L.train(id); i++) await new Promise((ok) => setTimeout(ok, 100)); if (id != null && L.train(id)) T.openCard({ k: 'tr', i: id }, { quiet: true }); back({ d3: m.d3, id: id != null && L.train(id) ? m.id : null }); }, () => {}); }
+  return { _: { again, state, mem, get kept() { return kept; } } };
+};
 /* trains-live.js: the moving trains on the train map. Shipped as transitshed/live/page.js and loaded by trains.js (loadLive) when the map has been drawn once.
    It holds the panel at the bottom of the sidebar (on a phone: of the sheet) with the switch, the time and the notes, the card of a train, the choice of trains, the hand-over between the lines of the page and the lanes, and all texts.
    The drawing is done by live/train-live.js (made in japan-trains/live/japan, copied by the build, never edited here). T = window.__trains with some helpers. */
@@ -285,7 +305,8 @@ window.TrainsLive = function (T) {
   };
   const SRC = ['https://www.openstreetmap.org/copyright', null, 'https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html', 'https://transit.yahoo.co.jp/info/update', null, null, 'https://maps.gsi.go.jp/development/ichiran.html'];
   const ja = () => T.lang === 'ja'; const x = (k) => TEXT[T.lang][k]; const dot = () => (ja() ? '。' : '. '); const N = () => T.N;
-  const view = window.TrainsView(T, { following: () => following, train: (id) => live && live.train(id), say: (q) => { const f = facts(q); return { line: q.line.name, name: q.name, rows: [f.at || !f.next ? [x('at'), x('atS'), f.at || f.to, ''] : [x('next'), x('nextS'), f.next, f.time], [x('to'), x('toS'), f.to, '']] }; }, stop: () => live && live.follow(null), live: () => live, card: () => card(), fit: () => fit(), parts: WHY0.parts, trains: () => on && state !== 'old', need: () => new Promise((ok, no) => { const t0 = performance.now(); start(true); const f = () => { if (has && live) ok(); else if (!on || state === 'old' || state === 'stale' || performance.now() - t0 > 30000) no(new Error(state)); else setTimeout(f, 150); }; f(); }) }); // trains-view.js: panels away, background
+  const need = () => new Promise((ok, no) => { const t0 = performance.now(); start(true); const f = () => { if (has && live) ok(); else if (!on || state === 'old' || state === 'stale' || performance.now() - t0 > 30000) no(new Error(state)); else setTimeout(f, 150); }; f(); }); // the trains are ready
+  const view = window.TrainsView(T, { following: () => following, train: (id) => live && live.train(id), say: (q) => { const f = facts(q); return { line: q.line.name, name: q.name, rows: [f.at || !f.next ? [x('at'), x('atS'), f.at || f.to, ''] : [x('next'), x('nextS'), f.next, f.time], [x('to'), x('toS'), f.to, '']] }; }, stop: () => live && live.follow(null), live: () => live, card: () => card(), fit: () => fit(), parts: WHY0.parts, trains: () => on && state !== 'old', need }); // trains-view.js: panels away, background
 
   // trains-times.js: the departure times on the cards, and the way from a time to its train. pins: trains shown although their kind is not among those chosen at the start station
   const pins = new Set(); let stamps = 0; const repin = () => { if (filter && live) live.only(chooser()); };
@@ -383,7 +404,7 @@ window.TrainsLive = function (T) {
   function fit() { const h = box.isConnected ? box.offsetHeight : 0; if (h && h !== room) { room = h; T.layout(); } }
   // ms null: go on from the time shown. A train that does not run at the new time has no card any more
   function setTime(ms, v) { stamps++; bad = false; set = { ms: ms == null ? shown() : ms, t: performance.now() }; speed = v; if (live) live.setTime(ms, v); else start(true); after(); }
-  function toNow() { stamps++; bad = false; set = null; speed = 1; if (live) live.setTime(); after(); }
+  function toNow() { stamps++; bad = false; if (set && live) live.follow(null); /* the train is somewhere else now: the map stays, and Follow goes there */ set = null; speed = 1; if (live) live.setTime(); after(); }
   // the weekday or weekend switch of the lists goes with the time shown; a tap on it holds until that time comes to a day of the other kind
   let dayWas = T.dayAt(Date.now()); function daily() { const d = T.dayAt(on ? shown() : Date.now()); if (d !== dayWas) { dayWas = d; T.setDay(d); } }
   function after() { empty = 0; beat(); daily(); const c = T.card; if (c && c.k === 'tr' && live && !live.train(c.i)) T.closeCard(); paint(); }
@@ -424,6 +445,7 @@ window.TrainsLive = function (T) {
   map.on('zoomend', (e) => { if (!e.follow) { start(); note(); } }); let moved = 0; map.on('moveend', (e) => { if (!near || (e.follow && performance.now() - moved < 2000)) return; moved = performance.now(); const was = ownKey; lanes(); if (ownKey !== was) T.restyle(); }); start();
 
   if (times) setTimeout(() => { if (T.card && (T.card.k === 'ty' || T.card.k === 'st')) T.renderCard(); }); /* a card that was open before this file came gets its times */
+  window.TrainsLost(T, { live: () => live, following: () => following, need, time: () => (set ? { ms: shown(), speed } : null), setTime: (ms, v) => setTime(ms, v) }, view); // graphics memory lost and back
   setTimeout(view.start); // the photo, if it was chosen last time; after trains.js has got what is returned here
   return { times, get bare() { return view.bare; }, back: view.back, tap: view.tap, foldHtml: view.foldHtml, unfold: view.unfold, dress: () => view.dress(fade, near), sync, fade, lines, parts, card, setOn, busy, get on() { return on; }, get near() { return near; }, get state() { return state; }, get following() { return following; }, flat: view.flat, solid: view.solid, get in3() { return view.in3; }, get view3() { return view.view3; }, get own() { return own; }, get way() { return way; }, room: () => (box.isConnected ? room : 0),
     pick(p, r) { if (!live || !on) return null; const q = live.pick([p.x, p.y], r); return q && { k: 'tr', i: q.id }; },
