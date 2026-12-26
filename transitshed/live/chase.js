@@ -6,7 +6,7 @@
   const DEM = { url: 'https://gbank.gsj.jp/seamless/elev/terrainRGB/land/{z}/{y}/{x}.png', max: 15, credit: '<a href="https://tiles.gsj.jp/tiles/elev/tiles.html" target="_blank" rel="noopener">産総研 シームレス標高タイル（陸域統合DEM）</a>を加工して作成' };
   // side: the camera stands to the left behind the train, so that the side of the train can be seen (trains keep left, so nothing comes between).
   // look: metres to each side over which the heading is evened out. grade: the steepest a bridge or a gap in the ground may fall
-  const SET = { side: 27, pitch: 75, look: 260, ahead: 0.1, rise: 1500, land: 900, grade: 0.05, fine: 14, coarse: 12, near: 2600, tunnelPitch: 56, free: 60, dots: 13.4, eye: 12, size: 0.85 }; // size: trains in 3D beside those of the flat map (5.5 instead of 6.5 times the real size)
+  const SET = { side: 27, pitch: 75, look: 260, ahead: 0.1, rise: 1500, land: 900, grade: 0.05, fine: 14, coarse: 12, near: 2600, tunnelPitch: 56, free: 60, dots: 13.4, eye: 12, size: 0.2975 }; // size: trains in 3D beside those of the flat map (1.9 instead of 6.5 times the real size; Max, 2026-12-26: 35 % of the 5.5 before)
   const big = (f) => f.T.LEVEL.k / 6.5; // how large the trains are at this moment; 1: 6.5 times their real size. All heights below that belong to a train are for 1
   const RAD = Math.PI / 180, TAU = 2 * Math.PI; const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), soft = (x) => { x = clamp(x, 0, 1); return x * x * x * (x * (6 * x - 15) + 10); }, wrap = (a) => ((((a + Math.PI) % TAU) + TAU) % TAU) - Math.PI, mix = (a, b, k) => a + (b - a) * k;
 
