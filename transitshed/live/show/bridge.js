@@ -104,7 +104,7 @@
         { len: 14, until: (e, q, t) => t > 6 && e.tail[0] > q.x + 70, move: Cam.poster({ lead: 3, snap: [XB], eye: [wig(-62) + 3, at(XB + wig(-62) + 3, -62)[1], 3], at: [-2, y0, ZT - 7], fov: 0.95, drift: [-2, 0, 0.5], len: 12 }) },
         { len: 11, move: Cam.ride({ at: 1, lead: -24, off: 6.5, up: 3, aim: 44, look: 2.3, fov: 0.62, drift: [-6, 1, 1.6], len: 11 }) }
       ];
-      return { track, lane: 0, ground, look: Lk, shots, mirror: 0, reach: 1700, side: 1, dir: 1, land: g, props: p, far: fa, mid, midL: MID, water: w, air: { n: snowy ? 9000 : 420 } }; },
+      return { track, lane: 0, ground, look: Lk, shots, mirror: 0, reach: 1700, side: 1, dir: 1, stop: () => XB - HALF - 14 /* before the bridge */, land: g, props: p, far: fa, mid, midL: MID, water: w, air: { n: snowy ? 9000 : 420 } }; },
     rig({ B, meta, variant }) { const g = new Geo(16384), masts = new Geo(2048), tr = B.track; let wires = [];
       if (meta.way) S.beam(g, tr, 0, meta.way, B.ground, { side: -1 }); else { S.bed(g, tr, 0, meta.gh, variant === 'snow' ? { col: [0.78, 0.8, 0.84] } : {}); S.rails(g, tr, 0, meta.gh); if (meta.electric) wires = S.catenary(masts, tr, [0], meta.wire, { span: 50, side: -1, out: 2.75 }); }
       return { track: g, masts, wires, lane: 0, bed: 0 }; }

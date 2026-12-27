@@ -68,7 +68,7 @@
         { len: 14, until: (e, q, t) => t > 4.5 && e.tail[0] > q.x + 90, move: Cam.stand({ lead: 2.4, off: 7.6, up: 3.5, follow: 0.85, aim: 4, look: 2.3, fov: 0.95 }) },
         { len: 10, move: Cam.ride({ at: 1, lead: -34, off: 8.5, up: 3.6, aim: 70, look: 2.5, fov: 0.7, drift: [8, 2, 2], len: 10 }) }
       ];
-      return { track, lane: 2.15, ground, look: Lk, shots, mirror: Lk.season[0] > 0 ? 0 : null, reach: 2000, side: 1, dir: 1, land: g, props: p, far: fa, mid, midL: MID, apron: ap }; },
+      return { track, lane: 2.15, ground, look: Lk, shots, mirror: Lk.season[0] > 0 ? 0 : null, reach: 2000, side: 1, dir: 1, stop: () => 1640 /* beside the tea garden */, land: g, props: p, far: fa, mid, midL: MID, apron: ap }; },
     rig({ B, meta }) { const g = new Geo(16384), masts = new Geo(2048), sp = meta.kind === 0 ? 2.15 : 1.9, tr = [sp, -sp]; let wires = [];
       if (meta.way) for (const d of tr) S.beam(g, B.track, d, meta.way, B.ground, { side: d > 0 ? -1 : 1 });
       else { for (const d of tr) { S.bed(g, B.track, d, meta.gh); S.rails(g, B.track, d, meta.gh); } if (meta.electric) wires = S.catenary(masts, B.track, tr, meta.wire, { portal: meta.kind === 0, span: 50 }); }

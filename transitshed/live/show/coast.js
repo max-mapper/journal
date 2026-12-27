@@ -70,7 +70,7 @@
         { len: 15, until: (e, q, t) => t > 6 && e.tail[0] > q.x + 90, move: Cam.poster({ lead: 3.2, snap: [P0], eye: [70, 105, 3.2], at: [4, 0, 15], fov: 0.56, drift: [-6, 0, 0.5], len: 12 }) },
         { len: 11, move: Cam.ride({ at: 1, lead: -24, off: -7.4, up: 2.2, aim: 46, look: 2.4, fov: 0.62, drift: [-6, 0, 1.4], len: 11 }) }
       ];
-      return { track, lane: 0, ground, look: Lk, shots, mirror: 0, reach: 1700, side: 1, dir: 1, land: g, props: p, far: fa, water: w, sea, glows, lines }; },
+      return { track, lane: 0, ground, look: Lk, shots, mirror: 0, reach: 1700, side: 1, dir: 1, stop: (m) => Math.min(PX + PLEN - 1.5, PX + (PLEN + m.len) / 2) /* where the head of a driven train has to stand: a short train in the middle of the platform, a long one at its end */, land: g, props: p, far: fa, water: w, sea, glows, lines }; },
     rig({ B, meta }) { const g = new Geo(16384), masts = new Geo(2048), tr = B.track; let wires = [];
       if (meta.way) S.beam(g, tr, 0, meta.way, B.ground, { side: -1 }); else { S.bed(g, tr, 0, meta.gh); S.rails(g, tr, 0, meta.gh); if (meta.electric) wires = S.catenary(masts, tr, [0], meta.wire, { span: 45, side: -1, out: 2.75 }); }
       // the front of the platform: its edge 7 cm from the side of this train; a yellow line of studs, a white edge

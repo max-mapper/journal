@@ -36,7 +36,7 @@
 .shw-bar { position: absolute; left: 50%; bottom: calc(var(--gap) + var(--sab)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 2 * var(--gap) - var(--sal) - var(--sar)); padding: 8px; border-radius: 22px; background: var(--bg, #fff); box-shadow: var(--shadow, 0 1px 2px rgba(16, 24, 40, .12), 0 4px 18px rgba(16, 24, 40, .14)); display: grid; gap: 6px; }
 .shw-row1 { display: flex; gap: 8px; align-items: center; min-width: 0; }
 .shw-row1 .shw-chips { flex: 1 1 auto; }
-.shw-play { box-shadow: none; background: var(--bg2, #f2f3f5); }
+.shw-play, .shw-drive { flex: none; box-shadow: none; background: var(--bg2, #f2f3f5); }
 .shw-chips { display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; }
 .shw-chips::-webkit-scrollbar { display: none; }
 .shw-chip { flex: none; min-height: 44px; padding: 0 16px; border: 1px solid var(--line, #e3e5e9); border-radius: 22px; background: var(--bg, #fff); color: var(--ink, #1c1e21); font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
@@ -83,5 +83,11 @@
   .shw-hint { bottom: calc(var(--sab) + 184px); }
   .shw-msg.shw-soft { bottom: calc(var(--sab) + 184px); }
 }
+/* somebody drives: the lever and its numbers (their styles are in live/drive.js) and the views have the screen */
+.shw.driving .shw-row1, .shw.driving .shw-vars, .shw.driving .shw-info, .shw.driving .shw-hint, .shw.driving .shw-dice, .shw.driving .shw-i, .shw.driving .shw-bare { display: none; }
+.shw #dv, .shw.driving .dv-btn { bottom: calc(var(--sab) + 76px); }
+@media (min-width: 701px) { .shw.driving .dv-btn { bottom: auto; } }
+.shw-picking #dv { visibility: hidden; }
+@media (max-width: 700px) { .shw.driving .shw-top { display: none; } }
 @media (max-height: 520px) { .shw-info { max-height: calc(100% - 150px); } .shw-bar { grid-template-columns: auto auto; } .shw-row1 { grid-column: 1 / 3; } }
 @media (prefers-reduced-motion: reduce) { .shw-c, .shw-hint, .shw-unbare { transition: none; } }
