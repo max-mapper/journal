@@ -38,18 +38,20 @@ window.TrainsView = function (T, H) {
   function leave(how) { if (!bare) return; bare = false; body.classList.remove('bare'); out(); mini(); credit(); T.layout(); if (how === 'stay') tidy(); else if (how !== 'back' && history.state && history.state.bare) { skip = true; history.back(); } const o = opener; opener = null; if (o && o.isConnected && o.offsetParent) o.focus({ preventScroll: true }); else if (bar.contains(document.activeElement)) $('vw-all').focus({ preventScroll: true }); }
   // the entry now shown says what is on the screen now: the train may have gone on as another one, its card may be closed
   function tidy() { const { bare: b, find: f0, tr, ...s } = history.state || {}; if (!T.card) delete s.over; T.hist('replace', history.state ? s : { p: 1 }, T.O, T.card); }
-  function back() { if (skip) { skip = false; tidy(); return true; } if (bare && !(history.state && history.state.bare)) { leave('back'); tidy(); return true; } return findBack(); }
+  function back() { away = false; if (skip) { skip = false; tidy(); findSee(); return true; } if (bare && !(history.state && history.state.bare)) { leave('back'); tidy(); return true; } return findBack(); }
   /* ---------------- Back closes the search of a phone ----------------
      On a phone the search fills the screen (body.searching). Opening it adds one step to the history, so Back closes the search and nothing else:
      without the step Back dropped the starting station or left the page. A choice made in the search takes the place of that step (pushState below),
      the arrow and Escape take it away again. find: our step is the newest entry of the history.
-     The page itself goes back by a counted number of steps (takeOff, closeCard): from our step it goes one more, and the step is added again if the search is still open. A card that the search closes goes back in the history by itself: the step is added after that. */
-  let find = 0, findT = 0; const searching = () => body.classList.contains('searching'), push0 = history.pushState.bind(history), rep0 = history.replaceState.bind(history), go0 = history.go.bind(history);
+     The page itself goes back by a counted number of steps (takeOff, closeCard): from our step it goes one more, and the step is added again if the search is still open. A card that the search closes goes back in the history by itself.
+     away: such a way back has begun, and the browser ends it when it likes (popstate). A step added before that would be dropped by it, and the page would take that for Back and close the list.
+     So the step is added only when the way back has ended and no card is open: with a card over the list, Back closes the card. */
+  let find = 0, findT = 0, away = false; const searching = () => body.classList.contains('searching'), push0 = history.pushState.bind(history), rep0 = history.replaceState.bind(history), go1 = history.go.bind(history), go0 = (n) => { away = true; go1(n); };
   history.pushState = (s, n, u) => { if (find && history.state && history.state.find) { find = 0; rep0(s, n, u); } else push0(s, n, u); };
   history.replaceState = (s, n, u) => { if (find && !(s && s.find)) find = 0; rep0(s, n, u); };
   history.go = (n) => { if (find && n < 0 && history.state && history.state.find) { find = 0; go0(n - 1); } else go0(n); }; history.back = () => history.go(-1);
-  function findIn() { clearTimeout(findT); if (find || !searching()) return; try { push0({ ...(history.state || {}), find: 1 }, '', location.href); find = 1; } catch (e) { /* no history: the arrow and Escape remain */ } }
-  function findSee() { clearTimeout(findT); if (searching()) { if (!find) findT = setTimeout(findIn, history.state && history.state.over ? 300 : 0); } else if (find) { find = 0; if (history.state && history.state.find) { skip = true; go0(-1); } } }
+  function findIn() { clearTimeout(findT); if (find || away || T.card || !searching()) return; try { push0({ ...(history.state || {}), find: 1 }, '', location.href); find = 1; } catch (e) { /* no history: the arrow and Escape remain */ } }
+  function findSee() { clearTimeout(findT); if (searching()) { if (!find) findT = setTimeout(findIn, 0); } else if (find) { find = 0; if (history.state && history.state.find) { skip = true; go0(-1); } } }
   function findBack() { if (!searching()) return false; if (find && !(history.state && history.state.find)) { find = 0; $('search-back').click(); return true; } if (!find) findT = setTimeout(findIn, 0); /* the step of a closed card has gone: now ours */ return false; }
   new MutationObserver(findSee).observe(body, { attributes: true, attributeFilter: ['class'] });
   // a tap on the map while the panels are away: on nothing it does nothing, on a train or station it opens the card, with the panels.
