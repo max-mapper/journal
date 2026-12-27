@@ -484,13 +484,13 @@ window.TrainsLive = function (T) {
   const rest = (v) => { const m = T.map, l = T.live; if (!m || resting === v) return; resting = v;
     if (v) { kept = { own: own(m, 'triggerRepaint'), draw: m.triggerRepaint, l: l && typeof l.halt === 'function' ? l : null, ownH: !!l && own(l, 'halt'), halt: l && l.halt }; m.triggerRepaint = () => {}; if (kept.l) kept.l.halt = () => null; }
     else { if (kept.own) m.triggerRepaint = kept.draw; else delete m.triggerRepaint; if (kept.l) { if (kept.ownH) kept.l.halt = kept.halt; else delete kept.l.halt; } kept = null; m.triggerRepaint(); } };
-  const link = (st) => { try { const u = new URL(location.href); if (st && st.scene && st.model) u.searchParams.set('show', [st.scene, st.variant || '', st.model].join('.')); else u.searchParams.delete('show'); history.replaceState(history.state, '', u); } catch (e) { /* no history: the link stays as it is */ } };
+  const link = (st) => { try { const u = new URL(location.href); if (st && st.scene && st.model) u.searchParams.set('show', [st.scene, st.variant || '', st.model].concat(st.set ? st.set + 1 : []).join('.')); else u.searchParams.delete('show'); history.replaceState(history.state, '', u); } catch (e) { /* no history: the link stays as it is */ } };
   const load = () => (window.TrainShow && window.TrainShow.open ? Promise.resolve() : new Promise((ok, no) => { const s = doc.createElement('script'); s.src = BASE + 'show.js' + (V ? '?v=' + V : ''); s.onload = () => ok(); s.onerror = () => { s.remove(); no(new Error('show.js')); }; doc.head.append(s); }));
   // opened by a button: one step more in the history, so Back closes it. Opened by a link: no step (Back leaves, as it would without the showroom), and the link is taken out of the address at the end
   let step = false; function closed() { isOpen = false; rest(false); link(null); if (step && history.state && history.state.shw) history.back(); step = false; }
   async function open(o) { if (busy || isOpen) return; busy = true; if (T.toast) T.toast(x('load'));
     try { await load(); isOpen = true; rest(true); if (!o.link) try { history.pushState({ ...(history.state || {}), shw: 1 }, '', location.href); step = true; } catch (e) { /* the button and Escape remain */ }
-      await window.TrainShow.open({ base: BASE, v: V, lang: ja() ? 'ja' : 'en', list: '../trains/', pic: (id) => 'trains/' + id + '.svg', model: o.model, scene: o.scene, variant: o.variant, onState: link, onClose: closed }); }
+      await window.TrainShow.open({ base: BASE, v: V, lang: ja() ? 'ja' : 'en', list: '../trains/', pic: (id) => 'trains/' + id + '.svg', model: o.model, scene: o.scene, variant: o.variant, set: o.set, onState: link, onClose: closed }); }
     catch (e) { if (isOpen) { isOpen = false; rest(false); if (step && history.state && history.state.shw) history.back(); step = false; } if (T.toast) T.toast(x('fail')); } busy = false; }
   addEventListener('popstate', () => { if (isOpen && step && !(history.state && history.state.shw) && window.TrainShow) window.TrainShow.close(); });
   const css = doc.createElement('style'); css.textContent = '#shw-open{flex:none;min-width:44px;justify-content:center;padding:0 6px;color:var(--accent-ink,#164a99)}@media (max-width:380px){.lv-bar:has(#lv-mark.not) #shw-open{display:none}}#shw-open svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}li.model .shw-go{margin:6px 0 0}'; doc.head.append(css);
@@ -500,6 +500,6 @@ window.TrainsLive = function (T) {
   let due = 0; const look = () => { if (due) return; due = requestAnimationFrame(() => { due = 0; door(); cards(); }); };
   const mo = new MutationObserver(look); for (const id of ['sheet', 'place']) { const el = doc.getElementById(id); if (el) mo.observe(el, { childList: true, subtree: true }); } look();
   doc.addEventListener('click', (e) => { const b = e.target && e.target.closest ? e.target.closest('#shw-open, .shw-go') : null; if (!b) return; e.preventDefault(); open(b.dataset.shw ? { model: b.dataset.shw } : {}); });
-  { const q = /^([a-z0-9-]+)\.([a-z0-9-]*)\.([a-z0-9-]+)$/.exec(new URLSearchParams(location.search).get('show') || ''); if (q) open({ scene: q[1], variant: q[2] || undefined, model: q[3], link: true }); }
+  { const q = /^([a-z0-9-]+)\.([a-z0-9-]*)\.([a-z0-9-]+)(?:\.(\d+))?$/.exec(new URLSearchParams(location.search).get('show') || ''); if (q) open({ scene: q[1], variant: q[2] || undefined, model: q[3], set: q[4], link: true }); }
   T.showroom = { open, get isOpen() { return isOpen; } };
 })();

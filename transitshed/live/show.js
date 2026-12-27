@@ -5,7 +5,7 @@
 
    Driving (the button "Drive"): live/drive.js, the same file as on the map, and show/drive.js, which gives it a made-up line of stops here. Both are loaded at the first press.
 
-   TrainShow.open({ base: 'live/', v, lang, model, scene, variant, view, list: address of the folder with en.json and ja.json, pic: (id) => address of a side picture, onState(state), onClose() }) -> Promise
+   TrainShow.open({ base: 'live/', v, lang, model, scene, variant, set: which version of the train, from 1, view, list: address of the folder with en.json and ja.json, pic: (id) => address of a side picture, onState(state), onClose() }) -> Promise
    TrainShow.close()      TrainShow.state() -> what is shown, for the address and the tests      TrainShow.scene(id, definition): a scene file calls this */
 (function (root) {
   'use strict';
@@ -32,7 +32,7 @@
     async boot() { const o = this.o, dm = root.TrainDrive && root.TrainDrive.now; if (dm && dm.on()) dm.stop(); /* who drives on the map stops there: its keys would work here too */ this.ui = null; const need = []; for (const f of ['show/gl.js', 'show/world.js', 'show/train.js', 'show/ui.js']) if (!S._got || !S._got[f]) need.push(f); for (const f of need) { await script(this.file(f)); (S._got = S._got || {})[f] = 1; } if (this.dead) return;
       this.ui = new S.UI(this); this.ui.say('load'); const [list, more] = await Promise.all([fetch((o.list || '../trains/') + this.lang + '.json' + this.q).then((r) => (r.ok ? r.json() : null), () => null), fetch(this.file('show/models.json')).then((r) => (r.ok ? r.json() : null), () => null)]); if (this.dead) return; this.data(list, more);
       const st = { ...this.kept(), ...Object.fromEntries(Object.entries({ model: o.model, scene: o.scene, variant: o.variant, view: o.view }).filter(([, v]) => v != null)) }; let sc = S.LIST.find((x) => x.id === st.scene), m = this.models.get(st.model); if (o.model && m && !o.scene) { sc = this.best(m); if (o.variant == null) st.variant = null; /* a train asked for by itself: the scene and the time that suit it, not those kept from last time */ } if (!sc) sc = S.LIST[0]; const none = o.model && !m; if (!m) m = this.models.get(sc.first) || [...this.models.values()][0]; if (!m) throw new Error('no trains');
-      if (VIEWS[st.view]) this.view = st.view; this.want = { model: m.id, scene: sc.id, variant: st.variant || null, set: 0 }; if (!this.start()) return; await this.go(this.want, true); if (none && !this.err) this.ui.say('noModel'); }
+      if (VIEWS[st.view]) this.view = st.view; this.want = { model: m.id, scene: sc.id, variant: st.variant || null, set: Math.max(0, (o.set | 0) - 1) /* the address counts from 1 */ }; if (!this.start()) return; await this.go(this.want, true); if (none && !this.err) this.ui.say('noModel'); }
     kept() { try { return JSON.parse(root.localStorage.getItem('transitshed.show') || '{}') || {}; } catch (e) { return {}; } }
     keep() { try { root.localStorage.setItem('transitshed.show', JSON.stringify({ model: this.want.model, scene: this.want.scene, variant: this.want.variant, view: this.view === 'tour' || this.view === 'cab' ? undefined : this.view })); } catch (e) { /* private window */ } if (this.o.onState) this.o.onState(this.state()); }
     // our texts (the list of all trains) and what only the showroom needs to know of a model
