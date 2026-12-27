@@ -50,7 +50,7 @@ void main(){ vec3 c = vec3(.17, .17, .19); if (uv.z > .5) { vec4 q = texture(tex
     tile(m, r, s, ix, iy) { return new Promise((ok) => { const w = this.worker(); if (!w) return ok({ bad: 'no worker' }); const id = this.nid++; this.jobs.set(id, ok); w.postMessage({ m, url: new URL(this.o.base + 'sharp/' + m + '.json.gz' + this.q, root.document.baseURI).href, r, s, ix, iy, id }); }); }
 
     /* A train: model id, which of its sets. -> Train (ready to draw; its sides get finer by themselves). Throws when a file is missing. */
-    async load(id, si = 0, o = {}) { const gl = this.gl, [api, K, T] = await Promise.all([this.api(), this.cars(), json(this.o.base + 'bodies/' + id + '.json' + this.q)]); this.A = api; const M = K.m[id]; if (!M) throw new Error('no such train: ' + id); if (T.v !== 2) throw new Error('bodies/' + id + ': another form');
+    async load(id, si = 0, o = {}) { const gl = this.gl, [api, K, T] = await Promise.all([this.api(), this.cars(), json(this.o.base + 'bodies/' + id + '.json' + this.q)]); this.A = api; const M = K.m[id]; if (!M) throw new Error('no such train: ' + id); if (T.v !== 3) throw new Error('bodies/' + id + ': another form');
       const img = await image(this.o.base + 'cars/' + id + '.webp' + this.q); if (gl.isContextLost()) throw new Error('graphics lost'); this.prog(); const _ = api._, set = M.sets[clamp(si | 0, 0, M.sets.length - 1)], t = new Train(this, id, M, T, set);
       const types = [...new Set(set[3].map((c) => c[0]))], joints = [...new Set(set[4].map((j) => j[0]))], draws = new Set(); for (const i of types) { const b = T.t[i]; if (!b) continue; for (const d of [b.r, b.e, b.f[0], b.f[1]]) if (d >= 0 && T.d[d]) draws.add(d); }
       // the finest size at which everything fits into one picture
