@@ -61,7 +61,7 @@
       S.ridge(mid, 0, MID, 2100, 0, 170, 31, hill, { flat: 1, n: 200, rough: 10, loop: 1 }); S.ridge(mid, 0, MID, 4300, 0, 340, 41, [[0.3, 0.43, 0.38], [0.33, 0.46, 0.4]], { flat: 1, n: 160, rough: 7, loop: 1 });
       const ap = new Geo(64), E = 85000, ac = gold ? [0.5, 0.5, 0.27] : [0.35, 0.52, 0.25]; ap.face([[-E, -E, -0.4], [E, -E, -0.4], [E, E, -0.4], [-E, E, -0.4]], ac, MAT.grass);
       const shots = [
-        { len: 16, until: (e, q, t) => t > 5 && e.tail[0] > q.x + 40, move: Cam.poster({ lead: 2.6, eye: [34, 74, 1.5], at: [-6, 0, 7.2], fov: 0.5, drift: [0, 0, 0.5], len: 12 }) },
+        { len: 16, until: (e, q, t) => t > 5 && e.tail[0] > q.x + 40, move: Cam.poster({ lead: 2.6, snap: [840] /* the middle of a field beside the track: no ridge crosses the mirror */, eye: [34, 74, 1.5], at: [-6, 0, 7.2], fov: 0.5, drift: [0, 0, 0.5], len: 12 }) },
         { len: 11, move: Cam.ride({ at: 0, lead: 13, off: 40, up: -3.3, aim: -10, look: 2.4, fov: 0.5, drift: [7, 0, 0.6], len: 11 }) },
         { len: 16, until: (e, q, t) => t > 5 && e.tail[0] > q.x + 60, move: Cam.poster({ lead: 2.8, snap: [1560], eye: [0, 124, 2.4], at: [-70, 0, 4], fov: 0.52, drift: [-3, 0, 0.3], len: 12 }) },
         { len: 12, move: Cam.ride({ at: 0.1, lead: 80, off: 95, up: 44, aim: -25, look: 0, fov: 0.62, drift: [-70, -20, -10], len: 12 }) },
