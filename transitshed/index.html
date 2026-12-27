@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="../map-ui/maplibre-gl.4.7.1.css">
 <link rel="stylesheet" href="../map-ui/map-ui.47d2da3590.css">
-<link rel="stylesheet" href="../map-ui/trains.7bcc9df2ea.css">
+<link rel="stylesheet" href="../map-ui/trains.aab3c7c38b.css">
 <script>
 // The network and the background map start downloading now, beside the map library. A failure is kept as { error } and shown in the list.
 window.__mapData = (function (get) { return { get: get, net: get('net.json'), style: get('https://tiles.openfreemap.org/styles/positron') }; })(function (u) { var c = new AbortController(), k = setTimeout(function () { c.abort(); }, 2e4); /* no answer in 20 s: failed, so "Try again" shows */ return fetch(u, { signal: c.signal }).then(function (r) { clearTimeout(k); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(function (e) { return { error: String(e && e.message || e) }; }); });
@@ -19,7 +19,7 @@ window.__mapData = (function (get) { return { get: get, net: get('net.json'), st
 <div id="map"></div>
 <div id="ui">
   <header id="top">
-    <div id="brand"><h1 id="title">Japan by train</h1><div class="tools"><button type="button" class="tool js-lang"></button><button type="button" class="tool icon js-about" data-ta="info"></button></div></div>
+    <div id="brand"><h1 id="title">Japan by train</h1><div class="tools"><button type="button" class="tool js-lang"></button></div></div>
     <div id="searchrow">
       <form id="search" role="search" action="#"><button type="button" id="search-back" class="icon" data-ta="back" hidden></button><span class="glass" aria-hidden="true"></span><input id="q" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" data-tp="search" data-ta="searchLabel"><button type="button" id="q-clear" class="icon" data-ta="clearSearch" hidden></button></form>
       <button type="button" id="filters-btn" aria-expanded="false" aria-controls="list-view"><span class="ic" aria-hidden="true"></span><span class="lbl" data-t="railways"></span></button>
@@ -30,7 +30,7 @@ window.__mapData = (function (get) { return { get: get, net: get('net.json'), st
   <section id="sheet" data-snap="peek" data-ta="stations">
     <button type="button" id="grab" data-ta="expand" aria-expanded="false"><i></i></button>
     <div id="list-view">
-      <div class="sheet-head"><h2 id="count" aria-live="polite"></h2><button type="button" id="origin-x" class="icon" data-ta="clearOrigin" hidden></button><div class="tools"><button type="button" class="tool js-lang"></button><button type="button" class="tool icon js-about" data-ta="info"></button></div></div>
+      <div class="sheet-head"><h2 id="count" aria-live="polite"></h2><button type="button" id="origin-x" class="icon" data-ta="clearOrigin" hidden></button><div class="tools"><button type="button" class="tool js-lang"></button></div></div>
       <div id="scale" role="group" data-ta="scale" hidden></div>
       <div id="list-scroll"><div id="list-top"></div><ul id="list"></ul><div id="list-foot"></div></div>
     </div>
@@ -38,7 +38,6 @@ window.__mapData = (function (get) { return { get: get, net: get('net.json'), st
 </div>
 <div id="tip" aria-hidden="true" hidden></div>
 <article id="place" hidden tabindex="-1" aria-labelledby="place-title"></article>
-<dialog id="about" aria-labelledby="about-title"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="position:fixed;inset:auto 0 0 0;margin:0;padding:16px;background:#fff;font:15px system-ui,sans-serif">This map needs JavaScript. / この地図を表示するにはJavaScriptが必要です。</p></noscript>
 <script>
@@ -96,9 +95,9 @@ window.__mapData = (function (get) { return { get: get, net: get('net.json'), st
 })();
 window.MAP_PAGE.runs = "991e0de9"; // runs.json of this build: which trains run where
 window.MAP_PAGE.feet = "06a485d3"; // footprints.json of this build: the shapes of the stations
-window.MAP_PAGE.live = "09c4c86d"; // live/ of this build: the moving trains
+window.MAP_PAGE.live = "d5588ede"; // live/ of this build: the moving trains
 window.MAP_PAGE.hol = ["2026-12-30","2026-12-31","2027-01-01","2027-01-11","2027-02-11","2027-02-23","2027-03-22","2027-04-29","2027-05-03","2027-05-04","2027-05-05","2027-07-19","2027-08-11","2027-09-20","2027-09-23","2027-10-11","2027-11-03","2027-11-23","2027-12-30","2027-12-31"]; // days from Monday to Friday with the holiday timetable, without the days of single railways
 </script>
 <script src="../map-ui/maplibre-gl.4.7.1.js" defer></script>
-<script src="../map-ui/trains.542c87511b.js" defer></script>
+<script src="../map-ui/trains.67bca9eb7f.js" defer></script>
 </body></html>
