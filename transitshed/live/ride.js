@@ -29,7 +29,7 @@
   function setOf(list, kind, line, model) { if (!list || !RIDE.kinds.includes(kind)) return null; if (kind === 0) return list.sets.shinkansen ? 'shinkansen' : null; const m = model || ''; if (KIHA.test(m)) return list.sets.diesel ? 'diesel' : null; if (NONE.test(m)) return null; if (list.diesel.includes(line)) return list.sets.diesel ? 'diesel' : null; if (list.unknown.includes(line)) return null; return list.sets.emu ? 'emu' : null; }
 
   // the motion of a train as the engine has worked it out for the leg it is on: null = not known; run false = it stands. Seconds of the timetable, metres a second
-  function motion(live, id) { try { const D = live.D, t = D.trains.get(id); if (!t || t.leg == null) return null; const k = Math.max(1e-6, +live.S.speed || 1); if (!(t.leg & 1) || !(t.T > 0)) return { run: false, k }; const q = live.time().sec + (t.off || 0) - t.t0 - t.dep; if (!(q >= -1 && q <= t.T + 1)) return { run: false, k }; const qq = clamp(q, 0, t.T), v = qq < t.ta ? t.acc * qq : qq > t.T - t.ta ? t.acc * (t.T - qq) : t.vm; return { run: true, k, q: qq, T: t.T, ta: t.ta, v, vm: t.vm }; } catch (e) { return null; } }
+  function motion(live, id) { try { const dv = root.TrainDrive && root.TrainDrive.motion ? root.TrainDrive.motion(id) : null; if (dv) return dv; /* the viewer drives this train (trains-drive.js): its own motion, in the same words; tg, ts: how long speeding up and braking last, tol: how far a piece may be out of step */ const D = live.D, t = D.trains.get(id); if (!t || t.leg == null) return null; const k = Math.max(1e-6, +live.S.speed || 1); if (!(t.leg & 1) || !(t.T > 0)) return { run: false, k }; const q = live.time().sec + (t.off || 0) - t.t0 - t.dep; if (!(q >= -1 && q <= t.T + 1)) return { run: false, k }; const qq = clamp(q, 0, t.T), v = qq < t.ta ? t.acc * qq : qq > t.T - t.ta ? t.acc * (t.T - qq) : t.vm; return { run: true, k, q: qq, T: t.T, ta: t.ta, v, vm: t.vm }; } catch (e) { return null; } }
 
   // how loud the cruise is at v metres a second
   const loud = (S, v) => clamp(Math.pow(Math.max(0, v) / S.v, RIDE.pow), S.lo || 0, RIDE.most);
@@ -38,9 +38,9 @@
 
   /* What should sound now: the gain of each piece (their squares add up to 1 before the loudness of the cruise, so a fade keeps the power) and the place in the two one-shot pieces.
      r, left: real seconds since the train left and until it stands. */
-  function want(m, S) { const o = { go: 0, run: 0, slow: 0, goAt: 0, slowAt: 0 }; if (!m || !m.run || !S) return o; const X = RIDE.x, r = m.q / m.k, left = (m.T - m.q) / m.k, ta = m.ta / m.k; let wg = 0, ws = 0;
-    if (S.go) { const end = Math.min(S.go.len - S.go.t0 - 0.2, Math.max(ta, 3)); wg = clamp((end - r) / X, 0, 1); o.goAt = clamp(S.go.t0 - RIDE.pre + r, 0, S.go.len); }
-    if (S.slow) { const win = Math.min(S.slow.stop - 0.2, Math.max(ta, 3) + X); ws = clamp((win - left) / X, 0, 1); o.slowAt = clamp(S.slow.stop - left, 0, S.slow.len); }
+  function want(m, S) { const o = { go: 0, run: 0, slow: 0, goAt: 0, slowAt: 0 }; if (!m || !m.run || !S) return o; const X = RIDE.x, r = m.q / m.k, left = (m.T - m.q) / m.k, ta = m.ta / m.k, tg = m.tg != null ? m.tg / m.k : ta, ts = m.ts != null ? m.ts / m.k : ta; let wg = 0, ws = 0;
+    if (S.go) { const end = Math.min(S.go.len - S.go.t0 - 0.2, Math.max(tg, 3)); wg = clamp((end - r) / X, 0, 1); o.goAt = clamp(S.go.t0 - RIDE.pre + r, 0, S.go.len); }
+    if (S.slow) { const win = Math.min(S.slow.stop - 0.2, Math.max(ts, 3) + X); ws = clamp((win - left) / X, 0, 1); o.slowAt = clamp(S.slow.stop - left, 0, S.slow.len); }
     o.go = Math.sqrt(wg * (1 - ws)); o.slow = Math.sqrt(ws); o.run = S.run ? Math.sqrt((1 - wg) * (1 - ws)) * loud(S, m.v) : 0; return o; }
 
   /* The player. E: { sound: TrainSound, live(): the engine or null, kind(line id), model(train id), get(url) -> Promise<ArrayBuffer>, json(url) -> Promise, doc, later(f, ms), clear(h) } */
@@ -61,7 +61,7 @@
       if (ctx.state !== 'running') return; if (n !== name) { still(); name = n; set = list.sets[n]; }
       const w = want(m, set), now = ctx.currentTime; master.gain.setTargetAtTime(RIDE.level * part * (duck ? RIDE.duck : 1), now, duck ? 0.1 : 0.3);
       for (const k of ['go', 'run', 'slow']) { const P = set[k], g = w[k]; let v = voices[k]; if (!P) continue; const at = k === 'go' ? w.goAt : k === 'slow' ? w.slowAt : 0;
-        if (v && !v.loop && Math.abs(v.at + (now - v.from) - at) > RIDE.off && g > 0.001) { quiet(v); v = voices[k] = null; /* the clock jumped: the piece begins again at the right place */ }
+        if (v && !v.loop && Math.abs(v.at + (now - v.from) - at) > ((m && m.tol) || RIDE.off) && g > 0.001) { quiet(v); v = voices[k] = null; /* the clock jumped: the piece begins again at the right place */ }
         if (!v && g > 0.001 && (P.body != null || at < P.len - 0.3)) v = voices[k] = voice(k, P, at);
         if (v) { v.g.gain.setTargetAtTime(g, now, 0.06); if (g <= 0.001) { v.idle = (v.idle || 0) + 1; if (v.idle > 8) { quiet(v); voices[k] = null; } } else v.idle = 0; } } }
     const wake = () => { if (!dead && on && id != null && !timer) beat(); }, rest = () => { E.clear(timer); timer = 0; if (ctx) { still(); if (master) master.gain.setTargetAtTime(0, ctx.currentTime, 0.05); } };
