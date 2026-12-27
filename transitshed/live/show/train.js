@@ -16,16 +16,16 @@
   const SHADE = `
 uniform vec4 showP; /* 1: only distances, 1: in the mirror, nothing below this height, - */ uniform vec4 trainK; /* how bright, shine, edge light, how dark under the floor */
 vec4 showOut(vec3 c, float l0, vec3 nn, vec3 wp, float z){ if (showP.x > .5) return vec4(1.); if (showP.y > .5 && wp.z < showP.z + .03) discard;
-  vec3 n = normalize(nn); if (abs(l0 - .92) < .004) n = vec3(0., 0., 1.); vec3 v = normalize(eye - wp); float sh = shade(wp, n); vec3 l = lightOn(n, sh) * trainK.x;
+  vec3 n = normalize(nn), v = normalize(eye - wp); float sh = shade(wp, n); vec3 l = lightOn(n, sh) * trainK.x;
   l *= mix(trainK.w, 1., smoothstep(.1, 1.15, z)); if (l0 < .55) l *= .6;
   vec3 col = c * l; col += sunCol * (pow(max(dot(reflect(-sunDir, n), v), 0.), 48.) * trainK.y * sh) + mix(gndCol, skyCol, .8) * (pow(1. - max(dot(n, v), 0.), 4.) * trainK.z);
   return vec4(mist(min(col, vec3(1.)), wp), 1.); }
 `;
   // the two shaders of bodies.js with the light of the scene. -> [vs, fs, true] or the shaders as they are and false
   function patch(api) { const { VS, FS } = api._; try { let vs = VS, fs = FS; const one = (s, a, b) => { const i = s.indexOf(a); if (i < 0 || s.indexOf(a, i + 1) >= 0) throw new Error('not found: ' + a); return s.replace(a, b); };
-      vs = one(vs, 'flat out float light;', 'flat out float light; flat out vec3 sN; out vec3 sW;'); vs = one(vs, '+ vec3(0., 0., n.z);', '+ vec3(0., 0., n.z); sN = N;');
+      vs = one(vs, 'flat out float light;', 'flat out float light; flat out vec3 sN; out vec3 sW;'); vs = one(vs, '+ vec3(0., 0., n.z);', '+ vec3(0., 0., n.z); sN = kind == 4 || kind == 5 ? vec3(0., 0., 1.) : N; /* what hangs between the wheels and over the roof is lit from above. Never tell it by its brightness: a side can have the same */');
       const m = /gl_Position = M \* vec4\((c\.xyz [^;]+), 1\.\); \}\s*$/.exec(vs); if (!m) throw new Error('not found: the place of a corner'); vs = vs.slice(0, m.index) + 'sW = ' + m[1] + '; gl_Position = M * vec4(sW, 1.); }';
-      fs = one(fs, 'void main(){', 'flat in vec3 sN; in vec3 sW;\n' + S.LIGHT + SHADE + 'void main(){'); fs = one(fs, 'o = vec4(mist(min(c * light, vec3(1.))), 1.); }', 'o = showOut(c, light, sN, sW, at.z); }'); return [vs, fs, true]; } catch (e) { if (root.console) console.warn('showroom: bodies.js has changed, trains keep the light of the map.', e.message); return [VS, FS, false]; } }
+      fs = one(fs, 'void main(){', 'flat in vec3 sN; in vec3 sW;\n' + S.LIGHT + SHADE + 'void main(){'); fs = one(fs, 'o = vec4(mist(min(c * (light > .6 && abs(light - soft) < .16 ? soft : light), vec3(1.))), 1.); }', 'vec3 nn = normalize(sS); o = showOut(c, light, light < .6 ? sN : normalize(mix(sN, nn, smoothstep(.62, .82, dot(nn, sN)))), sW, at.z); }'); return [vs, fs, true]; } catch (e) { if (root.console) console.warn('showroom: bodies.js has changed, trains keep the light of the map.', e.message); return [VS, FS, false]; } }
 
   // the pieces between two cars, and cars that have no body file: a box with the side view on both sides
   const BOX_V = `#version 300 es
