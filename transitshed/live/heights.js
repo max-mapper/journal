@@ -1,7 +1,8 @@
 /* Below the ground and above it: where a line runs in a tunnel, in a cutting, on a bridge or a bank (engine/height/, made by build/japan-heights.mjs
    from OpenStreetMap), how deep that is, and the cut in the ground through which a train below it is seen from above. Loaded by chase.js when 3D opens.
-   The places are real (the ways of OpenStreetMap and their layer). The depths are not in the data: HEIGHT.deep is typical and marked as assumed in JAPAN-3D.md.
-   root.ChaseHeights = { Heights, Pits, HEIGHT, depthOf, sinkOf, read, strips, PV, PF, cache } */
+   The places are real (the ways of OpenStreetMap and their layer). The depths and heights are not in the data: HEIGHT.deep and HEIGHT.up are typical
+   and marked as assumed in JAPAN-3D.md.
+   root.ChaseHeights = { Heights, Pits, HEIGHT, depthOf, sinkOf, highOf, levelOf, openOf, read, strips, PV, PF, cache } */
 (function (root) {
   'use strict';
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -10,23 +11,41 @@
   // reach: metres from a track of the data within which a place of a run counts as on it; any: the same for a way of another line (trains of one line on the tracks of another).
   // Pits. wl, wr: the cut from the middle of the track to the left and right, times the size of the trains (the other track lies 5.6 to the right); room: metres of cut before and behind a train;
   // wall: the highest wall that is drawn, times the size; every: metres from ring to ring; near, far: the cut of a train is whole up to near metres from the eye and fades out towards far (not the followed train's); most: corners in all
-  const HEIGHT = { z: 10, unit: 262144, see: 9000, cell: 131072, deep: [0, 10, 17, 24, 31, 38], none: 10, grade: 0.035, reach: 60, any: 14, wl: 2.9, wr: 8.5, room: 14, wall: 11, rim: 0.32, every: 12, far: 4200, near: 1800, fine: 2600, most: 60000 };
+  /* Above the ground (ASSUMED, as the depths are: the data say where a bridge is and what lies over what, not how high).
+     up: metres from the ground to the rails of a raised track for each level of the files: at least `min` (a usual viaduct in a town, 7 m), and at least k times the size of the trains
+     plus `add`, so that a train as it is drawn passes below with its roof clear of the slab (drawn 4.1 high, slab 0.55, some air). At the size of 1.93 that is 10 m; level 2 is twice that, and so on.
+     slope: how steep the track goes up to a bridge from the ground, and the steepest it comes down while on a bridge, as drawn: [railways, Shinkansen, monorails and guideways]
+     (real lines: up to 35 per mille; Shinkansen 15 to 20, here 20; guideways up to 60). Trams and cable cars: what they do on the ground.
+     ramp: metres in which a higher level pulls its neighbours up by one level (from the files). end: metres beyond the end of a raised way that still count as on it.
+     bump: places (of 20 m) to each side over which the ground under a bridge is taken without its bumps (a dyke, the bank of a line below); keep: metres of rise that stay above such a bump */
+  const HEIGHT = { z: 10, unit: 262144, see: 9000, cell: 131072, up: { min: 7, k: 4.9, add: 0.5 }, slope: [0.035, 0.02, 0.06], ramp: 250, end: 5, bump: 3, keep: 1.5, beside: [25, 45] /* metres to each side of a raised bank where the street is looked for */, deep: [0, 10, 17, 24, 31, 38], none: 10, grade: 0.035, reach: 60, any: 14, wl: 2.9, wr: 8.5, room: 14, wall: 11, rim: 0.32, every: 12, far: 4200, near: 1800, fine: 2600, most: 60000 };
   // metres under the ground for a way: flags and layer as in the files. A tunnel that is not under the ground (through a building, under an avalanche roof) and one with a layer of 0 or more: 0
   function depthOf(flags, layer) { if (!(flags & 1) || flags & 32) return 0; if (layer === 99) return HEIGHT.none; if (layer >= 0) return 0; return HEIGHT.deep[Math.min(5, -layer)]; }
   /* How far under the ground the rails lie at the places of a stretch, one every `step` metres. want: what the tunnel there asks for (0 outside a tunnel); cap: what the way from the nearest mouth allows
      (0 outside a tunnel, Infinity where no mouth is near). A deeper place pulls its neighbours down, so from one depth to the next the line is no steeper than grade; nothing goes deeper than cap. -> Float64Array */
   function sinkOf(want, cap, grade, step) { const m = want.length, o = new Float64Array(m), g = grade * step; for (let i = 0; i < m; i++) o[i] = Math.min(want[i], cap[i]); for (let i = 1; i < m; i++) if (cap[i] > 0 && o[i] < o[i - 1] - g) o[i] = Math.min(cap[i], o[i - 1] - g); for (let i = m - 2; i >= 0; i--) if (cap[i] > 0 && o[i] < o[i + 1] - g) o[i] = Math.min(cap[i], o[i + 1] - g); return o; }
-  // a tile of the files -> [{ fl, layer, lines, X, Y (0..1 of the world), bb }]
-  function read(a, tx, ty) { const n = 2 ** HEIGHT.z, U = HEIGHT.unit, out = []; let i = 0; while (i + 4 < a.length) { const fl = a[i++], layer = a[i++], nl = a[i++], lines = a.slice(i, i + nl); i += nl; const m = a[i++], X = new Float64Array(m), Y = new Float64Array(m), bb = [9, 9, -9, -9]; let x = 0, y = 0; for (let j = 0; j < m; j++) { x += a[i++]; y += a[i++]; const wx = (tx + x / U) / n, wy = (ty + y / U) / n; X[j] = wx; Y[j] = wy; if (wx < bb[0]) bb[0] = wx; if (wy < bb[1]) bb[1] = wy; if (wx > bb[2]) bb[2] = wx; if (wy > bb[3]) bb[3] = wy; } out.push({ fl, layer, lines, X, Y, bb }); } return out; }
-  const cache = { index: null, asked: false, tiles: new Map(), grid: new Map(), v: 0 }; // the files stay for the next flight
+  // metres from the ground to the rails for one level, at the size K of the trains
+  const highOf = (K) => Math.max(HEIGHT.up.min, HEIGHT.up.k * K + HEIGHT.up.add);
+  /* The level at s metres along a raised way of the files (len long; lv, ea, eb, La, Lb as there). gU: levels a metre that the track may climb from the ground (slope / highOf).
+     Not more than the way from the nearest ground allows (ramps lie on the bridge, so the track is on the ground where the bridge ends: at a level crossing, a tunnel mouth, a bank).
+     beam: for a monorail, which has its own height everywhere: only what lies above level 1 */
+  function levelOf(w, s, len, gU, beam) { const L = Math.max(w.lv, w.La / 16 - s / HEIGHT.ramp, w.Lb / 16 - (len - s) / HEIGHT.ramp); if (beam) return Math.max(0, L - 1); return Math.max(0, Math.min(L, gU * Math.min(w.ea * 10 + s, w.eb * 10 + len - s))); }
+  /* The ground under raised track without what the track goes over: h every 20 m, on: 1 where the place is on a bridge, 2 on a raised bank, rise: metres of rise there. Bumps of up to 2 n places
+     are taken off (lowest within n places, then the highest of those), but no more than the rise less `keep`: where the track has not climbed yet, it still goes over the bump.
+     side: for a raised bank the lowest ground beside it (the street), or NaN: if the ground of the map has the bank, the track is counted from the street, not from the top of the bank. -> Float64Array */
+  function openOf(h0, on, rise, n, keep, side) { const m = h0.length, lo = new Float64Array(m), o = Float64Array.from(h0), h = side ? h0.map((v, i) => (on[i] === 2 && side[i] < v ? side[i] : v)) : h0; for (let i = 0; i < m; i++) { if (!on[i]) continue; let v = h[i]; for (let j = i - 1; j >= i - n && j >= 0 && on[j]; j--) if (h[j] < v) v = h[j]; for (let j = i + 1; j <= i + n && j < m && on[j]; j++) if (h[j] < v) v = h[j]; lo[i] = v; }
+    for (let i = 0; i < m; i++) { if (!on[i]) continue; let v = lo[i]; for (let j = i - 1; j >= i - n && j >= 0 && on[j]; j--) if (lo[j] > v) v = lo[j]; for (let j = i + 1; j <= i + n && j < m && on[j]; j++) if (lo[j] > v) v = lo[j]; o[i] = Math.min(h0[i], Math.max(v, h0[i] - Math.max(0, rise[i] - keep))); } return o; }
+  // a tile of the files (format 2) -> [{ fl, layer, lines, lv, ea, eb, La, Lb, X, Y (0..1 of the world), bb }]
+  function read(a, tx, ty) { const n = 2 ** HEIGHT.z, U = HEIGHT.unit, out = []; let i = 0; while (i + 9 < a.length) { const fl = a[i++], layer = a[i++], nl = a[i++], lines = a.slice(i, i + nl); i += nl; const lv = a[i++], ea = a[i++], eb = a[i++], La = a[i++], Lb = a[i++]; const m = a[i++], X = new Float64Array(m), Y = new Float64Array(m), bb = [9, 9, -9, -9]; let x = 0, y = 0; for (let j = 0; j < m; j++) { x += a[i++]; y += a[i++]; const wx = (tx + x / U) / n, wy = (ty + y / U) / n; X[j] = wx; Y[j] = wy; if (wx < bb[0]) bb[0] = wx; if (wy < bb[1]) bb[1] = wy; if (wx > bb[2]) bb[2] = wx; if (wy > bb[3]) bb[3] = wy; } out.push({ fl, layer, lines, lv, ea, eb, La, Lb, X, Y, bb }); } return out; }
+  const cache = { index: null, asked: false, tiles: new Map(), grid: new Map(), up: new Map(), v: 0 }; // the files stay for the next flight
 
   class Heights {
     constructor(f, file) { this.f = f; this.file = file; this.next = 0; this.grade = HEIGHT.grade; this.hit = null; this.sink = sinkOf; }
     get v() { return cache.v; }
     get(n) { return fetch(this.file('height/' + n + '.json')).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
-    add(key, list) { cache.tiles.set(key, list); const G = cache.grid, C = HEIGHT.cell; for (const w of list) { if (!(w.fl & 1)) continue; /* step 1: only the tunnels are asked for */ const pad = 1e-6; for (let cx = Math.floor((w.bb[0] - pad) * C); cx <= Math.floor((w.bb[2] + pad) * C); cx++) for (let cy = Math.floor((w.bb[1] - pad) * C); cy <= Math.floor((w.bb[3] + pad) * C); cy++) { const k = cx * C + cy; let a = G.get(k); if (!a) G.set(k, (a = [])); if (!a.includes(w)) a.push(w); } } cache.v++; }
+    add(key, list) { cache.tiles.set(key, list); const C = HEIGHT.cell; for (const w of list) { const G = w.fl & 1 ? cache.grid : w.lv > 0 ? cache.up : null; if (!G) continue; /* the tunnels, and what is raised; banks and cuttings are in the ground of the map already */ if (G === cache.up) { const k = this.f.T.kAt(w.Y[0]); w.S = new Float64Array(w.X.length); for (let i = 1; i < w.X.length; i++) w.S[i] = w.S[i - 1] + Math.hypot(w.X[i] - w.X[i - 1], w.Y[i] - w.Y[i - 1]) * k; } const pad = 1e-6; for (let cx = Math.floor((w.bb[0] - pad) * C); cx <= Math.floor((w.bb[2] + pad) * C); cx++) for (let cy = Math.floor((w.bb[1] - pad) * C); cy <= Math.floor((w.bb[3] + pad) * C); cy++) { const k = cx * C + cy; let a = G.get(k); if (!a) G.set(k, (a = [])); if (!a.includes(w)) a.push(w); } } cache.v++; }
     // the files: the list once, then the tiles round the eye
-    want() { const c = cache, f = this.f; if (!c.asked) { c.asked = true; this.get('index').then((j) => { if (j && j.z === HEIGHT.z && j.unit === HEIGHT.unit && j.t) c.index = j; }).catch(() => { c.asked = false; this.next = performance.now() + 20000; }); } if (!c.index || !f.eye) return; const n = 2 ** HEIGHT.z, r = HEIGHT.see / f.T.kAt(f.eye.y);
+    want() { const c = cache, f = this.f; if (!c.asked) { c.asked = true; this.get('list').then((j) => { if (j && j.f === 2 && j.z === HEIGHT.z && j.unit === HEIGHT.unit && j.t) { c.index = j; if (j.ramp > 0) HEIGHT.ramp = j.ramp; } }).catch(() => { c.asked = false; this.next = performance.now() + 20000; }); } if (!c.index || !f.eye) return; const n = 2 ** HEIGHT.z, r = HEIGHT.see / f.T.kAt(f.eye.y);
       for (let tx = Math.floor((f.eye.x - r) * n); tx <= Math.floor((f.eye.x + r) * n); tx++) for (let ty = Math.floor((f.eye.y - r) * n); ty <= Math.floor((f.eye.y + r) * n); ty++) { const key = tx + '-' + ty; if (!c.index.t[key] || c.tiles.has(key)) continue; c.tiles.set(key, null); this.get(key).then((a) => this.add(key, read(a, tx, ty))).catch(() => { c.tiles.delete(key); }); } }
     step(now) { if (now > this.next) { this.next = now + 700; this.want(); } }
     // the tunnel of the data nearest to a place (x, y of the world) for a line: first among the ways of that line, then among all. ux, uy: the direction of the run there, if known. -> the way, or null; this.d: metres to it
@@ -36,7 +55,23 @@
       const w = best || other; this.d = w ? (best ? bd : od) * k : Infinity; return w; }
     // metres under the ground at the true size, for a place of a run that the timetable data call a tunnel. No way of the data near it (or its file not here yet): as a tunnel without a layer
     depth(line, x, y, ux, uy) { const w = this.way(line, x, y, this.f.T.kAt(y), ux, uy); this.hit = w; return w ? depthOf(w.fl, w.layer) : HEIGHT.none; }
-    state() { return { files: cache.index ? cache.index.n : 0, tiles: [...cache.tiles.values()].filter(Boolean).length, v: cache.v }; }
+    /* How many levels above the ground a place (x, y of the world) of a line is, on the raised ways of the data (levelOf). All ways of the line within reach that run as the track does
+       (ux, uy: its direction) and that the place lies beside, not beyond an end on the ground: the highest counts, so the lanes of a line, which are drawn side by side and up to 40 m from the real
+       track, get the same answer as its trains. No way of the line: the nearest within HEIGHT.any that belongs to no line. this.on: 0 not on raised track, 1 on a bridge, 2 on a raised bank */
+    rise(line, x, y, ux, uy, gU, beam) { const C = HEIGHT.cell, a = cache.up.get(Math.floor(x * C) * C + Math.floor(y * C)); this.on = 0; if (!a) return 0; const k = this.f.T.kAt(y), pad = HEIGHT.reach / k, ul = Math.hypot(ux || 0, uy || 0); let best = -1, past = -1, other = -1, od = HEIGHT.any / k, kind = 0, pk = 0, ok = 0;
+      for (const w of a) { if (x < w.bb[0] - pad || x > w.bb[2] + pad || y < w.bb[1] - pad || y > w.bb[3] + pad) continue; const mine = w.lines.includes(line), lim = mine ? pad : od, X = w.X, Y = w.Y, n = X.length; let d = Infinity, at = 0, tt = 0, raw = 0;
+        for (let i = 0; i + 1 < n; i++) { const ax = X[i], ay = Y[i], bx = X[i + 1] - ax, by = Y[i + 1] - ay, l2 = bx * bx + by * by, t0 = l2 > 0 ? ((x - ax) * bx + (y - ay) * by) / l2 : 0, t = clamp(t0, 0, 1), e = Math.hypot(x - ax - bx * t, y - ay - by * t); if (e < d) { d = e; at = i; tt = t; raw = t0; } } if (!(d < lim)) continue;
+        const seg = w.S[at + 1] - w.S[at], gone = (at === 0 && raw < 0 ? -raw * seg : at === n - 2 && raw > 1 ? (raw - 1) * seg : 0) > HEIGHT.end; if (gone && (!mine || (raw < 0 ? w.ea : w.eb) === 0)) continue; /* beyond an end that is on the ground. Beyond another end of the own line (the track of the data stops up there, or goes on in a way that is not found): as at that end, if no way is found that the place lies beside (past) */
+        if (!mine && w.lines.length) continue; /* the way of another line: a line on the ground beside a viaduct stays down. Only nobody's track is taken */
+        if (ul > 0) { const bx = X[at + 1] - X[at], by = Y[at + 1] - Y[at], l = Math.hypot(bx, by); if (l > 0 && Math.abs(bx * ux + by * uy) / (l * ul) < (mine ? 0.82 : 0.94)) continue; }
+        const v = levelOf(w, w.S[at] + tt * seg, w.S[n - 1], gU, beam), kd = w.fl & 264 ? 2 : 1 /* a bank (8) or the approach of a flyover (256): the ground of the map may have it */; if (gone) { if (v > past) { past = v; pk = kd; } } else if (mine) { if (v > best) { best = v; kind = kd; } } else { other = v; od = d; ok = kd; } }
+      if (best < 0 && past >= 0) { best = past; kind = pk; } else if (best < 0) kind = ok; this.on = best >= 0 || other >= 0 ? kind : 0; return best >= 0 ? best : Math.max(0, other); }
+    // the lowest ground beside a place: at(x, y) -> metres or null; nx, ny: across the track (unit); k: metres in the width of the world there. NaN if none is known
+    beside(at, x, y, nx, ny, k) { let v = NaN; for (const d of HEIGHT.beside) for (const s of [-1, 1]) { const g = at(x + (nx * s * d) / k, y + (ny * s * d) / k); if (g != null && !(g >= v)) v = g; } return v; }
+    high(K) { return highOf(K); }
+    open(h, on, rise, side) { return openOf(h, on, rise, HEIGHT.bump, HEIGHT.keep, side); }
+    get slope() { return HEIGHT.slope; }
+    state() { return { files: cache.index ? cache.index.n : 0, tiles: [...cache.tiles.values()].filter(Boolean).length, v: cache.v, up: cache.up.size }; }
   }
 
   /* ---------- the cut: from above, a train under the ground is seen in its tunnel through a cut in the ground. The floor with the tracks, and of the walls those that face the eye
@@ -92,6 +127,6 @@ void main(){ vec3 c; float a = 1.;
       gl.useProgram(q.p); gl.bindVertexArray(q.a); gl.bindBuffer(gl.ARRAY_BUFFER, q.v); gl.bufferData(gl.ARRAY_BUFFER, d.subarray(0, m * 9), gl.DYNAMIC_DRAW); gl.uniformMatrix4fv(q.M, false, Float32Array.from(M)); gl.uniform4fv(q.haze, haze); gl.uniform3f(q.g, 0, 1, 0); gl.disable(gl.CULL_FACE); gl.disable(gl.STENCIL_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.colorMask(true, true, true, true); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, m); gl.depthMask(true); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, null); gl.enable(gl.BLEND); this.en = 0; }
     lost(gl) { if (gl && this.q) { gl.deleteProgram(this.q.p); gl.deleteVertexArray(this.q.a); gl.deleteBuffer(this.q.v); } this.q = null; }
   }
-  const api = { Heights, Pits, HEIGHT, depthOf, sinkOf, read, strips, PV, PF, cache };
+  const api = { Heights, Pits, HEIGHT, depthOf, sinkOf, highOf, levelOf, openOf, read, strips, PV, PF, cache };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; root.ChaseHeights = api;
 })(typeof window !== 'undefined' ? window : globalThis);
