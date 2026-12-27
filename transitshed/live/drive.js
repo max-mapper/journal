@@ -105,6 +105,14 @@
   const speedAt = (g, q) => (q <= 0 || q >= g.T ? 0 : q < g.ta ? g.a * q : q > g.T - g.ta ? g.a * (g.T - q) : g.v);
   function inv(g, d) { if (!(d > 0) || !(g.T > 0)) return 0; if (d >= g.D) return g.T; const da = (g.a * g.ta * g.ta) / 2; return d < da ? Math.sqrt((2 * d) / g.a) : d > g.D - da ? g.T - Math.sqrt((2 * (g.D - d)) / g.a) : d / g.v + g.ta / 2; }
 
+  /* Where the engine draws the middle of a train that is at s metres of its run: its own law (fitTo in train-live.js, which does not hand it out; the test
+     compares the two). A train is drawn longer than it is and never hangs over the end of its track, so near the ends of its run it is drawn up to 30 m
+     (in the 3D view) from where the metres have it: at the last stop the picture stood still while the driver still had 30 m to go */
+  function seat(P, r, s, H, long) { const R = P.runs[r]; if (R.len < 2 * H) return R.len / 2; if (H < long) return clamp(s, H, R.len - H); const q = []; for (const p of P.place) { if (p[0] === r) q.push(p[1]); if (p.length > 2 && p[2] === r) q.push(p[3]); } q.sort((a, b) => a - b); const n = q.length, q0 = n ? q[0] : 0, q1 = n ? q[n - 1] : R.len, a = Math.max(0, H - q0), b = Math.max(0, q1 - (R.len - H)); if (!a && !b) return clamp(s, H, R.len - H);
+    let g0 = R.len, g1 = R.len; for (let i = 1; i < n; i++) if (q[i] - q[0] > 50) { g0 = q[i] - q[0]; break; } for (let i = n - 2; i >= 0; i--) if (q[n - 1] - q[i] > 50) { g1 = q[n - 1] - q[i]; break; } const F0 = Math.min(6000, g0), F1 = Math.min(6000, g1); return clamp(1.5 * (a / F0 + b / F1) > 0.9 && q1 > q0 ? q0 + a + clamp((s - q0) / (q1 - q0), 0, 1) * (q1 - b - q0 - a) : s + a * (1 - soft((s - q0) / F0)) - b * (1 - soft((q1 - s) / F1)), H, R.len - H); }
+  const soft = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+  const EVEN = 300; // metres after a stop and before one on which the driven train is drawn metre for metre as it is driven
+
   /* ---------------- one driven train ----------------
      live: the engine (TrainLive.attach). id: the piece of the train that runs now. Returns null when it cannot be driven.
      State: m metres from the first halt, v, k the halt it runs to, at the halt it stands at (or -1), phase run | halt | back | off */
@@ -118,7 +126,7 @@
     const legAt = (m) => { let i = clamp(o.k - 1, 0, n - 2); while (i > 0 && m < R.M[i]) i--; while (i < n - 2 && m > R.M[i + 1] && !R.hard(i + 1)) i++; return i; };
     const timeAt = (m, any) => { let i = 0; if (any) while (i < n - 2 && m > R.M[i + 1]) i++; else i = legAt(m); return R.legs[i].dep + inv(R.legs[i], m - R.M[i]); }; // any: also past a halt where the train turns (on the way back to the timetable)
     // the next halt the train cannot run past
-    const wall = () => { let j = Math.max(o.k, 1); while (j < n - 1 && !R.hard(j)) j++; return R.M[j]; };
+    const wall = () => { let j = clamp(o.k, 1, n - 1) /* at its last stop k is one more than there are */; while (j < n - 1 && !R.hard(j)) j++; return R.M[j]; };
     // the timetable's own place at a time of the train (metres from the first halt)
     const metres = (X) => { let i = 0; while (i < n - 2 && X >= tm[2 * i + 2]) i++; const g = R.legs[i]; return R.M[i] + (X <= g.dep ? 0 : fwd(TL, g, X - g.dep)); };
     const rateAt = (X) => { let i = 0; while (i < n - 2 && X >= tm[2 * i + 2]) i++; return speedAt(R.legs[i], X - R.legs[i].dep); };
@@ -135,7 +143,14 @@
     let asStatus = 0; const answer = (sec) => { if (asStatus) return o.Xs; const dt = sec - o.S; if (Math.abs(dt) <= 0.25) return o.Xp; if (o.phase === 'run' && s.v > 0) return timeAt(clamp(o.m + s.v * dt, R.M[0], wall())); if (o.phase === 'back') return o.Xp + dt; return o.Xp; };
     const w0 = D.where, p0 = D.step, tr0 = live.train, own = [Object.prototype.hasOwnProperty.call(D, 'where'), Object.prototype.hasOwnProperty.call(D, 'step')];
     let raw = 0; /* > 0: the engine itself is asked, for the stop mark */
-    D.where = function (u, sec, e) { return u === t && o.phase !== 'off' && !raw ? w0.call(this, u, t.t0 + answer(sec), e) : w0.call(this, u, sec, e); };
+    /* The driven train is drawn so that it moves as its speed says and its front is as far from the stop mark as the number says: metre for metre near both stops
+       of a leg (EVEN), what is left over goes into the middle of the leg. The way it is off where the driver takes over goes away on the next 200 m (more if it is more than 20 m), and
+       it comes back as the train goes back to the timetable: no jump. Changed is only s0, the metre of the run, so that the engine's own law then gives that place */
+    const first = { i: -1, g: 0, off: 0 };
+    function even(e) { const form = D.comp && D.comp(t.form), i = e.i, a = e.P.place[i], b = e.P.place[i + 1]; if (!form || !(form.H > 0) || !b || !TL.LEVEL) return e; const r = e.r, H = form.H, long = TL.LEVEL.long, W = e.P.runs[r], sA = a.length > 2 ? a[3] : a[1], len = Math.abs(b[1] - sA); if (W.len < 2 * H || !(len > 1)) return e; const sg = b[1] < sA ? -1 : 1, zA = seat(e.P, r, sA, H, long), zB = seat(e.P, r, b[1], H, long), g = Math.abs(e.s0 - sA), c = Math.min(EVEN, len / 3), more = sg * (zB - zA) - len; if ((1.5 * Math.abs(more)) / (len - 2 * c) > 0.6) return e; /* drawn far too long for this leg (the flat map at a very large size) */
+      const own = seat(e.P, r, e.s0, H, long); let z = zA + sg * (g + more * soft((g - c) / (len - 2 * c))); if (first.i === -1) { first.i = i; first.g = g; first.off = own - z; } if (first.i === i && first.off) z += first.off * (1 - soft((g - first.g) / clamp(len - first.g, 1, Math.max(200, 10 * Math.abs(first.off))))); if (o.phase === 'back') z += (own - z) * o.b.w; if (Math.abs(z - own) < 0.001) return e;
+      z = clamp(z, H, W.len - H); if (H < long) { e.s0 = z; return e; } let lo = Math.max(0, z - 2 * H), hi = Math.min(W.len, z + 2 * H); for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (seat(e.P, r, m, H, long) < z) lo = m; else hi = m; } e.s0 = (lo + hi) / 2; return e; }
+    D.where = function (u, sec, e) { if (u !== t || o.phase === 'off' || raw) return w0.call(this, u, sec, e); const q = w0.call(this, u, t.t0 + answer(sec), e); if (q.stand) first.i = -2; return q.stand || asStatus ? q : even(q); };
     D.step = function (u, sec) { return u === t && o.phase !== 'off' ? p0.call(this, u, t.t0 + (asStatus ? o.Xs : o.Xp)) : p0.call(this, u, sec); };
     live.train = function (x) { asStatus++; try { return tr0.call(this, x); } finally { asStatus--; } };
     /* The same train under its next number (t.next: the piece that goes on from where this one ends) does not begin while this one is late: it is held back by the
@@ -240,6 +255,6 @@
       /* for chase.js: the stop mark of the driven train -> { k, sec, raw, n: number of cars or 0 } or null */ mark: (id) => { if (!run || run.o.id !== id) return null; const m = run.mark(); if (m) m.n = cars; return m; } }; if (!H.own) api.now = me; return me;
   }
 
-  const api = { DRIVE, TEXT, CSS, freeOf, name, modelOf, effort, resist, tick, feel, curve, span, plan, need, trip, fwd, speedAt, inv, take, page, row, dist, mmss, motion: (id) => (api.now && api.now.motion ? api.now.motion(id) : null), now: null };
+  const api = { DRIVE, TEXT, CSS, freeOf, name, modelOf, effort, resist, tick, feel, curve, span, plan, need, trip, fwd, speedAt, inv, seat, take, page, row, dist, mmss, motion: (id) => (api.now && api.now.motion ? api.now.motion(id) : null), now: null };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TrainDrive = api;
 })(typeof window !== 'undefined' ? window : globalThis);
