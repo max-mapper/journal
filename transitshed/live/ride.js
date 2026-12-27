@@ -82,5 +82,5 @@
   const p = player({ sound: S, live, v: (root.MAP_PAGE && root.MAP_PAGE.live) || '', doc: root.document, later: (f, ms) => root.setTimeout(f, ms), clear: (h) => root.clearTimeout(h),
     kind: (l) => { const L = live(); try { const N = L.D.net; return N.lines.kind[N.lnAt.get(l)]; } catch (e) { return -1; } },
     get: (u) => root.fetch(u).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); }), json: (u) => root.fetch(u).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }) });
-  api.now = p; S.join(p);
+  p.ambient = true; /* heard only with the box "Ambient train sounds" ticked (TrainSound.ambient) */ api.now = p; S.join(p);
 })(typeof window !== 'undefined' ? window : globalThis);
