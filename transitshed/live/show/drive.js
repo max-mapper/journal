@@ -30,7 +30,7 @@
   /* The line from here on. A: live/drive.js; Ls: length of a strip along the track; at: the stop in a strip (metres along the track); s, v: where the head of the train is and how fast it runs (v 0: it stands);
      cruise: its speed in this scene; fast: a Shinkansen.
      -> { M: metres from the first halt to each, tm: [arrives, leaves] of each in seconds, m, now: where and when the train begins on it, first: the strip of the first stop, every: strips from stop to stop, a, top } */
-  function line(A, { Ls, at, s, v, cruise, fast }) { const a = SET.acc[fast ? 0 : 1], top = cruise * SET.top, b = A.DRIVE.plan.b, model = A.modelOf(a, top), run = v > 0.3, u = run ? v : cruise;
+  function line(A, { Ls, at, s, v, cruise, fast, cars }) { const a = SET.acc[fast ? 0 : 1], top = cruise * SET.top, b = A.DRIVE.plan.auto.b * (fast ? A.DRIVE.plan.fast : 1), model = { ...A.modelOf(a, top, cars), auto: true } /* TASC does the stop */, run = v > 0.3, u = run ? v : cruise;
     const first = Math.ceil((s + (u * u) / (2 * b) + u * SET.ahead - at) / Ls), every = Math.max(1, Math.ceil(((cruise * cruise) / (2 * a) + (cruise * cruise) / (2 * b) + cruise * SET.hold) / Ls)), D1 = first * Ls + at - s, D = every * Ls;
     const m = run ? (v * v) / (2 * a) + v * 5 : 0, now = run ? v / a + 5 : 0, need = (L, v0) => Math.ceil(A.span(model, L, v0, cruise) + SET.spare), M = [0, m + D1], tm = [0, run ? 0 : SET.wait]; let t = (run ? now : SET.wait) + need(D1, run ? v : 0); const leg = need(D, 0);
     for (let i = 1; i < SET.n; i++) { tm.push(t, t + SET.dwell); t += SET.dwell + leg; if (i > 1) M.push(M[i - 1] + D); } return { M, tm, m, now, run, first, every, a, top }; }
@@ -55,15 +55,17 @@
   const over = (dir) => ({ part: 0, m: 0, yaw: (dir > 0 ? 0 : Math.PI) + (dir * VIEW.over.a * Math.PI) / 180, pitch: (VIEW.over.up * Math.PI) / 180, dist: VIEW.over.dist, h: VIEW.over.h });
 
   class Drive {
-    constructor(a) { const A = root.TrainDrive, W = a.W, t = a.train; this.a = a; this.was = a.view; this.ran = a.run; const v = a.run ? a.v : 0, at = W.track.sAt(W.B.stop ? W.B.stop(a.meta) : W.track.L / 2), Q = (this.Q = line(A, { Ls: W.track.Ls, at, s: a.s, v, cruise: a.speed(), fast: a.meta.kind === 0 })); this.s0 = a.s - Q.m; this.sec = Q.now; this.due = null; this.cars = t.cars.length;
+    constructor(a) { const A = root.TrainDrive, W = a.W, t = a.train; this.a = a; this.was = a.view; this.ran = a.run; const v = a.run ? a.v : 0, at = W.track.sAt(W.B.stop ? W.B.stop(a.meta) : W.track.L / 2), Q = (this.Q = line(A, { Ls: W.track.Ls, at, s: a.s, v, cruise: a.speed(), fast: a.meta.kind === 0, cars: t.cars.length })); this.s0 = a.s - Q.m; this.sec = Q.now; this.due = null; this.cars = t.cars.length;
       this.part = mark(W.track, W.lane, at, this.cars, a.meta.way, W.ground).up(a.gl); const E = engine(Q, () => this.sec, this.cars), ui = a.ui;
-      this.page = A.page({ lang: a.lang }, { own: true, host: ui.el, law: LAW, live: () => E, following: () => 1, clock: () => this.sec * 1000, bar: () => ui.$('.shw-bar'), more: MORE[a.lang], raf: (f) => { this.due = f; return 1; }, caf: () => { this.due = null; }, change: () => { if (!this.page.on()) this.done(); }, inset: (p) => this.inset(p) }); }
+      this.page = A.page({ lang: a.lang }, { own: true, host: ui.el, law: LAW, live: () => E, following: () => 1, clock: () => this.sec * 1000, bar: () => ui.$('.shw-bar'), more: MORE[a.lang], raf: (f) => { this.due = f; return 1; }, caf: () => { this.due = null; }, change: () => { if (!this.page.on()) this.done(); }, inset: (p) => this.inset(p), sound: () => false, cab: () => this.eye() }); }
     start() { const a = this.a, Q = this.Q; if (!this.page.start(1)) { this.part.free(); return false; } a.drv = this; if (this.was !== 'tour') this.twist(-1); const r = (this.run = this.page._run()); if (Q.run) { r.o.m = Q.m; r.s.v = a.v; } this.page._paint(); if (this.was === 'tour') this.over(); a.ui.openPick(false); a.ui.views(); a.ui.$('.dv-lever').focus({ preventScroll: true }); return true; }
     // one picture on: the clock of this line runs only with the pictures
     step(dt) { const a = this.a; this.sec += dt; const f = this.due; this.due = null; if (f) f(); if (a.drv !== this) return; a.s = this.s0 + this.run.o.m; a.v = this.run.s.v; }
     // the strip in which the stop is that the train runs to, or stands at
     strip() { const o = this.run.o, k = Math.max(1, o.phase === 'halt' ? o.at : o.k); return this.Q.first + (k - 1) * this.Q.every; }
     draw(P, k) { const a = this.a, j = this.strip() - k, gl = a.gl; if (Math.abs(j) > 1) return; gl.bindVertexArray(this.part.vao); gl.uniform4f(P.u.off, j * a.W.track.L, 0, 0, 0); gl.drawElements(gl.TRIANGLES, this.part.n, gl.UNSIGNED_INT, 0); }
+    // for the driver's cab (cab.js), while the view is the driver's
+    eye() { const a = this.a, cv = a.ui.canvas; if (a.view !== 'cab' || !cv.parentNode) return null; const c = this.cab(), d = [0, 1, 2].map((i) => c.at[i] - c.eye[i]); return { host: cv.parentNode, fov: c.fov, side: 0, pitch: Math.atan2(d[2], Math.hypot(d[0], d[1])), day: 1, pad: a.padTo || [0, 0] }; }
     cab() { const a = this.a, W = a.W, d = W.dir, e = W.track.at(a.s + d * VIEW.out, W.lane), p = W.track.at(a.s + d * VIEW.far, W.lane); e[2] += VIEW.eye; p[2] += VIEW.aim; return { eye: e, at: p, fov: VIEW.fov }; }
     /* while somebody drives, the views round the train turn with the track, so that the track ahead stays in the picture in a bend. bend(): the way the track points at the head, as an angle.
        twist(1 or -1): takes the bend into the view that is on, or out of it, so that nothing jumps when driving begins or ends */
