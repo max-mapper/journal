@@ -2,7 +2,7 @@
    from OpenStreetMap), how deep that is, and the cut in the ground through which a train below it is seen from above. Loaded by chase.js when 3D opens.
    The places are real (the ways of OpenStreetMap and their layer). The depths and heights are not in the data: HEIGHT.deep and HEIGHT.up are typical
    and marked as assumed in JAPAN-3D.md.
-   root.ChaseHeights = { Heights, Under, UNDER, Pits, HEIGHT, SIDE, depthOf, sinkOf, highOf, levelOf, evenOf, openOf, flanks, read, strips, PV, PF, cache } */
+   root.ChaseHeights = { Heights, Under, UNDER, Pits, HEIGHT, SIDE, depthOf, sinkOf, highOf, levelOf, evenOf, softOf, steadyOf, openOf, flanks, read, strips, PV, PF, cache } */
 (function (root) {
   'use strict';
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -17,9 +17,10 @@
      slope: how steep the track goes up to a bridge from the ground, and the steepest it comes down while on a bridge, as drawn: [railways, Shinkansen, monorails and guideways]
      (real lines: up to 35 per mille; Shinkansen 15 to 20, here 20; guideways up to 60). Trams and cable cars: what they do on the ground.
      ramp: metres in which a higher level pulls its neighbours up by one level (from the files). end: metres beyond the end of a raised way that still count as on it.
+     soft: places of 20 m to each side over which the rise is evened out (softOf).
      hole: a gap of so many metres between two raised places is filled (evenOf).
      bump: places (of 20 m) to each side over which the ground under a bridge is taken without its bumps (a dyke, the bank of a line below); keep: metres of rise that stay above such a bump */
-  const HEIGHT = { z: 10, unit: 262144, see: 9000, cell: 131072, up: { min: 7, k: 4.9, add: 0.5 }, slope: [0.035, 0.02, 0.06], ramp: 250, end: 5, hole: 200, bump: 3, keep: 1.5, beside: [25, 45] /* metres to each side of a raised bank where the street is looked for */, deep: [0, 10, 17, 24, 31, 38], none: 10, grade: 0.035, reach: 60, any: 14, wl: 2.9, wr: 8.5, room: 14, every: 12, far: 4200, near: 1800, fine: 2600, most: 60000 };
+  const HEIGHT = { z: 10, unit: 262144, see: 9000, cell: 131072, up: { min: 7, k: 4.9, add: 0.5 }, slope: [0.035, 0.02, 0.06], ramp: 250, soft: 3, end: 5, hole: 200, bump: 3, keep: 1.5, beside: [25, 45] /* metres to each side of a raised bank where the street is looked for */, deep: [0, 10, 17, 24, 31, 38], none: 10, grade: 0.035, reach: 60, any: 14, wl: 2.9, wr: 8.5, room: 14, every: 12, far: 4200, near: 1800, fine: 2600, most: 60000 };
   // metres under the ground for a way: flags and layer as in the files. A tunnel that is not under the ground (through a building, under an avalanche roof) and one with a layer of 0 or more: 0.
   // A "tunnel" that is also covered=yes (16) and has no layer is a roof over tracks on the ground: 51 ways, all of them the JR tracks of Shinjuku under the road and the south building
   function depthOf(flags, layer) { if (!(flags & 1) || flags & 32) return 0; if (layer === 99) return flags & 16 ? 0 : HEIGHT.none; if (layer >= 0) return 0; return HEIGHT.deep[Math.min(5, -layer)]; }
@@ -37,6 +38,17 @@
      A gap of at most HEIGHT.hole metres with a step down into it and a step up out of it is filled in a straight line. Any other step becomes a ramp on the raised side: the ground side stays, as with levelOf. -> v */
   function evenOf(v, on, g, step) { const n = v.length, d = g * step, jump = d + 1, far = Math.round(HEIGHT.hole / step); for (let i = 0; i + 1 < n; i++) { if (!(v[i] - v[i + 1] > jump)) continue; for (let j = i + 2; j < n && j - i <= far; j++) { if (v[j] !== v[j]) break; if (v[j] - v[j - 1] > jump) { for (let q = i + 1; q < j; q++) { const u = v[i] + ((v[j] - v[i]) * (q - i)) / (j - i); if (u > v[q]) { v[q] = u; if (!on[q]) on[q] = on[i]; } } i = j - 1; break; } } }
     for (let i = 1; i < n; i++) if (v[i] > v[i - 1] + d) v[i] = v[i - 1] + d; for (let i = n - 2; i >= 0; i--) if (v[i] > v[i + 1] + d) v[i] = v[i + 1] + d; return v; }
+  /* The rise without kinks. First a dip of less than about 80 m between two raised places is filled (a track does not come down and go up again between two street bridges). Then the lower of two means, each taken twice:
+     over up to `w` places to each side (rounds the tops) and over one place (where a ramp begins the rails stay at the ground: 0.3 m at most). Less near an end and near a tunnel, which stay as they are.
+     A ramp gets no steeper by this; the top of a bridge loses about 1 m at most where it is a single point. A place that gets some rise is on what its neighbour is on. -> v, changed */
+  function softOf(v, on, w, d = Infinity) { const n = v.length, lim = new Int32Array(n), ok = (i) => v[i] === v[i]; let s0 = 0; for (let i = 0; i <= n; i++) if (i === n || !ok(i)) { for (let j = s0; j < i; j++) lim[j] = Math.min(w, j - s0, i - 1 - j); s0 = i + 1; }
+    const ext = (a, f) => { const b = Float64Array.from(a); for (let i = 0; i < n; i++) if (ok(i)) for (let j = 1; j <= Math.min(2, lim[i]); j++) b[i] = f(b[i], a[i - j], a[i + j]); return b; }, shut = ext(ext(v, Math.max), Math.min); for (let i = 0; i < n; i++) if (ok(i) && shut[i] > v[i]) v[i] = shut[i];
+    const mean = (r) => { let a = v; for (let q = 0; q < 2; q++) { const S = new Float64Array(n + 1), b = Float64Array.from(a); for (let i = 0; i < n; i++) S[i + 1] = S[i] + (ok(i) ? a[i] : 0); for (let i = 0; i < n; i++) { const k = Math.min(r, lim[i]); if (ok(i) && k > 0) b[i] = (S[i + k + 1] - S[i - k]) / (2 * k + 1); } a = b; } return a; };
+    const A = mean(w), B = mean(1), was = Uint8Array.from(on); for (let i = 0; i < n; i++) if (ok(i)) { v[i] = Math.max(0, Math.min(A[i], B[i])); if (v[i] < 1e-6) v[i] = 0; }
+    /* where the mean gets narrower towards an end: no steeper than d a place there either */ for (let i = 1; i < n; i++) if (v[i] > v[i - 1] + d) v[i] = v[i - 1] + d; for (let i = n - 2; i >= 0; i--) if (v[i] > v[i + 1] + d) v[i] = v[i + 1] + d;
+    for (let i = 0; i < n; i++) if (!was[i] && v[i] > 0.02) for (let j = 1; j <= 3; j++) { const k = was[i - j] || was[i + j]; if (k) { on[i] = k; break; } } return v; }
+  /* Ground and rise together no steeper than g: each has its own limit, but a ramp on a slope had the sum of the two. Low places are lifted, nothing goes down; not in a tunnel (no[i]) and not across one. z: the rails, r: the rise (gets the same metres), both changed */
+  function steadyOf(z, r, no, g, step) { const n = z.length, d = g * step, up = (i, j) => { if (no && (no[i] || no[j])) return; const e = z[j] - d - z[i]; if (e > 0) { z[i] += e; if (r) r[i] += e; } }; for (let i = 1; i < n; i++) up(i, i - 1); for (let i = n - 2; i >= 0; i--) up(i, i + 1); return z; }
   /* The ground under raised track without what the track goes over: h every 20 m, on: 1 where the place is on a bridge, 2 on a raised bank, rise: metres of rise there. Bumps of up to 2 n places
      are taken off (lowest within n places, then the highest of those), but no more than the rise less `keep`: where the track has not climbed yet, it still goes over the bump.
      side: for a raised bank the lowest ground beside it (the street), or NaN: if the ground of the map has the bank, the track is counted from the street, not from the top of the bank. -> Float64Array */
@@ -131,7 +143,8 @@
     beside(at, x, y, nx, ny, k) { let v = NaN; for (const d of HEIGHT.beside) for (const s of [-1, 1]) { const g = at(x + (nx * s * d) / k, y + (ny * s * d) / k); if (g != null && !(g >= v)) v = g; } return v; }
     high(K) { return highOf(K); }
     // the rise along a track (metres) without steps; g: the slope of the line. A change of level may be as steep as the files make it
-    even(v, on, g, step, K) { return evenOf(v, on, Math.max(g, highOf(K) / HEIGHT.ramp) * 1.02, step); }
+    even(v, on, g, step, K) { const q = Math.max(g, highOf(K) / HEIGHT.ramp) * 1.02; return softOf(evenOf(v, on, q, step), on, HEIGHT.soft, q * step); }
+    steady(z, r, no, g, step) { return steadyOf(z, r, no, g, step); }
     open(h, on, rise, side) { return openOf(h, on, rise, HEIGHT.bump, HEIGHT.keep, side); }
     get slope() { return HEIGHT.slope; }
     get bare() { return SIDE.bare; }
@@ -203,6 +216,6 @@ void main(){ vec3 c; float a = 1.;
       for (const r of runs) { gl.uniform2f(q.g, r.g, this.f.T.LEVEL.k); gl.drawArrays(gl.TRIANGLES, r.from, r.n); } gl.depthFunc(gl.LEQUAL); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, null); }
     lost(gl) { if (gl && this.q) { gl.deleteProgram(this.q.p); gl.deleteVertexArray(this.q.a); gl.deleteBuffer(this.q.v); } this.q = null; }
   }
-  const api = { Heights, Under, UNDER, Pits, HEIGHT, SIDE, depthOf, sinkOf, highOf, levelOf, evenOf, openOf, flanks, read, strips, PV, PF, cache };
+  const api = { Heights, Under, UNDER, Pits, HEIGHT, SIDE, depthOf, sinkOf, highOf, levelOf, evenOf, softOf, steadyOf, openOf, flanks, read, strips, PV, PF, cache };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; root.ChaseHeights = api;
 })(typeof window !== 'undefined' ? window : globalThis);
