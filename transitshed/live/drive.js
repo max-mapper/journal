@@ -112,18 +112,16 @@
   function need(v, L, was = 0, brake = DRIVE.brake) { if (v < 0.3) return 0; if (L <= 0.2) return DRIVE.EB; const x = (v * v) / (2 * L) / (brake / DRIVE.B), p = was <= DRIVE.EB ? DRIVE.B + 1 : -was; let k = p; if (!p) k = x > 0.85 ? Math.max(1, Math.ceil(x - 0.05)) : 0; else if (x > p + 0.05) k = Math.ceil(x - 0.05); else if (x < p - 1.05) k = Math.max(1, Math.ceil(x + 0.05)); return k > DRIVE.B ? DRIVE.EB : -k; }
 
   /* ---------------- the run of a train as the engine has it ---------------- */
-  /* halts 0..n-1; leg i runs from halt i to halt i + 1: D metres in T seconds by the engine's own law (glide), from the time dep to arr
+  /* halts 0..n-1; leg i runs from halt i to halt i + 1: D metres in T seconds by the engine's own law (law), from the time dep to arr
      (seconds after t.t0). M[i]: metres from the first halt to halt i. hard(j): the train cannot run on past halt j (it turns there,
      changes its track, or the run ends) */
   function trip(D, t, TL) { if (!t.p.u) D.halts(t.p); const P = D.path(t, false), tm = t.p.tm, n = P.place.length, C = D.chain[t.line] || { a: 0.9, v: 25 }, legs = [], M = [0];
-    for (let i = 0; i < n - 1; i++) { const a = P.place[i], b = P.place[i + 1], s0 = a.length > 2 ? a[3] : a[1], len = Math.abs(b[1] - s0), T = tm[2 * i + 2] - tm[2 * i + 1], ap = TL.pace(len, T, C.a, t.p.R.sure ? C.v : 1e9); let ac = ap, v, ta; const q = ac * ac * T * T - 4 * ac * len; if (q <= 0) { ta = T / 2; v = T > 0 ? (2 * len) / T : 0; ac = ta > 0 ? v / ta : 0; } else { v = (ac * T - Math.sqrt(q)) / 2; ta = v / ac; }
-      legs.push({ D: len, T, ap, a: ac, v, ta, dep: tm[2 * i + 1], arr: tm[2 * i + 2], sg: b[1] < s0 ? -1 : 1, r: a.length > 2 ? a[2] : a[0] }); M.push(M[i] + len); }
+    for (let i = 0; i < n - 1; i++) { const a = P.place[i], b = P.place[i + 1], s0 = a.length > 2 ? a[3] : a[1], len = Math.abs(b[1] - s0), T = tm[2 * i + 2] - tm[2 * i + 1], g = TL.law(len, T, C.a, C.v, t.p.R.sure ? 1.15 * C.v : Infinity);
+      legs.push({ ...g, v: g.vm, dep: tm[2 * i + 1], arr: tm[2 * i + 2], sg: b[1] < s0 ? -1 : 1, r: a.length > 2 ? a[2] : a[0] }); M.push(M[i] + len); }
     const hard = (j) => j <= 0 || j >= n - 1 || P.place[j].length > 2 || legs[j].r !== legs[j - 1].r || legs[j].sg !== legs[j - 1].sg;
     return { P, n, tm, legs, M, hard, limit: C.v, acc: C.a }; }
-  // seconds after leaving -> metres (the engine's glide), its speed, and metres -> seconds
-  const fwd = (TL, g, q) => TL.glide(g.D, g.T, q, g.ap);
-  const speedAt = (g, q) => (q <= 0 || q >= g.T ? 0 : q < g.ta ? g.a * q : q > g.T - g.ta ? g.a * (g.T - q) : g.v);
-  function inv(g, d) { if (!(d > 0) || !(g.T > 0)) return 0; if (d >= g.D) return g.T; const da = (g.a * g.ta * g.ta) / 2; return d < da ? Math.sqrt((2 * d) / g.a) : d > g.D - da ? g.T - Math.sqrt((2 * (g.D - d)) / g.a) : d / g.v + g.ta / 2; }
+  // seconds after leaving -> metres (the engine's law), its speed, and metres -> seconds
+  const fwd = (TL, g, q) => TL.gone(g, q), speedAt = (TL, g, q) => TL.fast(g, q), inv = (TL, g, d) => TL.when(g, d);
 
   /* Where the engine draws the middle of a train that is at s metres of its run: its own law (fitTo in train-live.js, which does not hand it out; the test
      compares the two). A train is drawn longer than it is and never hangs over the end of its track, so near the ends of its run it is drawn up to 30 m
@@ -141,10 +139,10 @@
     const N = D.net, li = N.lnAt.get(t.L ? t.L.l : t.line), kind = li == null ? 1 : N.lines.kind[li]; if (!DRIVE.kinds.includes(kind)) return null; const M = modelOf(R.acc, R.limit, cars); M.auto = true;
     const T0 = t.t0, T1 = t.t1, tm = R.tm, n = R.n, e0 = D.where(t, now0 + t.off, {}), x0 = now0 + t.off - T0; if (e0.stand && e0.i >= n - 1) return null;
     const s = { v: 0, n: 0, f: 0, a: 0, jolt: 0, stood: false, tr: 0, rg: 0, ar: 0, eb: false, lock: false, hold: false, atc: false, tasc: 0, tascOn: false, help: true, on: 0 }; const o = { t, id: t.id, R, M, s, kind, phase: 'run', k: 0, at: -1, m: 0, S: now0 + t.off, Xs: x0, Xp: x0, leave: 0, came: 0, last: null, passed: null, since: 0, cut: 0, powered: false, arrow: 0, doors: 'closed', turn: 0, armed: true, sum: 0, cab: { limit: M.limit, pattern: M.limit }, env: { g: 0, R: 0 }, looked: -1e9, note: null };
-    if (e0.stand) { o.phase = 'halt'; o.at = e0.i; o.k = e0.i + 1; o.m = R.M[e0.i]; o.leave = T0 + tm[2 * e0.i + 1]; o.came = o.S; s.n = 0; s.hold = true; s.ar = M.brake; s.f = -M.brake; if (o.at < n - 1 && !R.quiet) o.doors = 'open'; s.lock = o.doors !== 'closed'; } else { const g = R.legs[e0.i], q = x0 - g.dep; o.k = e0.i + 1; o.m = R.M[e0.i] + fwd(TL, g, q); s.v = speedAt(g, q); o.since = q; o.powered = q < g.ta; o.cut = Math.min(q, g.ta); }
+    if (e0.stand) { o.phase = 'halt'; o.at = e0.i; o.k = e0.i + 1; o.m = R.M[e0.i]; o.leave = T0 + tm[2 * e0.i + 1]; o.came = o.S; s.n = 0; s.hold = true; s.ar = M.brake; s.f = -M.brake; if (o.at < n - 1 && !R.quiet) o.doors = 'open'; s.lock = o.doors !== 'closed'; } else { const g = R.legs[e0.i], q = x0 - g.dep; o.k = e0.i + 1; o.m = R.M[e0.i] + fwd(TL, g, q); s.v = speedAt(TL, g, q); o.since = q; o.powered = q < g.ta; o.cut = Math.min(q, g.ta); }
     // the leg the place m lies on, near the halt k the train runs to
     const legAt = (m) => { let i = clamp(o.k - 1, 0, n - 2); while (i > 0 && m < R.M[i]) i--; while (i < n - 2 && m > R.M[i + 1] && !R.hard(i + 1)) i++; return i; };
-    const timeAt = (m, any) => { let i = 0; if (any) while (i < n - 2 && m > R.M[i + 1]) i++; else i = legAt(m); return R.legs[i].dep + inv(R.legs[i], m - R.M[i]); }; // any: also past a halt where the train turns (on the way back to the timetable)
+    const timeAt = (m, any) => { let i = 0; if (any) while (i < n - 2 && m > R.M[i + 1]) i++; else i = legAt(m); return R.legs[i].dep + inv(TL, R.legs[i], m - R.M[i]); }; // any: also past a halt where the train turns (on the way back to the timetable)
     // the speed allowed from the train on: [[metres ahead, m/s]], only where it gets lower. Worked out leg by leg, once
     const lim = []; function legLimits(i) { if (lim[i]) return lim[i]; const g = R.legs[i], W = R.P.runs && R.P.runs[g.r]; if (!W || !TL.at || !TL.kAt) return (lim[i] = { v: [M.limit, M.limit], R: [0, 0] }); const a = R.P.place[i], s0 = a.length > 2 ? a[3] : a[1], q = { i: 1 }; return (lim[i] = curves((d) => { TL.at(W, clamp(s0 + g.sg * d, 0, W.len), q); const k = TL.kAt(q.y); return [q.x * k, q.y * k]; }, g.D, M)); }
     function ahead() { const st = DRIVE.atc.step, L = []; let i = clamp(o.k - 1, 0, n - 2), low = Infinity; for (let d = 0; d <= DRIVE.atc.ahead; d += st) { const p = o.m + d; let end = false; while (p > R.M[i + 1]) { if (i >= n - 2 || R.hard(i + 1)) { end = true; break; } i++; } if (end) break; const q = legLimits(i), j = Math.min(q.v.length - 1, Math.floor(Math.max(0, p - R.M[i]) / st)); if (!d) o.env.R = q.R[j] || 0; if (q.v[j] < low - 0.01) { low = q.v[j]; L.push([d, low]); } } return L.length ? L : [[0, M.limit]]; }
@@ -159,14 +157,14 @@
     const wall = () => { let j = clamp(o.k, 1, n - 1) /* at its last stop k is one more than there are */; while (j < n - 1 && !R.hard(j)) j++; return R.M[j]; };
     // the timetable's own place at a time of the train (metres from the first halt)
     const metres = (X) => { let i = 0; while (i < n - 2 && X >= tm[2 * i + 2]) i++; const g = R.legs[i]; return R.M[i] + (X <= g.dep ? 0 : fwd(TL, g, X - g.dep)); };
-    const rateAt = (X) => { let i = 0; while (i < n - 2 && X >= tm[2 * i + 2]) i++; return speedAt(R.legs[i], X - R.legs[i].dep); };
+    const rateAt = (X) => { let i = 0; while (i < n - 2 && X >= tm[2 * i + 2]) i++; return speedAt(TL, R.legs[i], X - R.legs[i].dep); };
 
     /* the two times of the train: Xs for what the engine says about it, Xp for where it is drawn. They differ only while it stands
        at a station a little off the mark */
     let nx = null, N0 = 0, N1 = 0; // the next piece of this train and its own times (see hold)
     function times() { const S = o.S; if (o.phase === 'back') { o.Xs = o.b.X; o.Xp = o.b.w < 1 ? timeAt(o.m, true) : o.b.X; }
       else if (o.phase === 'halt') { const j = o.at, last = j >= n - 1, wait = Math.max(0, o.leave - S); o.Xs = last ? Math.min(tm[2 * j] + (S - o.came), T1 - T0 - 1) : Math.max(tm[2 * j], tm[2 * j + 1] - Math.max(wait, 0.05)); /* it has not left before the driver leaves */ o.Xp = Math.abs(o.m - R.M[j]) < 0.005 ? o.Xs : timeAt(o.m); }
-      else { const i = clamp(o.k - 1, 0, n - 2), g = R.legs[i]; o.Xs = clamp(g.dep + inv(g, o.m - R.M[i]), g.dep + 0.02, Math.max(g.dep + 0.02, g.arr - 0.02)); o.Xp = timeAt(o.m); }
+      else { const i = clamp(o.k - 1, 0, n - 2), g = R.legs[i]; o.Xs = clamp(g.dep + inv(TL, g, o.m - R.M[i]), g.dep + 0.02, Math.max(g.dep + 0.02, g.arr - 0.02)); o.Xp = timeAt(o.m); }
       t.t0 = S - o.Xs; t.t1 = t.t0 + (T1 - T0); hold(); }
     function hold() { const q = t.next != null ? D.trains.get(t.next) || null : null; if (q !== nx) { nx = q; if (q) { N0 = q.t0; N1 = q.t1; } } /* it has come into the engine just now, with its own times */ if (!nx) return; const d = Math.max(0, t.t0 - T0); if (nx.t0 !== N0 + d) { nx.t0 = N0 + d; nx.t1 = N1 + d; } }
     // the time to answer the engine with: now, or (for the gates of a crossing and the camera, which look ahead) where the train will be at this speed
@@ -244,7 +242,7 @@
   /* T: the page (T.lang). H: { live(), following(), in3(), pace(v), change(), raf, caf, doc; slope(id): of the track under the train, up +; look(i): view i of 0..3; sound(): may it sound by itself;
      cab(): { host, fov, side, pitch, day, pad } while the eye is the driver's, else null }. -> { start(id), stop(), on(), motion(id), state() }
      The showroom (engine/show/drive.js) uses the same screen and the same take() on a made-up line, and gives more: host: the element that holds the screen (else the body);
-     law: { pace, glide }, the engine's law of motion (else TrainLive); clock(): milliseconds that stand while its picture stands; bar(): what covers the lower edge;
+     law: { law, gone, fast, when }, the engine's law of motion (else TrainLive); clock(): milliseconds that stand while its picture stands; bar(): what covers the lower edge;
      more: a sentence after the one on assumed values; own: it is not the driven train of the map (TrainDrive.now stays), and there is no timetable to go back to: the end is the end */
   /* The free area of the screen while the lever is there, for the camera (the 3D view aims at its middle, so that the driven train is not behind the controls).
      W, Hh: the screen; rects: what covers it, each { left, top, right, bottom } in px. A box at the left edge that is higher than wide (the lever) takes the left up to its
