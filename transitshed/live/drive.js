@@ -186,7 +186,7 @@
     live.train = function (x) { asStatus++; try { return tr0.call(this, x); } finally { asStatus--; } };
     /* The same train under its next number (t.next: the piece that goes on from where this one ends) does not begin while this one is late: it is held back by the
        delay of the driven train, and catches up together with it. So the train is never drawn twice. No other train is touched */
-    const free = () => { if (o.phase === 'off') return; o.phase = 'off'; t.t0 = T0; t.t1 = T1; if (nx && D.trains.get(t.next) === nx && nx.t0 !== N0) { nx.t0 = N0; nx.t1 = N1; nx.leg = null; } nx = null; if (own[0]) D.where = w0; else delete D.where; if (own[1]) D.step = p0; else delete D.step; live.train = tr0; t.leg = null; /* the engine reads the leg anew */ };
+    const free = () => { if (o.phase === 'off') return; o.phase = 'off'; delete t.doorsHand; t.t0 = T0; t.t1 = T1; if (nx && D.trains.get(t.next) === nx && nx.t0 !== N0) { nx.t0 = N0; nx.t1 = N1; nx.leg = null; } nx = null; if (own[0]) D.where = w0; else delete D.where; if (own[1]) D.step = p0; else delete D.step; live.train = tr0; t.leg = null; /* the engine reads the leg anew */ };
 
     const sched = (j) => T0 + tm[2 * j]; // when the timetable has the train at halt j, on the engine's clock
     const arrive = (j, forced) => { o.phase = 'halt'; o.at = j; o.k = j + 1; o.came = o.S; o.last = { j, miss: o.m - R.M[j], late: o.S - sched(j), jolt: s.jolt, feel: forced ? 2 : feel(s.jolt), forced: !!forced, end: j >= n - 1 }; { const a = Math.abs(o.last.miss), q = DRIVE.marks.find((w) => a <= w[0]), p = q[2] - Math.min(q[2], Math.round(Math.max(0, o.last.late) / 10)); o.last.grade = q[1]; o.last.points = p; o.sum += p; } s.hold = true; s.atc = false; s.tasc = 0; s.tascOn = false; o.armed = s.n <= 0; o.opened = false; o.leave = j >= n - 1 ? Infinity : Math.max(T0 + tm[2 * j + 1], o.S + Math.min(DRIVE.dwell, Math.max(0, tm[2 * j + 1] - tm[2 * j]))); s.v = 0; s.a = 0; };
@@ -205,6 +205,7 @@
     function view() { const k = Math.min(o.k, n - 1), L = R.M[k] - o.m, tau = sched(k) - o.S, run = o.phase === 'run'; const p = run ? plan(M, L, tau, s.v) : null; return { phase: o.phase, v: s.v, n: s.n, a: s.a, k, at: o.at, left: L, due: tau, target: p ? Math.min(p.v, o.cab.pattern) : 0, cruise: p ? p.cruise : 0, late: p ? p.late : false, need: run ? o.arrow : 0, wait: o.phase === 'halt' && o.at < n - 1 ? Math.max(0, o.leave - o.S) : 0, last: o.last, passed: o.passed, delay: o.S - T0 - o.Xs, on: s.on, eb: s.eb, atc: s.atc, limit: o.cab.limit, pattern: o.cab.pattern, tasc: s.tascOn, help: s.help, doors: o.doors, bell: o.bell || 0, bc: 420 * Math.min(1.2, s.ar / M.brake), slope: o.env.g, radius: o.env.R, sum: o.sum, armed: o.armed, opened: !!o.opened || !o.last, off: o.phase === 'halt' && !!o.last && !o.last.put && Math.abs(o.last.miss) > DRIVE.doors.within }; }
     const station = (j) => { const p = t.p, c = p.code[j]; if (c == null || c < 0 || +p.est[j] & 4) return null; try { const st = D.stationAt(p.R.ids, p.R.ds, c + p.R.x0); return [N.station(st, true), N.station(st, false)]; } catch (e) { return null; } };
     times();
+    t.doorsHand = () => doorsNow(o); /* for the 3D view: while it is driven its doors are the screen's (free() takes this away) */
     /* The stop mark, for the 3D view (chase.js asks; stations.js draws the sign): the halt the train runs to, or stands at. sec: a time at which the
        timetable has the train standing there; raw(fn): fn asks the engine itself, so it gets the place of the stop and not the place of the driven train */
     const mark = () => { if (o.phase !== 'run' && o.phase !== 'halt') return null; const k = o.phase === 'halt' ? o.at : Math.min(o.k, n - 1); return { k, sec: t.t0 + tm[2 * k] + 0.01, raw: (fn) => { raw++; try { return fn(); } finally { raw--; } } }; };
@@ -335,6 +336,8 @@
       /* for chase.js: the stop mark of the driven train -> { k, sec, raw, n: number of cars or 0 } or null */ mark: (id) => { if (!run || run.o.id !== id) return null; const m = run.mark(); if (m) m.n = cars; return m; } }; if (!H.own) api.now = me; return me;
   }
 
-  const api = { DRIVE, TEXT, CSS, freeOf, name, modelOf, effort, resist, tick, guard, assist, pattern, curves, feel, curve, span, plan, need, trip, fwd, speedAt, inv, seat, take, page, row, dist, mmss, motion: (id) => (api.now && api.now.motion ? api.now.motion(id) : null), now: null };
+  // how far the doors of a driven train are open (0 to 1), from the screen's own door state; shut while it goes back to the timetable
+  function doorsNow(o) { if (o.phase === 'back') return 0; const u = o.doors === 'open' ? 1 : o.doors === 'opening' ? 1 - o.turn / DRIVE.doors.open : o.doors === 'closing' ? o.turn / DRIVE.doors.close : 0, k = u > 0 ? Math.min(1, u) : 0; return k * k * (3 - 2 * k); }
+  const api = { DRIVE, TEXT, CSS, freeOf, doorsNow, name, modelOf, effort, resist, tick, guard, assist, pattern, curves, feel, curve, span, plan, need, trip, fwd, speedAt, inv, seat, take, page, row, dist, mmss, motion: (id) => (api.now && api.now.motion ? api.now.motion(id) : null), now: null };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TrainDrive = api;
 })(typeof window !== 'undefined' ? window : globalThis);

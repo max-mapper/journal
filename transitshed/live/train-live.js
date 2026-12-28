@@ -113,6 +113,14 @@
     need(sec) { const n = this.index.slot * 60, out = []; for (const s of [sec, sec + 300, sec + 86400, sec + 86700]) { const k = Math.floor(s / n); if (!out.includes(k)) out.push(k); } return out; }
     setCars(cars) { this.cars = cars; for (const f of this.forms.values()) f.comp = undefined; }
 
+    /* for the doors (chase.js): the stop at which train t stands at second s of its service day -> [arrived, leaves] on the same clock, or null (running, or a halt that is no stop: a turning point, a passing place, not in the timetable). A train that goes on under another number has one stop there for both pieces. Changes nothing */
+    dwell(t, s) { const p = t.p, tm = p.tm, c = p.code, n = c.length, x = s - t.t0; if (!n || !(x >= tm[0])) return null; let i = t.hx > 0 && t.hx < n && x >= tm[2 * t.hx] ? t.hx : 0; while (i < n - 1 && x >= tm[2 * i + 2]) i++;
+      const last = i === n - 1, stop = (q, j) => q.p.code[j] >= 0 && !(+q.p.est[j] & 4); if ((!last && x >= tm[2 * i + 1]) || !stop(t, i)) return null; let a = t.t0 + tm[2 * i], b = last ? t.t1 : t.t0 + tm[2 * i + 1];
+      const st = (q, j) => this.stationAt(q.p.R.ids, q.p.R.ds, q.p.code[j] + q.p.R.x0), other = (id) => { const q = id == null ? null : this.trains.get(id); return q && this.on(q, t.off > 0) ? q : null; };
+      if (i === 0) { const w = other(this.before(t)); if (w) { const j = w.p.code.length - 1; if (stop(w, j) && st(w, j) === st(t, 0)) a = w.t0 + w.p.tm[2 * j]; } }
+      if (last) { const q = other(this.after(t)); if (q && stop(q, 0) && st(q, 0) === st(t, i)) b = q.t0 + q.p.tm[1]; }
+      return s >= a && s < b ? [a, b] : null; }
+
     // ---------- geometry of one section in travel direction d (0: from a to b)
     // the drawn line, stretched to the real length: for dots, and for paths where the track file is not there
     line(id, d) { const key = id * 2 + d; let G = this.geo.get(key); if (G) return G; const N = this.net, j = N.at.get(id), n = (N.O[j + 1] - N.O[j]) >> 1, X = new Float64Array(n), Y = new Float64Array(n), S = new Float64Array(n); let hair = null; for (let i = 0; i < n; i++) { const q = N.O[j] + 2 * (d ? n - 1 - i : i); X[i] = N.P[q] / 1e5; Y[i] = N.P[q + 1] / 1e5; if (i) S[i] = S[i - 1] + Math.hypot((X[i] - X[i - 1]) * MX * Math.cos(((Y[i] + Y[i - 1]) / 2) * RAD), (Y[i] - Y[i - 1]) * MY); }
