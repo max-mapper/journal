@@ -245,6 +245,7 @@ void main(){ float f = max(fwidth(t.x), .0005); vec3 pic = texture(S, t).rgb; ve
   else if (kind >= 4) { int k = kind - 4; float d = (k & 1) == 1 ? min(t.x, t.y - t.x) : t.x;
     if ((k & 2) == 2) c = mix(c, ${v3(YEL)} * (col / ${TOP[0].toFixed(3)}), cover(${STOP.tact[0].toFixed(3)}, ${STOP.tact[1].toFixed(3)}, d, f));
     c = mix(c, ${v3(EDGE)} * (col / ${TOP[0].toFixed(3)}), cover(0., ${STOP.line.toFixed(3)}, d, f)); }
+  if (haze[2].w > 0. && air.w <= 0.) glow = pow(c, vec3(2.2)) * vec3(1., .97, .90) * (kind == 3 ? 1.1 : kind >= 4 ? .62 : .26); /* lamps under the roof: the floor bright, name boards lit from inside */
   o = vec4(mist(c), 1.); }`;
 
   const cache = { index: null, asked: false, tiles: new Map(), v: 0 }; // the files stay for the next flight

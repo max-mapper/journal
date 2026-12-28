@@ -99,7 +99,8 @@ void main(){ vec2 f = max(fwidth(t), vec2(1e-4)); vec3 pic = texture(S, t).rgb; 
     vec3 glass = mix(vec3(.19, .23, .27), vec3(.33, .41, .47), mix(up, .5, far)); glass = mix(glass, vec3(.45, .46, .46), clamp(bar, 0., 1.) * (1. - far)); c = mix(c, glass, win); c *= 1. - .1 * (1. - far) * on * slot(y, -.06, .06, f.y) * step(.5, i); c *= 1. - .12 * (1. - smoothstep(0., .9, t.y)); }
   else if (k == 2) { float m = max(2., floor(w.x / 1.1 + .5)), b = w.x / m, x = mod(t.x, b), bar = max(slot(x, -.05, .05, f.x) + slot(x, b - .05, b + .05, f.x), slot(t.y, w.y - .12, w.y + 1., f.y) + slot(t.y, w.y - .62, w.y - .56, f.y)); /* light comes from inside, more from above */ vec3 g = mix(vec3(.26, .28, .29), vec3(.62, .6, .52), smoothstep(.2, 1., t.y / w.y) * .75); c = mix(g, vec3(.42, .43, .44), clamp(bar, 0., 1.) * (1. - .7 * far)); }
   float light = w.z; if (k > 2) { /* the band is lit from inside */ light = 1.; if (k == 3 && has > .5) c = pic; }
-  c = mix(vec3(.78, .82, .86), c, smoothstep(.5, .95, thin)); /* see-through: plain glass, as all buildings */ o = vec4(mist(min(c * light, 1.)) * left, left); }`;
+  c = mix(vec3(.78, .82, .86), c, smoothstep(.5, .95, thin)); /* see-through: plain glass, as all buildings */ if (haze[2].w > 0.) { vec3 a = pow(c, vec3(2.2)); if (k == 1) { float g = 1. - smoothstep(.05, .2, distance(c, vec3(.26, .32, .37))); glow = vec3(.95, .90, .78) * .55 * g * step(.35, fract(r * 13. + floor(t.y / 3.5) * .37)) + a * .22 * exp(-max(t.y, 0.) / 6.); } else if (k == 2) glow = vec3(1., .95, .84) * mix(.35, 1., smoothstep(.1, 1., t.y / w.y)) * (.4 + a); else if (k != 5) glow = a * 1.1 + .02; }
+  o = vec4(mist(min(c * light, 1.)) * left, left); }`;
 
   const cache = { index: null, asked: false, tiles: new Map(), v: 0 }; // the files stay for the next flight
   class Houses {
