@@ -54,7 +54,8 @@
     for (const o of ops) { if (o[0] === -1) { g.save(); clip++; g.clip(new P2(o[1])); continue; } if (o[0] === -2) { if (clip) { g.restore(); clip--; } continue; } const p = new P2(o[1]); if (o.length < 3) { g.fillStyle = ink[o[0]]; g.fill(p); } else { g.strokeStyle = ink[o[0]]; g.lineWidth = Math.max(o[2], 0.9 / k); g.setLineDash(o[3] || []); g.stroke(p); } } while (clip--) g.restore(); return [EDGE - x0 * kx, kx, EDGE - y0 * ky, ky]; }
 
   // the mist of the ground (chase.js, 4b)
-  const MIST = (root.ChaseMist || { glsl: 'vec3 mist(vec3 c){ return c; }' }).glsl;
+  // without the 3D map (the showroom): no mist and no night, but the same names (chase.js, MIST), else the shaders do not build
+  const MIST = (root.ChaseMist || { glsl: 'const vec4 haze[4] = vec4[4](vec4(0.), vec4(0.), vec4(0.), vec4(0.)); vec3 glow = vec3(0.); const vec3 GLASS = vec3(0.), CABIN = vec3(0.); vec3 mist(vec3 c){ return c; }' }).glsl;
   const FINE = root.ChaseFine || 'vec4 fineAt(vec2 t, vec2 X, vec2 Y, int g, vec2 z, vec4 b){ return b; }';
   const VS = `#version 300 es
 precision highp float; precision highp int;
