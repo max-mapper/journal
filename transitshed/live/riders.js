@@ -1746,8 +1746,8 @@ const Figures = R.Figures;
 
 const INST = 12;
 const UNIT = 7;                     // texture unit of the figure table
-const FAR = [45, 110, 520];          // m from the eye: up to here level 0, 1, 2 (times q)
-const MOST = [[40, 120, 240], [60, 200, 400]]; // most drawn a level: phone, larger screens (times q)
+const FAR = [45, 110, 440];          // m from the eye: up to here level 0, 1, 2 (times q)
+const MOST = [[50, 150, 440], [80, 260, 700]]; // most drawn a level: phone, larger screens (times q)
 
 const VS = () => Figures.vertexGLSL();
 // mist: MIST.glsl of chase.js (haze, glow, mist()). The light is the fixed sun of stations.js, on the turned triangle.
@@ -1809,7 +1809,7 @@ class Draw {
   // which figure goes to which level: the nearest first; who does not fit a level falls to the next
   sort(eye, buf, n, q) {
     if (this.order.length < n) { let c = this.order.length; while (c < n) c *= 2; this.order = new Uint32Array(c); this.far = new Float32Array(c); }
-    const far = this.far, reach = FAR[2] * q;
+    const far = this.far, reach = FAR[2] * Math.max(q, 0.6);
     let m = 0;
     for (let i = 0; i < n; i++) {
       const o = i * INST, x = buf[o] - eye[0], y = buf[o + 1] - eye[1], z = buf[o + 2] - eye[2], d = Math.sqrt(x * x + y * y + z * z);
@@ -1885,13 +1885,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
 
   const AHEAD = 330; // s: a platform has people only for a train that arrives within this
   const SCAN = 500; // ms between two looks for new stops
-  const NEW_A_SCAN = 3; // new visits made in one look (the rest in the next)
-  const SHOWN = 6; // visits in work or shown
-  const KEPT = 24; // solved visits kept
-  const BYTES = 4 * 1024 * 1024; // of recorded walks
-  const REACH = 560; // m: figures farther from the eye are not filled in
+  const NEW_A_SCAN = 4; // new visits made in one look (the rest in the next)
+  const POSES = 12; // trains placed at their stop in one look
+  const AGAIN = 1200; // ms until a stop that could not be made yet is tried again
+  const SHOWN = [9, 14]; // visits in work or shown: phone, strong
+  const CAP = [160, 260]; // people of one stop at most: phone, strong
+  const KEPT = 32; // solved visits kept
+  const BYTES = 8 * 1024 * 1024; // of recorded walks
+  const REACH = 460; // m: figures farther from the eye are not filled in
   const AWAY = 300; // m: a driven train this far off ends its live visit
   const Q = [1, 0.75, 0.5, 0.35, 0.2];
+  const HANDS = 2; // workers that solve the walks
+  const LONG = 75; // s of a stop in which people get on and off
   const WARM = 30; // s of a new live visit that are run ahead, 1 s a picture (ASSUMED)
 
   function mix32(a, b) { let h = (a ^ Math.imul((b + 0x9e3779b9) | 0, 0x85ebca6b)) >>> 0; h ^= h >>> 16; h = Math.imul(h, 0x7feb352d) >>> 0; h ^= h >>> 15; h = Math.imul(h, 0x846ca68b) >>> 0; h ^= h >>> 16; return h >>> 0; }
@@ -1916,7 +1921,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
   }
   // the cars of the drawn train (a Vis of the engine), with their places in the world
   function drawn(e, V) {
-    return e.cars.map((q) => (q ? { c: q.c, a: q.a, x: V.cx + q.x / V.world, y: V.cy + q.y / V.world, dx: q.dx, dy: q.dy } : null));
+    return e.cars.map((q) => (q ? { c: q.c, a: q.a, tn: q.tn, x: V.cx + q.x / V.world, y: V.cy + q.y / V.world, dx: q.dx, dy: q.dy } : null));
   }
   // the first state 4 (going through a door) of any agent
   function firstThrough(tracks) {
@@ -1932,10 +1937,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
       this.visits = new Map(); // key -> visit
       this.empties = new Map(); // key -> stops.ver at which there was nothing to show
       this.active = []; // the visits in work or shown, nearest first
+      this.note = ''; this.notes = new Map(); // why the last stop could not be made; key -> that, for tests
+      this.later = new Map(); // key -> when to try again
+      this.plain = new Map(); // stop -> length of the assumed platform under the ground, where the one of the data does not fit
+      this.fars = new Map(); // station, section and way -> where its platform is, for those too far off to matter
       this.buf = new Float32Array(96 * 12);
       this.n = 0; this.shown = 0; this.m = null; this.ver = null;
       this.data = 'wait'; this.asked = false; this.why = null; this.broken = null;
       this.level = 0; this.pictures = 0; this.good = null; this.bad = null; this.rest = 0;
+      this.pool = undefined; this.solving = 0; this.queue = []; // workers: undefined: not asked, null: none, else a list of { w, v, job }
       this.ms = 0; this.spent = 0; this.lastSec = null; this.lastScan = -Infinity;
       this.draw3 = null; this.gl = null; this.drawn = null; this.eye = [0, 0, 0];
       this.o = { x: 0, y: 0, z: 0, tx: 1, ty: 0, vx: 0, vy: 1 };
@@ -1954,9 +1964,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
       try {
         const start = clock();
         if (this.pictures) this.ms += (this.spent - this.ms) * 0.05;
-        this.spent = 0;
+        this.spent = 0; this.solving = 0;
         this.picture(now);
-        this.spent += clock() - start;
+        this.spent += clock() - start - this.solving; // the solving has its own limit, and ends
       } catch (e) { this.fail(e); }
     }
 
@@ -1990,7 +2000,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
       const load = this.f.load || 0;
       this.pictures++;
       if (this.rest) { if (now < this.rest) return false; this.rest = 0; this.level = Q.length - 1; this.bad = null; }
-      if (this.pictures % 30 === 0 && (load > 14 || this.ms > 3)) { this.level = Math.min(Q.length - 1, this.level + 1); this.good = null; }
+      // the rest of the map alone costs more than that on a slow phone: then half of the figures stay, unless the pictures really come late
+      if (this.pictures % 30 === 0 && (load > 14 || this.ms > 3)) { this.level = Math.max(this.level, Math.min(load > 22 || this.ms > 3 ? Q.length - 1 : 2, this.level + 1)); this.good = null; }
+      else if (this.level > 2 && load < 20 && this.ms < 2 && this.pictures % 60 === 0) this.level--;
       if (load < 11.5 && this.ms < 2) { if (this.good == null) this.good = now; else if (now - this.good > 1500) { this.level = Math.max(0, this.level - 1); this.good = now; } } else this.good = null;
       if (this.level === Q.length - 1 && load > 20) {
         if (this.bad == null) this.bad = now; else if (now - this.bad > 5000) { this.rest = now + 10000; return false; }
@@ -2005,7 +2017,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
       if (!this.asked) this.load();
       if (!this.govern(now)) { this.why = 'slow'; return; }
       const f = this.f, D = f.live.D, sec = D.ck.sec, m = f.stops.now;
-      if (f.stops.ver !== this.ver || m !== this.m) { this.m = m; this.ver = f.stops.ver; this.rebind(); }
+      const ver = f.stops.ver + '/' + (f.stops.caveV || 0);
+      if (ver !== this.ver || m !== this.m) { this.m = m; this.ver = ver; this.rebind(); }
       const jumped = this.lastSec != null && Math.abs(sec - this.lastSec) > Math.max(2, 2 * (f.speed || 1) * (f.dt || 0.016));
       this.lastSec = sec;
       if (this.data === 'wait') { this.why = 'data'; return; }
@@ -2023,13 +2036,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
         // another day, or never solved and long past
         if (v.ckDay !== D.ck.day || (!v.live && !v.play && sec > v.b + 90)) this.visits.delete(key);
       }
-      let made = 0;
+      const fresh = [], E = f.eye;
       for (const t of f.live._near()) {
         const e = t.v;
-        if (!e || !e.in || !e.cars.some((q) => q && q.a >= 0.99)) continue; // a car that the map leaves out is null: only the doors of whole drawn cars are used
+        if (!e || !e.f) continue;
+        const whole = e.in && e.cars.some((q) => q && q.a >= 0.99); // a car that the map leaves out is null: only the doors of whole drawn cars are used
         const h = D.stopOf(t, sec + t.off);
         if (!h || h.a - t.off > sec + AHEAD) continue;
         const driven = !!t.doorsHand;
+        if (driven && !whole) continue;
+        if (!driven && sec > h.a - t.off + LONG + 60 && sec > h.a - t.off + 1) { const had = this.visits.get(h.key + ':' + (D.ck.day - (t.off ? 1 : 0))); if (had) had.t = t; continue; } // it has stood for long, all are off and on
         const day = D.ck.day - (t.off ? 1 : 0);
         // a driven train's times move with it: its stops are named by train and stop
         const key = driven ? 'drive:' + t.id + ':' + h.i + ':' + day : h.key + ':' + day;
@@ -2039,11 +2055,20 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
         if (!v && !driven && this.wasDriven(t, h)) continue;
         if (v) {
           v.t = t; v.i = h.i;
-          if (driven) { if (!v.live) this.goLive(v, sec); } else this.arrive(v, t, sec);
+          if (driven) { if (!v.live) this.goLive(v, sec); } else if (whole) this.arrive(v, t, sec);
           continue;
         }
-        if (made >= NEW_A_SCAN || this.empties.get(key) === this.ver) continue;
-        if (this.make(key, t, h, sec)) made++;
+        if (this.empties.get(key) === this.ver || this.later.get(key) > this.lastScan) continue;
+        const q = this.fars.get(h.st + '/' + h.sec + '/' + h.d + h.e);
+        if (q && Math.hypot(q[0] - E.x, q[1] - E.y) * q[2] > REACH + 90) continue;
+        fresh.push([driven ? -1 : Math.abs(h.a - t.off - sec), key, t, h]);
+      }
+      // people wait on a platform before their train is in the picture: the next trains first
+      fresh.sort((x, y) => x[0] - y[0]);
+      let made = 0, posed = 0;
+      for (const [, key, t, h] of fresh) {
+        if (made >= NEW_A_SCAN || posed++ >= POSES) break;
+        if (this.make(key, t, h, sec)) made++; else { if (this.later.size > 2000) { this.later.clear(); this.notes.clear(); } this.notes.set(key, this.note); this.later.set(key, this.lastScan + (this.note === 'cave' || this.note === 'height' ? 400 : AGAIN)); }
       }
       this.trim();
     }
@@ -2065,12 +2090,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
     }
 
     // the platform beside the middle car, or the next one out
-    faceOf(cars, z) {
+    faceOf(cars, z, name) {
       const stops = this.f.stops, n = cars.length;
       for (let i = 0; i < n; i++) {
         const j = (n >> 1) + (i & 1 ? (i + 1) >> 1 : -(i >> 1)), c = cars[j];
         if (!c) continue;
-        const F = stops.faceAt(c.x, c.y, z ? z(j) : null, c.dx, c.dy);
+        const F = stops.faceAt(c.x, c.y, z ? z(j) : null, c.dx, c.dy, name);
         if (F && F.side) return F;
       }
       return null;
@@ -2078,7 +2103,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
 
     // the doors of the cars on this platform side: Float32Array [u, w, lanes, vd, ok], and for each what the sill height needs. null: not known (yet)
     doorsFor(cars, F, stage, len) {
-      const f = this.f, m = this.m, km = f.T.LEVEL.k, C = root.ChaseStops, list = [], found = { u: 0, t: 0 };
+      const f = this.f, m = stage /* its own frame */, km = f.T.LEVEL.k, C = root.ChaseStops, list = [], found = { u: 0, t: 0 };
       for (let ci = 0; ci < cars.length; ci++) {
         const q = cars[ci];
         if (!q || !(q.a >= 0.99) || !q.c.rec) continue;
@@ -2094,7 +2119,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
           if (at) {
             u = at.u;
             v = F.face ? widthAt(stage, u) - at.t : at.t;
-            ok = u >= 0.6 && u <= len - 0.6 && v >= -0.9 && v <= 0.15 ? 1 : 0;
+            // where the edge of the data lies a little off the track, people step over the gap (ASSUMED)
+            ok = u >= 0.6 && u <= len - 0.6 && v >= -2.4 && v <= 1.1 ? 1 : 0;
+            v = clamp(v, -0.9, 0.15);
           } else {
             // past an end of the platform (a train longer than it): nobody uses this door. It is kept, at the nearer end, so the doors stay in order
             const S = stage.sec, b = (stage.n - 1) * 10;
@@ -2104,6 +2131,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
           list.push({ u, w, lanes: w >= 1.1 ? 2 : 1, v, ok, ci, along: fl * half * ff, z0: Dd.d[j + 2] * km, sill: null });
         }
       }
+      this.misfit = list.length > 0; // doors are known, but none is at the platform
       if (!list.some((d) => d.ok)) return null;
       list.sort((a, b) => a.u - b.u);
       const doors = new Float32Array(5 * list.length);
@@ -2115,11 +2143,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
     plan(v, doors, live) {
       const h = v.h, f = this.f, strip = v.strip, a = v.a, b = v.b;
       const win = root.ChaseBodies._.doorWindow(a, b);
+      // a train that stands for long: people get on and off in the first part of it (ASSUMED), the rest is quiet
+      const shut = Math.min(win.close0, win.open0 + LONG);
       const dayType = v.dayType, seed = v.seed;
       const c = P.Plan.count(h.st, h.sec, h.d, h.e, dayType);
       const nd = doors.length / 5;
-      const cap = Math.round((f.strong ? 160 : 96) * this.q);
-      const N = P.Plan.people({ seed, n: c.n, hour: (((a / 3600) % 24) + 24) % 24, dayType, doors, open0: win.open0, close0: live ? win.open0 + 600 : win.close0, first: h.first, last: h.e, cap });
+      const cap = CAP[f.strong ? 1 : 0]; // not fewer when pictures are slow: it is slow while a page opens, and these stay for minutes. gl.js draws fewer then
+      const N = P.Plan.people({ seed, n: c.n, hour: (((a / 3600) % 24) + 24) % 24, dayType, doors, open0: win.open0, close0: live ? win.open0 + 600 : shut, first: h.first, last: h.e, cap });
       const agents = [], figs = [], E = strip.exits, ne = E.length / 2;
       let m = 0;
       const add = (role, door) => {
@@ -2140,30 +2170,62 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
       };
       for (let j = 0; j < nd; j++) for (let i = 0; i < N.A[j]; i++) add(0, j);
       for (let j = 0; j < nd; j++) for (let i = 0; i < N.B[j]; i++) add(1, j);
-      const visit = { seed, a, b, open0: win.open0, close0: live ? Infinity : win.close0, notBefore: live ? -Infinity : v.notBefore, doors, agents, end: live ? Infinity : b + 90 };
+      const visit = { seed, a, b, open0: win.open0, close0: live ? Infinity : shut, notBefore: live ? -Infinity : v.notBefore, doors, agents, end: live ? Infinity : Math.min(b, shut) + 90 };
       return { visit, figs };
     }
 
     make(key, t, h, sec) {
       const f = this.f, D = f.live.D, driven = !!t.doorsHand, a = h.a - t.off, b = h.b - t.off;
       const dwell = driven ? null : D.dwell(t, sec + t.off);
-      const stands = !!dwell && Math.abs(dwell[0] - h.a) < 1.5;
+      const stands = !!dwell && Math.abs(dwell[0] - h.a) < 1.5 && t.v.in && t.v.cars.some((q) => q && q.a >= 0.99);
       const cars = stands ? drawn(t.v, f.live.V) : this.hooks.pose(t, a + 0.5);
+      this.note = 'pose';
       if (!cars) return false; // not placed yet: asked again
+      const mid = cars[cars.length >> 1] || cars.find(Boolean), E = f.eye;
+      if (!mid) return false;
+      if (!driven) {
+        const k = f.T.kAt(mid.y), far = Math.hypot(mid.x - E.x, mid.y - E.y) * k;
+        if (far > REACH + 90) { if (this.fars.size > 3000) this.fars.clear(); this.fars.set(h.st + '/' + h.sec + '/' + h.d + h.e, [mid.x, mid.y, k]); return false; }
+      }
       const rz = stands ? t.v.rz : null;
-      const F = this.faceOf(cars, rz ? (j) => (rz[j] ? rz[j][2] : null) : null);
+      this.note = 'height';
       const empty = () => { this.empties.set(key, this.ver); return false; };
-      if (!F) return empty();
+      // in a tunnel, or only under a house: then the height tells whether the platform there is its own. Under the ground the platforms are made when a train is to stop at them
+      const under = !!this.hooks.cave && cars.some((c) => c && c.tn > 0.5);
+      let zs = null, name = null;
+      const at = h.st + '/' + h.sec + '/' + h.d;
+      if (under && !rz) { zs = this.hooks.cave(t, h, a + 0.5, true); if (zs === null || zs === false) return false; }
+      let F = this.faceOf(cars, rz ? (j) => (rz[j] ? rz[j][2] : null) : under ? () => zs : null);
+      if (!F && under) {
+        this.note = 'cave';
+        name = this.hooks.cave(t, h, a + 0.5, false, this.plain.get(at) || 0);
+        if (name === null) return empty();
+        if (name === false) return false;
+        F = this.faceOf(cars, null, name);
+      }
+      // the outline of the data does not fit this track: an assumed platform instead, once
+      const other = () => {
+        if (!name || this.plain.has(at)) return empty();
+        this.plain.set(at, Math.round((t.v.f.m && t.v.f.m.L) || 200) + 12);
+        return false;
+      };
+      this.note = 'face';
+      if (!F) return other();
       const stage = f.stops.stage(F.p);
-      const strip = stage && root.ChaseStops.strip(stage, F.face);
-      if (!strip || strip.gated) return empty(); // the gates do not move: nobody there
+      const strip = stage && root.ChaseStops.strip(stage, F.face, true);
+      this.note = 'strip';
+      if (!strip) return other();
+      this.note = 'gates';
+      if (strip.gated) return empty(); // the gates do not move: nobody there
       const got = this.doorsFor(cars, F, stage, strip.len);
+      this.note = this.misfit ? 'doors' : 'body';
+      if (!got && this.misfit) return other();
       if (!got) return false; // the bodies or the door data may still be on the way
       const day = D.ck.day - (t.off ? 1 : 0);
       const v = {
         key, t, tid: t.id, i: h.i, h, ckDay: D.ck.day, a: driven ? sec + 15 : a, b: driven ? sec + 3600 : b,
         dayType: (t.off ? t.C.before : t.C.day) === 2 ? 2 : 1, seed: mix32(hashStr(h.key), day),
-        stage, strip, face: F.face, at: placeOf(stage), prev: null, notBefore: -Infinity,
+        stage, strip, face: F.face, cave: name, at: placeOf(stage), prev: null, notBefore: -Infinity,
         job: null, play: null, live: null, over: false, stood: stands, meta: got.meta, dist: 0, born: [], outs: [],
       };
       let prev = null;
@@ -2188,7 +2250,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
       if (!d || Math.abs(d[0] - t.off - v.a) >= 1.5) return;
       if (!v.stood) {
         const cars = drawn(t.v, this.f.live.V), rz = t.v.rz;
-        const F = this.faceOf(cars, rz ? (j) => (rz[j] ? rz[j][2] : null) : null);
+        const F = this.faceOf(cars, rz && !v.cave ? (j) => (rz[j] ? rz[j][2] : null) : null, v.cave);
         const got = F && F.face === v.face && this.doorsFor(cars, F, v.stage, v.strip.len);
         if (got) {
           v.stood = true;
@@ -2251,7 +2313,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
           const e = t.v;
           if (e) {
             const cars = drawn(e, f.live.V), rz = e.rz;
-            const F = this.faceOf(cars, rz ? (j) => (rz[j] ? rz[j][2] : null) : null);
+            const F = this.faceOf(cars, rz && !v.cave ? (j) => (rz[j] ? rz[j][2] : null) : null, v.cave);
             const got = F && F.face === v.face && this.doorsFor(cars, F, v.stage, v.strip.len);
             if (got) {
               if (got.doors.length === L.visit.doors.length) L.sim.doors(got.doors);
@@ -2279,7 +2341,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
       this.empties.clear();
       if (!this.visits.size) return;
       const f = this.f, byKey = new Map();
-      for (const p of f.stops.now.made) {
+      const all = f.stops.now.made.slice();
+      if (f.stops.caves) for (const c of f.stops.caves.values()) if (c.m) all.push(...c.m.made);
+      for (const p of all) {
         const stage = f.stops.stage(p);
         if (stage) byKey.set(stage.key, stage);
       }
@@ -2290,7 +2354,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
           const at = placeOf(stage);
           const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) * v.at.k <= 0.5;
           if (near(at.a, v.at.a) && near(at.b, v.at.b)) {
-            const strip = root.ChaseStops.strip(stage, v.face);
+            const strip = root.ChaseStops.strip(stage, v.face, true);
             if (strip && !strip.gated) { v.stage = stage; v.strip = strip; v.at = at; keep = true; }
           }
         }
@@ -2298,9 +2362,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
       }
     }
 
-    // at most KEPT solved visits and BYTES of walks, the oldest first out
+    // at most KEPT solved visits and BYTES of walks
     trim() {
-      const solved = [...this.visits.values()].filter((v) => v.play).sort((a, b) => a.b - b.b);
+      const sec = this.lastSec, E = this.f.eye, m = new Map();
+      for (const v of this.visits.values()) if (v.play) m.set(v, (sec > v.play.tracks.t1 + 1 ? 1e6 : 0) + Math.hypot(E.x - v.at.mid[0], E.y - v.at.mid[1]) * v.at.k + 0.2 * Math.max(0, v.a - sec)); // those of the past go first, then the farthest and the latest
+      const solved = [...m.keys()].sort((a, b) => m.get(b) - m.get(a));
       const size = (v) => v.play.tracks.keys.byteLength + v.play.tracks.off.byteLength;
       let bytes = 0, n = solved.length;
       for (const v of solved) bytes += size(v);
@@ -2320,13 +2386,102 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
         v.dist = Math.max(0, Math.hypot(E.x - v.at.mid[0], E.y - v.at.mid[1]) * v.at.k - v.stage.len / 2);
         list.push(v);
       }
-      list.sort((a, b) => a.dist - b.dist);
-      if (list.length > SHOWN) list.length = SHOWN;
+      // near ones first, by 40 m; of those at the same distance the ones with a train, then the next to have one
+      const when = (v) => (v.live || (sec >= v.a - 20 && sec <= Math.min(v.b + 15, v.a + 90)) ? 0 : Math.min(Math.abs(sec - v.a), Math.abs(sec - v.b)));
+      list.sort((a, b) => (Math.floor(a.dist / 40) - Math.floor(b.dist / 40)) || when(a) - when(b));
+      const most = SHOWN[this.f.strong ? 1 : 0];
+      this.queue = list.slice(0, 2 * most); // solved before they are shown
+      if (list.length > most) list.length = most;
       this.active = list;
     }
 
+    /* places on the platforms shown, near the eye, for the buildings that stand before them (look2 of chase.js makes those see-through): [[x, y of the world, z], ...] */
+    seats(most) {
+      const out = [], E = this.f.eye, o = {};
+      const seen = new Set();
+      for (const v of this.active) {
+        if (v.dist > 260 || seen.has(v.stage.key) || (v.cave && !this.f.caveOn) || !(v.play || v.live || v.job)) continue;
+        seen.add(v.stage.key);
+        const S = v.stage, step = 18;
+        for (let u = Math.min(9, S.len / 2); u < S.len; u += step) {
+          root.ChaseStops.stageAt(S, u, widthAt(S, u) / 2, o);
+          const x = S.ox + o.x / S.k, y = S.oy + o.y / S.k, d = Math.hypot(x - E.x, y - E.y) * S.k;
+          if (d < 300) out.push([x, y, o.z + 1.2, d]);
+        }
+      }
+      out.sort((a, b) => a[3] - b[3]);
+      if (out.length > most) out.length = most;
+      return out;
+    }
+
     /* ---------- solving, a slice a picture ---------- */
+    /* The walks are solved in workers (this same file, see worker.js of this folder): one stop takes up to a second. Without workers here, a slice a picture */
+    hands() {
+      if (this.pool !== undefined) return this.pool;
+      this.pool = null;
+      if (!root.Worker || !this.hooks.worker) return null;
+      try {
+        const L = [];
+        for (let i = 0; i < HANDS; i++) {
+          const h = { w: this.hooks.worker(), v: null, job: null };
+          h.w.onmessage = (e) => {
+            const v = h.v, job = h.job; h.v = h.job = null;
+            if (!v || !job) return;
+            job.sent = false; this.took = [Math.round(clock() - h.at), Math.round((e.data && e.data.ms) || 0)]; // ms: asked for, worked on
+            if (e.data && e.data.tracks) { if (v.job === job && !v.live) this.solved(v, job, e.data.tracks); } else this.noHands();
+          };
+          h.w.onerror = () => this.noHands();
+          L.push(h);
+        }
+        this.pool = L;
+      } catch (e) { this.noHands(); }
+      return this.pool;
+    }
+
+    noHands() {
+      const L = this.pool; this.pool = null;
+      if (L) for (const h of L) { if (h.job) h.job.sent = false; h.job = h.v = null; try { h.w.terminate(); } catch (e) { /* gone */ } }
+    }
+
+    // what is to be known of the visit before, for a job that begins. -> the walks of others still on the platform
+    before(v, job) {
+      const p = v.prev && this.visits.get(v.prev);
+      let from = job.visit.a - 1;
+      for (const g of job.visit.agents) if (g.role && g.ta - 1 < from) from = g.ta - 1;
+      if (p && (p.play || p.job)) job.visit.notBefore = (p.play || p.job).visit.close0;
+      return p && p.play && p.play.tracks.t1 > from ? [p.play.tracks] : [];
+    }
+
+    solved(v, job, tracks) {
+      v.play = { tracks, visit: job.visit, figs: job.figs, meta: job.meta, first4: firstThrough(tracks) };
+      v.job = null; v.outs = [];
+      this.sills(v);
+    }
+
+    give(L) {
+      for (const h of L) {
+        if (h.job) continue;
+        for (let v of this.queue) {
+          if (!v.job || v.live || v.job.sent) continue;
+          let held = false;
+          for (;;) {
+            const p = v.prev && this.visits.get(v.prev);
+            if (!p || !p.job || p.live || p.b + 90 <= v.a - AHEAD) break;
+            if (p.job.sent) { held = true; break; }
+            v = p;
+          }
+          if (held) continue;
+          const job = v.job, s = v.strip, others = this.before(v, job);
+          h.v = v; h.job = job; job.sent = true; job.gen = null; h.at = clock();
+          h.w.postMessage({ strip: { key: s.key, face: s.face, len: s.len, K: s.K, dep: s.dep, obs: s.obs, exits: s.exits, low: s.low }, visit: job.visit, others });
+          break;
+        }
+      }
+    }
+
     solve() {
+      const L = this.hands();
+      if (L) { this.give(L); return; }
       const load = this.f.load || 0;
       const budget = load > 20 ? 0 : load > 11 ? 1 : 2; // ms
       if (!budget) return;
@@ -2342,20 +2497,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
         }
         const job = v.job;
         if (!job.gen) {
-          const p = v.prev && this.visits.get(v.prev);
-          let from = job.visit.a - 1;
-          for (const g of job.visit.agents) if (g.role && g.ta - 1 < from) from = g.ta - 1;
-          const others = p && p.play && p.play.tracks.t1 > from ? [p.play.tracks] : [];
-          if (p && (p.play || p.job)) job.visit.notBefore = (p.play || p.job).visit.close0;
-          job.gen = P.Sim.solve(v.strip, job.visit, others);
+          job.gen = P.Sim.solve(v.strip, job.visit, this.before(v, job));
         }
         const r = job.gen.next();
-        if (r.done) {
-          v.play = { tracks: r.value, visit: job.visit, figs: job.figs, meta: job.meta, first4: firstThrough(r.value) };
-          v.job = null; v.outs = [];
-          this.sills(v);
-        }
+        if (r.done) this.solved(v, job, r.value);
       } while (clock() - start < budget);
+      this.solving += clock() - start;
     }
 
     /* ---------- playing back into the instance buffer ---------- */
@@ -2365,7 +2512,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
       this.eye[1] = (E.y - m.oy) * m.k;
       this.eye[2] = E.z1 != null ? E.z1 : (E.z || 0) + 30;
       for (const v of this.active) {
-        if (v.dist > REACH) continue;
+        if (v.dist > REACH || (v.cave && !this.f.caveOn)) continue;
         const before = this.n;
         if (v.live) this.fillLive(v, sec); else if (v.play) this.fillPlay(v, sec);
         if (this.n > before) this.shown++;
@@ -2444,9 +2591,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
     }
 
     free(gl) {
+      this.noHands(); this.pool = this.broken ? null : undefined; this.queue = [];
       const d = this.draw3;
       this.draw3 = null; this.drawn = null; this.gl = null;
-      this.visits.clear(); this.empties.clear(); this.active = [];
+      this.visits.clear(); this.empties.clear(); this.fars.clear(); this.later.clear(); this.active = [];
       this.n = 0; this.shown = 0; this.m = null; this.ver = null;
       this.buf = new Float32Array(96 * 12);
       if (d) d.lost(gl);
@@ -2467,3 +2615,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
   P.Riders = Riders;
   if (typeof module !== 'undefined' && module.exports) module.exports = Riders;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+/* In a worker this same file only solves walks (ChaseRiders.Sim): { strip, visit, others } -> { tracks } or { error } */
+if (typeof WorkerGlobalScope !== 'undefined' && typeof self !== 'undefined' && self instanceof WorkerGlobalScope) {
+  self.onmessage = (e) => {
+    const at = performance.now();
+    try {
+      const g = self.ChaseRiders.Sim.solve(e.data.strip, e.data.visit, e.data.others); let r;
+      do r = g.next(); while (!r.done);
+      const t = r.value;
+      self.postMessage({ tracks: t, ms: performance.now() - at }, [t.keys.buffer, t.off.buffer].filter((b, i, a) => a.indexOf(b) === i));
+    } catch (err) { self.postMessage({ error: String((err && err.message) || err) }); }
+  };
+}
