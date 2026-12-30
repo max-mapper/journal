@@ -72,11 +72,11 @@
       total += a + b;
     }
 
-    // the cap of the whole stop: one at a time from the fullest door, boarders first
+    // the cap of the whole stop: one at a time from the fullest door, from the larger of its two groups, so that people still get off and on
     while (total > o.cap) {
       let best = 0;
       for (let j = 1; j < k; j++) if (A[j] + B[j] > A[best] + B[best]) best = j;
-      if (B[best] > 0) B[best]--; else A[best]--;
+      if (B[best] >= A[best]) B[best]--; else A[best]--;
       total--;
     }
     return { A, B, W, n: total };
@@ -1558,7 +1558,10 @@ function place(m, lod, i, o) {
   const gear = o.gear, age = o.age, fur = o.fur;
   if ((part === 14 && sp === 5 && (age !== 1 || fur >= 2)) || (part === 15 && gear !== 1) || (part >= 16 && part <= 18 && gear !== 2) || (part === 19 && gear !== 3) || (part === 20 && gear !== 4) || (part === 21 && gear !== 5)) return null;
   const seat = gear === 2, g = seat ? 0 : o.gait, ph = o.phase, old = age === 2;
-  const wf = 0.82 + 0.5 * o.build, df = 0.85 + 0.55 * o.build;
+  // build 0 to 1: thin to round; over 1: obese (fat 0 to 1): belly, thick legs, arms held off the body
+  const b1 = Math.min(o.build, 1), fat = Math.max(o.build - 1, 0), wf = 0.82 + 0.5 * b1 + 0.28 * fat, df = 0.85 + 0.55 * b1 + 0.35 * fat;
+  const ab = seat || gear === 3 ? 0 : 0.28 * fat, away = (v, side) => { v[1] += side * ab * Math.max(J.shz - v[2], 0); };
+  const torso = (v) => { const t = clamp((v[2] - J.leg) / (J.shz - J.leg), 0, 1), w = fat * (t < 0.3 ? 0.7 + t : (1 - t) / 0.7); v[0] *= df * (v[0] > 0 ? 1 + 0.55 * w : 1); v[1] *= wf * (1 + 0.2 * w); };
   const L = legPose(ph, g, old), R = legPose(ph + 0.5, g, old);
   const inStance = ph - Math.floor(ph), ths = inStance >= 0.25 && inStance < 0.75 ? L.th : R.th;
   const S = seat ? J.leg * 0.5 + 0.03 - J.leg : -J.leg * (1 - Math.cos(ths));
@@ -1576,21 +1579,22 @@ function place(m, lod, i, o) {
     return [swing, 0.15];
   };
   const arm = (v, side, lower) => { const a = armPose(side); if (lower) rotXZ(v, 0, J.shz - J.arm / 2, a[1]); rotXZ(v, 0, J.shz, a[0]); };
-  const hand = (side) => { const v = [0, side * J.shy * wf, J.shz - J.arm]; arm(v, side, true); upper(v); return v; };
+  const hand = (side) => { const v = [0, side * (J.shy * wf + ab * J.arm), J.shz - J.arm]; arm(v, side, true); upper(v); return v; };
 
-  if (lod === 2) { if (part === 0) { q[0] *= df; q[1] *= wf; } else q[1] *= wf; q[2] += S; }
+  if (lod === 2) { if (part === 0) torso(q); else q[1] *= wf; q[2] += S; }
   else if (part >= 6 && part <= 9) {
     const left = part < 8, lower = part === 7 || part === 9, W = left ? L : R;
     let th = W.th, kn = lod === 0 ? W.kn : 0, ks = J.knee;
     if (seat) { th = lod === 0 ? Math.PI / 2 : 1.1; kn = lod === 0 ? Math.PI / 2 : 0; ks = 1; }
+    if (tone !== 2) q[0] *= 1 + 0.5 * fat;
     if (tone === 2 && (lod === 1 || lower)) { // the foot stays level
       if (lod === 0) { const a = th - ks * kn; q[0] += J.leg / 2 * (Math.sin(th) + Math.sin(a)); q[2] += J.leg - J.leg / 2 * (Math.cos(th) + Math.cos(a)); }
       else { q[0] += J.leg * Math.sin(th); q[2] += J.leg * (1 - Math.cos(th)); }
     } else { if (lower) rotXZ(q, 0, J.leg / 2, -ks * kn); rotXZ(q, 0, J.leg, th); }
     q[1] *= wf; q[2] += S;
   }
-  else if (part >= 2 && part <= 5) { arm(q, part < 4 ? 1 : -1, lod === 0 && (part === 3 || part === 5)); q[1] *= wf; upper(q); }
-  else if (part === 0) { q[0] *= df; q[1] *= wf; upper(q); }
+  else if (part >= 2 && part <= 5) { q[1] *= wf; away(q, part < 4 ? 1 : -1); arm(q, part < 4 ? 1 : -1, lod === 0 && (part === 3 || part === 5)); upper(q); }
+  else if (part === 0) { torso(q); upper(q); }
   else if (part === 1 || (part >= 11 && part <= 14)) {
     if (age === 0) { q[0] = J.headX + (q[0] - J.headX) * CHILD_HEAD; q[1] *= CHILD_HEAD; q[2] = 1 + (q[2] - 1) * CHILD_HEAD; }
     q[1] *= 1 + (wf - 1) * 0.3; upper(q);
@@ -1599,13 +1603,13 @@ function place(m, lod, i, o) {
   else if (part === 21) { q[0] *= df; q[1] *= wf; upper(q); }
   else if (part === 15) { // the stick goes from the hand to the floor, the tip forward once a cycle
     const H0 = J.shz - J.arm, t = clamp(1 - q[2] / H0, 0, 1), a = hand(-1);
-    const tip = [a[0] + 0.07 + 0.1 * L.x * g, -J.shy * wf, 0.05 * L.bend * g];
+    const tip = [a[0] + 0.07 + 0.1 * L.x * g, -J.shy * wf - ab * J.arm, 0.05 * L.bend * g];
     q[0] += a[0] + (tip[0] - a[0]) * t; q[1] += J.shy + a[1] + (tip[1] - a[1]) * t; q[2] = a[2] + (tip[2] - a[2]) * t;
   }
   else if (part === 20) { const a = hand(1); q[0] += a[0]; q[1] += a[1] - J.shy; q[2] += a[2] - (J.shz - J.arm); }
   else if (part === 16) q[1] *= wf;
   else if (part === 17 || part === 18) { rotXZ(q, WHEEL_X, WHEEL_R, -o.dist / (WHEEL_R * o.h)); q[1] *= wf; }
-  else if (part === 19) { q[1] *= wf; if (tone === 5) q[0] += PRAM_AHEAD / o.h - PRAM_REF; }
+  else if (part === 19) { q[1] *= 0.82 + 0.5 * b1; if (tone === 5) q[0] += PRAM_AHEAD / o.h - PRAM_REF; }
   const size = o.h * clamp(o.show === undefined ? 1 : o.show, 0, 1);
   return [q[0] * size, q[1] * size, q[2] * size];
 }
@@ -1625,7 +1629,7 @@ out vec3 col; out vec3 rel;
 ${table('JA', joints.map((j) => [j.leg, j.shz, j.shy, j.arm]))}
 ${table('JB', joints.map((j) => [j.knee, j.roll, j.headX, 0]))}
 const vec3 CLOTH[12] = vec3[12](${CLOTH.map(v3).join(', ')});
-int sp, age, gear, fur; float leg, shz, shy, armL, knee, roll, headX, g, ph, wf, df, S, xL, xR, bendL, dist, gait; bool seat, old;
+int sp, age, gear, fur; float leg, shz, shy, armL, knee, roll, headX, g, ph, wf, df, fat, ab, S, xL, xR, bendL, dist, gait; bool seat, old;
 void legPhase(float p, out float x, out float bend) { p = fract(p);
   if (p >= 0.25 && p < 0.75) { x = 1.0 - 4.0 * (p - 0.25); bend = 0.0; } else { float w = fract(p + 0.25) * 2.0; x = -cos(3.14159265 * w); bend = sin(3.14159265 * w); } }
 float hip(float x) { return asin(x * (old ? ${f(HIP_STEP * OLD_STEP / 2)} : ${f(HIP_STEP / 2)}) * g); }
@@ -1641,7 +1645,9 @@ vec2 armPose(float side) {
   if (gear == 4 && side > 0.0) return vec2(swing * 0.3, 0.0);
   return vec2(swing, 0.15); }
 void arm(inout vec3 v, float side, bool lower) { vec2 a = armPose(side); if (lower) rotXZ(v, 0.0, shz - armL * 0.5, a.y); rotXZ(v, 0.0, shz, a.x); }
-vec3 hand(float side) { vec3 v = vec3(0.0, side * shy * wf, shz - armL); arm(v, side, true); upper(v); return v; }
+void torso(inout vec3 v) { float t = clamp((v.z - leg) / (shz - leg), 0.0, 1.0), w = fat * (t < 0.3 ? 0.7 + t : (1.0 - t) / 0.7);
+  v.x *= df * (v.x > 0.0 ? 1.0 + 0.55 * w : 1.0); v.y *= wf * (1.0 + 0.2 * w); }
+vec3 hand(float side) { vec3 v = vec3(0.0, side * (shy * wf + ab * armL), shz - armL); arm(v, side, true); upper(v); return v; }
 void main() {
   int part = int(pt.x + 0.5), tone = int(pt.y + 0.5), k8 = int(ic.x + 0.5), k9 = int(ic.y + 0.5);
   sp = k8 % 16; age = (k8 / 16) % 4; gear = k8 / 64; fur = k9 % 4; int cloth = (k9 / 4) % 12;
@@ -1649,33 +1655,35 @@ void main() {
   vec4 t = texelFetch(F, ivec2(gl_VertexID, sp), 0); vec3 q = t.xyz;
   leg = JA[sp].x; shz = JA[sp].y; shy = JA[sp].z; armL = JA[sp].w; knee = JB[sp].x; roll = JB[sp].y; headX = JB[sp].z;
   float h = ib.z, build = ib.w, show = clamp(ic.z, 0.0, 1.0); ph = ib.x; gait = ib.y; dist = ic.w;
-  seat = gear == 2; old = age == 2; g = seat ? 0.0 : gait; wf = 0.82 + 0.5 * build; df = 0.85 + 0.55 * build;
+  seat = gear == 2; old = age == 2; g = seat ? 0.0 : gait;
+  float b1 = min(build, 1.0); fat = max(build - 1.0, 0.0); wf = 0.82 + 0.5 * b1 + 0.28 * fat; df = 0.85 + 0.55 * b1 + 0.35 * fat; ab = seat || gear == 3 ? 0.0 : 0.28 * fat;
   float bendR; legPhase(ph, xL, bendL); legPhase(ph + 0.5, xR, bendR);
   float thL = hip(xL), thR = hip(xR), p0 = fract(ph), ths = (p0 >= 0.25 && p0 < 0.75) ? thL : thR;
   S = seat ? leg * 0.5 + 0.03 - leg : -leg * (1.0 - cos(ths));
-  if (lod == 2) { if (part == 0) q.x *= df; q.y *= wf; q.z += S; }
+  if (lod == 2) { if (part == 0) torso(q); else q.y *= wf; q.z += S; }
   else if (part >= 6 && part <= 9) {
     bool left = part < 8, lower = part == 7 || part == 9;
     float th = left ? thL : thR, kn = lod == 0 ? (left ? bendL : bendR) * ${f(KNEE)} * g : 0.0, ks = knee;
     if (seat) { th = lod == 0 ? 1.5707963 : 1.1; kn = lod == 0 ? 1.5707963 : 0.0; ks = 1.0; }
+    if (tone != 2) q.x *= 1.0 + 0.5 * fat;
     if (tone == 2 && (lod == 1 || lower)) {
       if (lod == 0) { float a = th - ks * kn; q.x += leg * 0.5 * (sin(th) + sin(a)); q.z += leg - leg * 0.5 * (cos(th) + cos(a)); }
       else { q.x += leg * sin(th); q.z += leg * (1.0 - cos(th)); } }
     else { if (lower) rotXZ(q, 0.0, leg * 0.5, -ks * kn); rotXZ(q, 0.0, leg, th); }
     q.y *= wf; q.z += S; }
-  else if (part >= 2 && part <= 5) { arm(q, part < 4 ? 1.0 : -1.0, lod == 0 && (part == 3 || part == 5)); q.y *= wf; upper(q); }
-  else if (part == 0) { q.x *= df; q.y *= wf; upper(q); }
+  else if (part >= 2 && part <= 5) { float side = part < 4 ? 1.0 : -1.0; q.y *= wf; q.y += side * ab * max(shz - q.z, 0.0); arm(q, side, lod == 0 && (part == 3 || part == 5)); upper(q); }
+  else if (part == 0) { torso(q); upper(q); }
   else if (part == 1 || (part >= 11 && part <= 14)) {
     if (age == 0) { q.x = headX + (q.x - headX) * ${f(CHILD_HEAD)}; q.y *= ${f(CHILD_HEAD)}; q.z = 1.0 + (q.z - 1.0) * ${f(CHILD_HEAD)}; }
     q.y *= 1.0 + (wf - 1.0) * 0.3; upper(q); }
   else if (part == 10) { q.y *= wf; upper(q); }
   else if (part == 21) { q.x *= df; q.y *= wf; upper(q); }
-  else if (part == 15) { float H0 = shz - armL, u = clamp(1.0 - q.z / H0, 0.0, 1.0); vec3 a = hand(-1.0), tip = vec3(a.x + 0.07 + 0.1 * xL * g, -shy * wf, 0.05 * bendL * g);
+  else if (part == 15) { float H0 = shz - armL, u = clamp(1.0 - q.z / H0, 0.0, 1.0); vec3 a = hand(-1.0), tip = vec3(a.x + 0.07 + 0.1 * xL * g, -shy * wf - ab * armL, 0.05 * bendL * g);
     q = vec3(q.x, q.y + shy, 0.0) + mix(a, tip, u); }
   else if (part == 20) { q += hand(1.0) - vec3(0.0, shy, shz - armL); }
   else if (part == 16) q.y *= wf;
   else if (part == 17 || part == 18) { rotXZ(q, ${f(WHEEL_X)}, ${f(WHEEL_R)}, -dist / (${f(WHEEL_R)} * h)); q.y *= wf; }
-  else if (part == 19) { q.y *= wf; if (tone == 5) q.x += ${f(PRAM_AHEAD)} / h - ${f(PRAM_REF)}; }
+  else if (part == 19) { q.y *= 0.82 + 0.5 * b1; if (tone == 5) q.x += ${f(PRAM_AHEAD)} / h - ${f(PRAM_REF)}; }
   q *= h * show;
   vec2 fwd = vec2(cos(ia.w), sin(ia.w)); /* y of the platform frame points south, so left of forward is (sin, -cos) */
   vec3 p = ia.xyz + vec3(fwd * q.x + vec2(fwd.y, -fwd.x) * q.y, q.z);
@@ -1695,7 +1703,8 @@ function make(seed, o) {
   const s = SPECIES[sp];
   const a = r(1), age = a < 0.12 ? 0 : a < 0.82 ? 1 : 2;
   const h = clamp(s.h * (0.9 + 0.22 * r(2)) * (age === 0 ? 0.6 + 0.18 * r(3) : age === 2 ? 0.96 : 1), 0.55, 2.1);
-  const build = clamp(0.45 + ((r(4) + r(5) + r(6)) / 3 - 0.5) * 1.6 + s.build, 0, 1);
+  // about one in seven is obese (one child in twelve), from clearly heavy to very heavy; the rest thin to round
+  const build = r(14) < (age === 0 ? 0.08 : 0.15) ? 1.35 + 0.65 * r(15) : clamp(0.45 + ((r(4) + r(5) + r(6)) / 3 - 0.5) * 1.6 + s.build, 0, 1);
   let gear = 0;
   if (age === 2 && r(7) < 0.22) gear = 1;
   else if (r(8) < 0.02) gear = 2;
@@ -1705,16 +1714,17 @@ function make(seed, o) {
   if (o && o.gear === 0) gear = 0;
   const fur = mix32(seed >>> 0, 12) % 4, cloth = mix32(seed >>> 0, 13) % 12;
   const fig = { sp, age, gear, h, build, fur, cloth };
-  const wide = (s.wid + 2 * s.arm[2]) * h * (0.82 + 0.5 * build), deep = s.dep * h * (0.85 + 0.55 * build);
-  fig.r = gear === 2 ? 0.45 : gear === 3 ? 0.5 : clamp(Math.max(wide, deep) / 2 + 0.03, 0.17, 0.5);
+  const b1 = Math.min(build, 1), fat = Math.max(build - 1, 0);
+  const wide = (s.wid + 2 * s.arm[2]) * h * (0.82 + 0.5 * b1 + 0.28 * fat), deep = s.dep * h * (0.85 + 0.55 * b1 + 0.35 * fat) * (1 + 0.27 * fat);
+  fig.r = gear === 2 ? 0.45 + 0.05 * fat : gear === 3 ? 0.5 : clamp(Math.max(wide, deep) / 2 + 0.03, 0.17, fat ? 0.6 : 0.5);
   fig.leg = h * s.leg;
   let v0 = 1.25 * Math.sqrt(fig.leg / 0.85);
   if (gear === 2) v0 = 0.9;
-  else v0 *= (age === 0 ? 0.95 : age === 2 ? 0.78 : 1) * (gear === 1 ? 0.7 : gear === 3 ? 0.85 : 1);
+  else v0 *= (age === 0 ? 0.95 : age === 2 ? 0.78 : 1) * (gear === 1 ? 0.7 : gear === 3 ? 0.85 : 1) * (1 - 0.18 * fat);
   fig.v0 = clamp(v0, 0.4, 1.6);
   fig.acc = gear === 1 || gear === 2 ? 0.8 : gear === 3 ? 0.9 : 1.2;
   fig.turn = gear === 2 || gear === 3 ? 1.5 : 3.5;
-  fig.wide = gear === 2 || gear === 3 ? 1 : 0;
+  fig.wide = gear === 2 || gear === 3 || (fat && fig.r > 0.45) ? 1 : 0; // goes through a door alone
   fig.cycle = 2 * HIP_STEP * fig.leg * (age === 2 ? OLD_STEP : 1);
   fig.k8 = sp + 16 * age + 64 * gear;
   fig.k9 = fur + 4 * cloth;
