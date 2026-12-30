@@ -121,6 +121,21 @@
       if (last) { const q = other(this.after(t)); if (q && stop(q, 0) && st(q, 0) === st(t, i)) b = q.t0 + q.p.tm[1]; }
       return s >= a && s < b ? [a, b] : null; }
 
+    /* for the passengers (riders.js): the stop at which train t stands at second s of its service day, or else the next one it reaches. -> null | { i, a, b, st, sec, d, e, first, key }. null: no further stop.
+       a, b: as dwell gives them. sec, d, e: the section it leaves over (e 0), or, where it ends, the one it came by (e 1); d 1: run from b to a. first: no piece of the train ends here before it.
+       The same rule for the key as keyOf of build/japan-riders.mjs, which counts the trains for engine/riders.json: change both together. Changes nothing */
+    stopOf(t, s) { const p = t.p, tm = p.tm, c = p.code, n = c.length, x = s - t.t0; if (!n) return null; let i = 0; if (x >= tm[0]) { i = t.hx > 0 && t.hx < n && x >= tm[2 * t.hx] ? t.hx : 0; while (i < n - 1 && x >= tm[2 * i + 2]) i++; }
+      const stop = (q, j) => q.p.code[j] >= 0 && !(+q.p.est[j] & 4), st = (q, j) => this.stationAt(q.p.R.ids, q.p.R.ds, q.p.code[j] + q.p.R.x0), other = (id) => { const q = id == null ? null : this.trains.get(id); return q && this.on(q, t.off > 0) ? q : null; };
+      for (; i < n; i++) { if (!stop(t, i)) continue; const last = i === n - 1, here = st(t, i); let a = t.t0 + tm[2 * i], b = last ? t.t1 : t.t0 + tm[2 * i + 1], first = i === 0 ? 1 : 0, q = null;
+        if (i === 0) { const w = other(this.before(t)); if (w) { const j = w.p.code.length - 1; if (stop(w, j) && st(w, j) === here) { a = w.t0 + w.p.tm[2 * j]; first = 0; } } }
+        if (last) { const g = other(this.after(t)); if (g && stop(g, 0) && st(g, 0) === here) { q = g; b = g.t0 + g.p.tm[1]; } }
+        if (!(s < b)) continue;
+        const R = p.R, k = c[i] + R.x0; let sec, d, e = 0;
+        if (k < R.ids.length) { sec = R.ids[k]; d = R.ds[k] ? 1 : 0; }
+        else { const Q = q && q.p.R, m = q ? q.p.code[0] + Q.x0 : 0; if (q && m < Q.ids.length) { sec = Q.ids[m]; d = Q.ds[m] ? 1 : 0; } else { sec = R.ids[k - 1]; d = R.ds[k - 1] ? 1 : 0; e = 1; } }
+        return { i, a, b, st: here, sec, d, e, first, key: here + ':' + sec + ':' + (d * 2 + e) + ':' + Math.round(a - t.off) }; }
+      return null; }
+
     // ---------- geometry of one section in travel direction d (0: from a to b)
     // the drawn line, stretched to the real length: for dots, and for paths where the track file is not there
     line(id, d) { const key = id * 2 + d; let G = this.geo.get(key); if (G) return G; const N = this.net, j = N.at.get(id), n = (N.O[j + 1] - N.O[j]) >> 1, X = new Float64Array(n), Y = new Float64Array(n), S = new Float64Array(n); let hair = null; for (let i = 0; i < n; i++) { const q = N.O[j] + 2 * (d ? n - 1 - i : i); X[i] = N.P[q] / 1e5; Y[i] = N.P[q + 1] / 1e5; if (i) S[i] = S[i - 1] + Math.hypot((X[i] - X[i - 1]) * MX * Math.cos(((Y[i] + Y[i - 1]) / 2) * RAD), (Y[i] - Y[i - 1]) * MY); }

@@ -5,23 +5,44 @@
   'use strict';
   const NX = 22, NJ = 13, FX = 6, FJ = 5, NG = 10; // stations along a car and points of half a section: near, far; pieces of gear on a roof
   // places in a row of the shape texture (metres): near grid, far grid, gear, head, places of the pictures (roof, end, front left, front right), the sheet above the roof [x, height, x, height]
-  const FAR = NX * NJ, GEAR = FAR + FX * FJ, HEAD = GEAR + NG * 2, ROOF = HEAD + 1, END = HEAD + 2, FRONT = HEAD + 3, SHEET = HEAD + 5, PAGE = HEAD + 6 /* finer pictures (sharp.js): pages of roof, end, front left, front right */, FLOOR = HEAD + 7 /* the part of the floor with things under it: from x, to x, height of the floor */, HALF = HEAD + 8 /* from here once more as many: the direction in which the skin looks at every corner, for a smooth light */, JOIN = HALF * 2 /* where front and side drawing meet: for each end (49 places) lowest height, places a metre, 1 = there is one; then by height, from below: shift of the side view along the car, of the front across, of the side view up (metres), place of the join (cm behind the tip + half width in cm / 1000) */, DOOR = JOIN + 98 /* the passenger doors (DOORS): two places for the middles of 8 doors, then half the width of a door, from and to what height */, WIDE = DOOR + 3;
+  const FAR = NX * NJ, GEAR = FAR + FX * FJ, HEAD = GEAR + NG * 2, ROOF = HEAD + 1, END = HEAD + 2, FRONT = HEAD + 3, SHEET = HEAD + 5, PAGE = HEAD + 6 /* finer pictures (sharp.js): pages of roof, end, front left, front right */, FLOOR = HEAD + 7 /* the part of the floor with things under it: from x, to x, height of the floor */, HALF = HEAD + 8 /* from here once more as many: the direction in which the skin looks at every corner, for a smooth light */, JOIN = HALF * 2 /* where front and side drawing meet: for each end (49 places) lowest height, places a metre, 1 = there is one; then by height, from below: shift of the side view along the car, of the front across, of the side view up (metres), place of the join (cm behind the tip + half width in cm / 1000) */, DOOR = JOIN + 98 /* the passenger doors (doorRow): 8 places, one a door (middle, half width, from and to what height; half width 0: no door), then 2 places with the kinds of doors 0 to 3 and 4 to 7 */, WIDE = DOOR + 10;
   // what a face shows. SIDE: side view; HOLE: side view, clear where it is clear; CAB, CAB + 1: front at the left, right end; TAIL, TAIL + 1: car end; TOP: roof; DARK; SMEAR: no front drawn yet: the colours of the side view's edge; INK: contact strip. + 16: clear where the picture is clear (skirt, coupler)
   const SIDE = 0, HOLE = 1, CAB = 2, TAIL = 4, TOP = 6, DARK = 7, SMEAR = 8, INK = 9, MIX = 10; // MIX, MIX + 1: near a drawn cab (left, right end) the picture is chosen for every point, from the smooth direction of the skin: front, side view or roof. So the join is one clean line, not the edges of the faces. MIX + 2, + 3: the same where the car has no outlines of its own. MIX + 4: farther back on a body with outlines of its own, side view or roof only
   const BIG = { near: 1300, cars: 800, reach: 4200, high: 4096, ms: 3, roof: 256, shelves: { f: 3, e: 2, r: 24 } }, SMALL = { near: 700, cars: 260, reach: 2600, high: 2048, ms: 2, roof: 192, shelves: { f: 4, e: 2, r: 20 } };
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), mix = (a, b, k) => a + (b - a) * k;
 
-  /* ---------- passenger doors that slide open at a stop. A model without an entry here has none. JAPAN-3D.md, "Doors"
-     at: for every car of the file (the order of its "t") the middles of its doors, cm along the side drawing; w: width of a door (two leaves), cm; z: from and to what height over the rails, cm.
+  /* ---------- passenger doors that slide open at a stop. JAPAN-3D.md, "Doors"
+     The doors of all models are in doors.json beside this file (made by build/japan-doors.py from the drawing specifications; its form stands at the top of that script).
+     DOORS is what stays when that file does not come. at: for every car of the file (the order of its "t") the middles of its doors, cm along the side drawing; w: width of a door (two leaves), cm; z: from and to what height over the rails, cm.
      jr-e235: from the drawing specification of the model (drawings/specs/jr-e235.jsonc: cars Tc, Td, M, M, Mpp, Tc2) and its generator (floor 113 cm, door height 185 cm) */
   const E235 = { cab: [379, 735, 1229, 1723], car: [234, 728, 1222, 1716] };
   const DOORS = { 'jr-e235': { w: 130, z: [113, 298], at: [E235.cab, [238, 733, 1228, 1646], E235.car, E235.car, E235.car, E235.cab] } };
+  // one car: five numbers a door (x, w, z0, z1, k), metres; k: 2 two leaves, 1 or -1 one leaf that slides to +x or -x
+  const BUILT = new Map(Object.entries(DOORS).map(([id, D]) => [id, D.at.map((A) => { const d = new Float32Array(5 * A.length); A.forEach((x, i) => d.set([x / 100, D.w / 100, D.z[0] / 100, D.z[1] / 100, 2], 5 * i)); return d; })]));
+  let DATA = null, VER = 0 /* raised when the data changes: rows of the shape texture are then written again */, asked = false;
+  // a parsed doors.json -> the number of models in it
+  function doorData(json) {
+    const M = json && json.v === 1 && json.m; if (!M) return 0;
+    const all = new Map();
+    for (const id in M) all.set(id, M[id].map((r) => { const n = Array.isArray(r) ? Math.min(8, Math.floor((r.length - 1) / 5)) : 0; if (!n) return null; const d = new Float32Array(5 * n); for (let i = 0; i < 5 * n; i++) d[i] = i % 5 === 4 ? r[i + 1] : r[i + 1] / 100; return d; }));
+    DATA = all; VER++; return all.size;
+  }
+  const doorList = (id, row) => { const R = (DATA && DATA.get(id)) || BUILT.get(id); return (R && R[row]) || null; };
+  // where this file came from: doors.json is beside it, with the same ?v=. Empty in node and in the showroom: then nothing is asked for
+  const SELF = (root.document && root.document.currentScript && root.document.currentScript.src) || '';
+  function ask() {
+    if (asked) return; asked = true;
+    if (!/bodies\.js(\?|$)/.test(SELF) || !root.fetch) return;
+    root.fetch(SELF.replace(/bodies\.js(?=\?|$)/, 'doors.json')).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(doorData).catch((e) => { if (root.console) root.console.warn('3D doors: no doors.json', e); });
+  }
   // the numbers of one row of the shape texture (from place DOOR on); false: this car has no doors
-  function doorRow(id, row, o) { const D = DOORS[id], A = D && D.at[row]; if (!A) return false; for (let i = 0; i < 8; i++) o[DOOR * 4 + i] = i < A.length ? A[i] / 100 : -1000; o[(DOOR + 2) * 4] = D.w / 200; o[(DOOR + 2) * 4 + 1] = D.z[0] / 100; o[(DOOR + 2) * 4 + 2] = D.z[1] / 100; return true; }
+  function doorRow(id, row, o) { const d = doorList(id, row); if (!d) return false; for (let i = 0; i < 8; i++) { const j = 5 * i, at = (DOOR + i) * 4, on = j < d.length; o[at] = on ? d[j] : 0; o[at + 1] = on ? d[j + 1] / 2 : 0; o[at + 2] = on ? d[j + 2] : 0; o[at + 3] = on ? d[j + 3] : 0; o[(DOOR + 8) * 4 + i] = on ? d[j + 4] : 0; } return true; }
   /* The doors of a timetable train. Seconds: lead after the stop they begin to open, trail before it leaves they are shut again, move: one movement. A stop too short for all of it: everything is scaled down */
   const DOOR_TIME = { lead: 1, trail: 2, move: 2.5 };
   // how far (0 shut, 1 open) at second x of a stop from a to b: from the clock alone, so pause, speed and jumps in time need nothing
   function doorsOpen(x, a, b) { const T = DOOR_TIME, d = b - a; if (!(d > 0) || !(x > a && x < b)) return 0; const k = Math.min(1, d / (T.lead + 2 * T.move + T.trail)), u = clamp(Math.min(x - a - T.lead * k, b - T.trail * k - x) / (T.move * k), 0, 1); return u * u * (3 - 2 * u); }
+  // of a stop from a to b: when the doors are fully open, when they begin to shut, and by how much all times are scaled
+  function doorWindow(a, b) { const T = DOOR_TIME; if (!(b > a)) return { open0: a, close0: a, k: 0 }; const k = Math.min(1, (b - a) / (T.lead + 2 * T.move + T.trail)); return { open0: a + (T.lead + T.move) * k, close0: b - (T.trail + T.move) * k, k }; }
 
   /* ---------- the mesh: the same for all cars, the shape comes from the texture. Four numbers a corner: place in the row, place of the top of that section, side (-1, 1), kind + 16 * more.
      kinds 0 shell, 1 floor, 2 left cap, 3 right cap, 4 sheet for what stands on the roof, 5 the same past the end, 6 gear, 7 shadow. The last corner of both triangles of a face is the same one: it says what the face shows (flat values in the shader) */
@@ -92,8 +113,11 @@ void main(){ way = c.w; row = int(e.x + .5); int kind = int(a.w + .5), more = ki
   /* Open doors. way: its size is 1 for shut doors; 1 + how far (0 to 1) they are open on the side +y of the car, 3 + how far for the side -y. p: the place that the side drawing is read at.
      -> 0: no door here; 1: a leaf that has slid along the car: p is moved back to where it was drawn; 2: the opening, one looks inside. A leaf goes into the wall: nothing is ever drawn outside its door */
   const DOORGL = `int doorAt(inout vec3 p){ float v = abs(way) - 1.; if (v <= 0.) return 0; float q = v > 1.5 ? v - 2. : v; if (at.y * (v > 1.5 ? -1. : 1.) <= 0.) return 0;
-  vec4 S = texelFetch(shape, ivec2(${DOOR + 2}, jo.x), 0); if (at.z <= S.y || at.z >= S.z) return 0;
-  for (int i = 0; i < 2; i++) { vec4 d = vec4(p.x) - texelFetch(shape, ivec2(${DOOR} + i, jo.x), 0); for (int j = 0; j < 4; j++) if (abs(d[j]) < S.x) { float gap = q * S.x * .96; if (abs(d[j]) < gap) return 2; p.x -= sign(d[j]) * gap; return 1; } }
+  vec4 KA = texelFetch(shape, ivec2(${DOOR + 8}, jo.x), 0), KB = texelFetch(shape, ivec2(${DOOR + 9}, jo.x), 0);
+  for (int i = 0; i < 8; i++) { vec4 S = texelFetch(shape, ivec2(${DOOR} + i, jo.x), 0); /* middle, half width, from, to */ if (S.y <= 0.) break; float d = p.x - S.x; if (abs(d) >= S.y || at.z <= S.z || at.z >= S.w) continue;
+    float k = i < 4 ? KA[i] : KB[i - 4];
+    if (k > 1.5) { float gap = q * S.y * .96; if (abs(d) < gap) return 2; p.x -= sign(d) * gap; return 1; } /* two leaves, each to its side */
+    float g = q * 2. * S.y * .96; if (d * k + S.y < g) return 2; p.x -= k * g; return 1; } /* one leaf, towards k */
   return 0; }`;
   const FS = `#version 300 es
 precision highp float; precision highp int; in vec3 at; flat in float way; in float top; flat in vec4 side; flat in vec4 pic; flat in float light; flat in int face; flat in int page; flat in vec3 low; in vec3 sS; in float soft; flat in vec4 pic2; flat in vec4 mixk; in vec3 nl; flat in ivec3 jo; flat in vec2 jt; uniform highp sampler2D shape; uniform sampler2D tex; uniform sampler2D pics; out vec4 o;
@@ -120,9 +144,13 @@ void main(){ if (face == 32) { float a = .34 * (1. - light) * (1. - smoothstep(.
   const N = 16, ROWS = 1024; // numbers a car, cars of different shape at a time
   class Bodies {
     // get(name) -> Promise of the file as an object; strong: a large screen
-    constructor(get, strong) { this.get = get; this.set = strong ? BIG : SMALL; this.m = new Map(); this.busy = 0; this.gl = null; this.near = new Float32Array(256 * N); this.far = new Float32Array(256 * N); this.nn = this.nf = this.own = 0; this.lim = this.set.near; this.door = 0; this.noDoors = null; this.broken = null; this.bytes = 0; this.dead = false; }
+    constructor(get, strong) { this.get = get; this.set = strong ? BIG : SMALL; this.m = new Map(); this.busy = 0; this.gl = null; this.near = new Float32Array(256 * N); this.far = new Float32Array(256 * N); this.nn = this.nf = this.own = 0; this.lim = this.set.near; this.door = 0; this.noDoors = null; this.dv = 0 /* the door data that the rows of the texture have */; this.broken = null; this.bytes = 0; this.dead = false; }
     get n() { return this.nn + this.nf; }
-    hasDoors(id) { return !!DOORS[id]; }
+    hasDoors(id) { return !!((DATA && DATA.has(id)) || BUILT.has(id)); }
+    // the doors of one car -> { l: length, hw: half width of the body, d: five numbers a door }, metres. null: none, or not here yet (asking starts the loading)
+    doorsOf(id, row) { if (this.broken || this.noDoors) return null; ask(); const d = doorList(id, row); if (!d) return null; const q = this.m.get(id); if (!q || !q.T) { this.model(id, this.set.reach); return null; } const b = q.T.t[row]; return b ? { l: b.l / 100, hw: (b.w || q.w) / 200, d } : null; }
+    // the doors of rows that were written before doors.json was there
+    redoor(gl) { this.dv = VER; try { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.shape); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); const o = this.line; for (const q of this.m.values()) { if (q.state !== 4) continue; q.rows.forEach((r, i) => { if (!(r >= 0)) return; o.fill(0); if (doorRow(q.id, i, o)) gl.texSubImage2D(gl.TEXTURE_2D, 0, DOOR, r, WIDE - DOOR, 1, gl.RGBA, gl.FLOAT, o.subarray(DOOR * 4, WIDE * 4)); }); } } catch (e) { this.noDoors = e; } }
     doorsOpen(x, a, b) { return doorsOpen(x, a, b); }
     // the model of a car. d: metres to the camera; now it is wanted
     model(id, d) { let q = this.m.get(id); if (!q) { if (d > this.set.reach) return null; this.m.set(id, (q = { id, state: 0, d: 1e9, seen: 0, again: 0, T: null, slots: [], rows: [] })); } const now = this.now; if (q.seen !== now) { q.seen = now; q.d = d; } else if (d < q.d) q.d = d; return q; }
@@ -146,7 +174,7 @@ void main(){ if (face == 32) { float a = .34 * (1. - light) * (1. - smoothstep(.
     // the piece between two cars: as wide as a gangway, so that the car ends can be seen
     joint(o, i, rec) { const q = this.m.get(rec.m); if (!this.broken && q && q.state === 4) o[i + 3] = Math.min(0.88, (Math.min(q.w, ...q.T.t.map((b) => (b && b.w) || q.w)) / 200) * 0.7) * o[i + 7]; }
     // files: the nearest first. States: 0 wanted, 1 on its way, 2 here, 3 being drawn, 4 can be seen
-    load() { while (this.busy < 10) { let q = null; const t = performance.now(); for (const m of this.m.values()) if (m.state === 0 && m.seen === this.now && t > m.again && (!q || m.d < q.d)) q = m; if (!q) return; q.state = 1; this.busy++; this.get(q.id).then((T) => { if (!T || T.v !== 3 /* raised with every change of the form (own outlines; tables of the join): a page that is still open from before then says so instead of drawing nonsense */) throw new Error('bodies: ' + q.id); q.T = T; q.w = T.w; q.state = 2; }).catch(() => { q.state = 0; q.again = performance.now() + 20000; }).finally(() => { this.busy--; }); } }
+    load() { ask(); while (this.busy < 10) { let q = null; const t = performance.now(); for (const m of this.m.values()) if (m.state === 0 && m.seen === this.now && t > m.again && (!q || m.d < q.d)) q = m; if (!q) return; q.state = 1; this.busy++; this.get(q.id).then((T) => { if (!T || T.v !== 3 /* raised with every change of the form (own outlines; tables of the join): a page that is still open from before then says so instead of drawing nonsense */) throw new Error('bodies: ' + q.id); q.T = T; q.w = T.w; q.state = 2; }).catch(() => { q.state = 0; q.again = performance.now() + 20000; }).finally(() => { this.busy--; }); } }
     free(q) { for (const [k, s] of q.slots) if (s) this.slots[k].push(s); for (const r of q.rows.slice().reverse()) if (r >= 0) this.rows.push(r); /* taken again at once, a model gets the same rows */ q.slots = []; q.rows = []; q.pg = null; if (q.state > 2) q.state = 2; }
     // a place for a picture; if there is none, that of a model that has not been in view for the longest time (8 s or more)
     room(list) { while (!list().length) { let old = null; for (const m of this.m.values()) if (m.state > 2 && this.now - m.seen > 8000 && (!old || m.seen < old.seen)) old = m; if (!old) return null; this.free(old); } return list().pop(); }
@@ -162,7 +190,7 @@ void main(){ if (face == 32) { float a = .34 * (1. - light) * (1. - smoothstep(.
       const tex = (unit, f, w, h, lv, near) => { const x = gl.createTexture(); gl.activeTexture(unit); gl.bindTexture(gl.TEXTURE_2D, x); gl.texStorage2D(gl.TEXTURE_2D, lv, f, w, h); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, near ? gl.NEAREST : gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, near ? gl.NEAREST : gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return x; }; this.shape = tex(gl.TEXTURE1, gl.RGBA32F, WIDE, ROWS, 1, true); this.pics = tex(gl.TEXTURE2, gl.RGBA8, 2048, this.set.high, 4, false); const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1));
       this.slots = slots(this.set); this.slot = SLOT(this.set); this.rows = [...Array(ROWS).keys()].reverse(); this.line = new Float32Array(WIDE * 4); const cv = (w, h) => { const c = doc.createElement('canvas'); c.width = w; c.height = h; return c; }; this.cv = cv(256, 176); this.cx = this.cv.getContext('2d', { willReadFrequently: true }); this.small = [1, 2, 3].map((l) => cv(256 >> l, 176 >> l)); this.sx = this.small.map((c) => c.getContext('2d', { willReadFrequently: true })); }
     // before the trains are drawn: files, pictures, the numbers of this frame. Leaves the active unit at 0
-    upload(gl) { if (this.broken) return; try { if (this.gl !== gl) { for (const q of this.m.values()) { q.slots = []; q.rows = []; q.pg = null; if (q.state > 2) q.state = 2; } this.init(gl); } this.load(); this.draw1(gl); if (this.turn) this.pages(gl); [[this.near, this.nn], [this.far, this.nf]].forEach(([a, n], i) => { if (!n) return; gl.bindBuffer(gl.ARRAY_BUFFER, this.bf[2 + i]); if (n * N > this.size[i]) { this.size[i] = a.length; gl.bufferData(gl.ARRAY_BUFFER, a.length * 4, gl.DYNAMIC_DRAW); } gl.bufferSubData(gl.ARRAY_BUFFER, 0, a, 0, n * N); });
+    upload(gl) { if (this.broken) return; try { if (this.gl !== gl) { for (const q of this.m.values()) { q.slots = []; q.rows = []; q.pg = null; if (q.state > 2) q.state = 2; } this.init(gl); } this.load(); this.draw1(gl); if (this.turn) this.pages(gl); if (this.dv !== VER) this.redoor(gl); [[this.near, this.nn], [this.far, this.nf]].forEach(([a, n], i) => { if (!n) return; gl.bindBuffer(gl.ARRAY_BUFFER, this.bf[2 + i]); if (n * N > this.size[i]) { this.size[i] = a.length; gl.bufferData(gl.ARRAY_BUFFER, a.length * 4, gl.DYNAMIC_DRAW); } gl.bufferSubData(gl.ARRAY_BUFFER, 0, a, 0, n * N); });
         // more cars close by than the screen should carry: the finer bodies end a little nearer
         this.lim = clamp(this.lim * (this.nn > this.set.cars ? 0.97 : this.nn < this.set.cars * 0.8 ? 1.01 : 1), 150, this.set.near); } catch (e) { this.off(e); } gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); }
     off(e) { this.broken = e; this.nn = this.nf = this.own = 0; if (root.console) root.console.warn('3D bodies are off', e); }
@@ -174,5 +202,5 @@ void main(){ if (face == 32) { float a = .34 * (1. - light) * (1. - smoothstep(.
     lost(gl) { const alive = gl && this.gl === gl && !gl.isContextLost(); if (alive) { gl.deleteTexture(this.shape); gl.deleteTexture(this.pics); for (const b of this.bf || []) gl.deleteBuffer(b); for (const v of this.va || []) gl.deleteVertexArray(v); gl.deleteProgram(this.p); } this.gl = null; for (const q of this.m.values()) { q.slots = []; q.rows = []; q.pg = null; if (q.state > 2) q.state = 2; } }
     state() { let ok = 0, wait = 0; for (const q of this.m.values()) { if (q.state === 4) ok++; else if (q.seen === this.now) wait++; } return { ok, wait, near: this.nn, far: this.nf, error: this.broken ? String(this.broken.message || this.broken) : null }; }
   }
-  const api = { Bodies, _: { DOORS, DOOR, DOORGL, DOOR_TIME, doorRow, doorsOpen, mesh, shape, paint, choose, slots, SLOT, VS, FS, WIDE, HEAD, JOIN, PAGE, GEAR, FAR, ROOF, END, FRONT, SHEET, NX, NJ, FX, FJ, NG, BIG, SMALL, N } }; if (typeof module !== 'undefined' && module.exports) module.exports = api; root.ChaseBodies = api;
+  const api = { Bodies, _: { DOORS, DOOR, DOORGL, DOOR_TIME, doorRow, doorsOpen, doorWindow, doorData, doorsOf: Bodies.prototype.doorsOf, mesh, shape, paint, choose, slots, SLOT, VS, FS, WIDE, HEAD, JOIN, PAGE, GEAR, FAR, ROOF, END, FRONT, SHEET, NX, NJ, FX, FJ, NG, BIG, SMALL, N } }; if (typeof module !== 'undefined' && module.exports) module.exports = api; root.ChaseBodies = api;
 })(typeof window !== 'undefined' ? window : globalThis);
