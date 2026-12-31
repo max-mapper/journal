@@ -239,7 +239,7 @@ void main(){ gl_Position = M * vec4(p, 1.); col = c.rgb; t = uv; on = p.xy * air
   const v3 = (c) => 'vec3(' + c.map((v) => v.toFixed(3)).join(', ') + ')';
   const FS = (mist) => `#version 300 es
 precision highp float; in vec3 col; in vec2 t; in vec2 on; flat in int kind; flat in float keep; in float cut; uniform sampler2D S; uniform sampler2D roof; uniform float has; uniform vec4 air; out vec4 o; ${mist}
-vec3 aerial(vec3 c){ return mix(c, vec3((c.r + c.g + c.b) / 3.), .2) * .93; } /* the tone of the ground and of the other roofs (GROUND of chase.js) */
+vec3 aerial(vec3 a){ if (haze[2].w < 0.) { float l = dot(a, vec3(.3, .59, .11)); a = vec3(.60, .60, .70) + (a - l) * 1.6 + (floor(l * 5. + .5) / 5. - .42) * .55; } vec3 c = a; return mix(c, vec3((c.r + c.g + c.b) / 3.), .2) * .93; } /* the tone of the ground and of the other roofs (GROUND of chase.js) */
 float cover(float a, float b, float d, float f) { /* how much of a pixel f wide round d lies between a and b: lines too fine for the pixels become their mean, nothing glitters */ return clamp((min(b, d + f * .5) - max(a, d - f * .5)) / f, 0., 1.); }
 void main(){ float f = max(fwidth(t.x), .0005); vec3 pic = texture(S, t).rgb; vec4 ph = texture(roof, on); /* all asked before any branch: the slopes they need are defined everywhere */ if (keep < 0. || (cut > 0. && cut > fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(.06711056, .00583715)))) * .98)) discard; vec3 c = col;
   if (air.w > 0.) { /* second time, the roof tops only: the aerial photo of one tile */ if (on.x < 0. || on.y < 0. || on.x >= 1. || on.y >= 1. || ph.a < .5) discard; c = mix(c, aerial(ph.rgb / ph.a), air.w); }
