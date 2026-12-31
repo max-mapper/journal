@@ -1,4 +1,4 @@
-/* Real fronts, car ends and roofs on the trains of the 3D view. Loaded by chase.js when 3D opens; plain JS, no dependencies, one global ChaseBodies.
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* Real fronts, car ends and roofs on the trains of the 3D view. Loaded by chase.js when 3D opens; plain JS, no dependencies, one global ChaseBodies.
    Data: bodies/<model>.json, made by build/japan-bodies.py (its form stands at the top of that script). How it works: JAPAN-3D.md, "Bodies from the drawings".
    A car whose file is here is drawn by this file alone (shadow too); all others keep the look of chase.js. Any error here switches this file off, nothing else. */
 (function (root) {

@@ -1,4 +1,4 @@
-/* trains-sound.js: the melodies of the stations. Shipped as transitshed/live/sound.js, loaded by trains-view.js when the page is ready. One global, TrainSound; plain JS, no dependencies.
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* trains-sound.js: the melodies of the stations. Shipped as transitshed/live/sound.js, loaded by trains-view.js when the page is ready. One global, TrainSound; plain JS, no dependencies.
    Two places, one format (melodies.json and one m4a a tune): the few melodies that are part of the site (live/melodies/), and a file that the viewer picks once (melodies.zip: stored, not compressed), which is kept in this browser and never sent. One tune is read at a time.
    1 the sources (the only place that knows where recordings come from)   2 what is in it, and which tune fits a stop   3 the player   4 the cards and the settings
    Other sounds (a file of its own, for example sounds of the ride): TrainSound.join(part), see README.md, "Sounds of others". */

@@ -1,4 +1,4 @@
-/* Photo buildings for the 3D map, the part beside the page (a worker): gets a tile of PLATEAU's 3D city model, unpacks it (Draco), turns it into metres round its middle and shrinks its photos. Loaded by photo.js.
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* Photo buildings for the 3D map, the part beside the page (a worker): gets a tile of PLATEAU's 3D city model, unpacks it (Draco), turns it into metres round its middle and shrinks its photos. Loaded by photo.js.
    In: { id, u, lat, side, fine }  or { stop: id }.  Out: { id, tile, bytes } or { id, error }. The Draco decoder is Google's, Apache 2.0, see draco-LICENSE.txt */
 (function (root) {
   'use strict';

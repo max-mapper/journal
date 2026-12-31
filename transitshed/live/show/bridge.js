@@ -1,4 +1,4 @@
-/* The showroom of the trains, scene "Red bridge in a gorge": a single track on a ledge high above a river, a side valley with a waterfall, and over it a red steel arch bridge.
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* The showroom of the trains, scene "Red bridge in a gorge": a single track on a ledge high above a river, a side valley with a waterfall, and over it a red steel arch bridge.
    All of it is made up, in the style of the mountain lines of central Japan; no real place and no real bridge is copied and no map data is used. Two times: an autumn afternoon, and a day of snow and mist.
    The river lies to the left of a train (the open side), the mountain to its right. The bridge is in the middle of the strip, where the track is straight. */
 (function (root) {

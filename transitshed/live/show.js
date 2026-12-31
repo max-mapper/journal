@@ -1,4 +1,4 @@
-/* The showroom of the trains: a 3D canvas of its own over the map. One train as a model that can be turned, running through a few made-up scenes.
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* The showroom of the trains: a 3D canvas of its own over the map. One train as a model that can be turned, running through a few made-up scenes.
    The page loads this file when the showroom is first opened (src/trains-show.js); this file loads the rest: show/gl.js (drawing kit), show/world.js (track, land, camera moves),
    show/train.js (the train from bodies/, cars/ and sharp/), show/ui.js and show/show.css (panels), show/models.json (gauge and colours), ../trains/<lang>.json (our texts), and one file a scene.
    Plain WebGL2, no library. Nothing here touches the map. How it works and how to add a scene: SHOW.md.

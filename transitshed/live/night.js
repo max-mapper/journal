@@ -1,4 +1,4 @@
-/* Night in the 3D view: sky, street lamps, glare. Loaded by chase.js at the first night (TrainChase.night(true)).
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* Night in the 3D view: sky, street lamps, glare. Loaded by chase.js at the first night (TrainChase.night(true)).
    After Tokyo Night Flight, https://github.com/libraz/tokyo-nightflight (MIT, Copyright (c) 2026 libraz; notice in THIRD-PARTY.txt): colours of lamps and rooms, occupancy of offices and flats, sky with moon, stars and lit cloud, glare round bright lights. Written anew for this map: no three.js, and only what the 3D view draws anyway.
    What is lit in the walls, trains and stations is in their own programs (glow, in MIST of chase.js; FRONT.fs). Which room is lit and where a lamp stands is made up; the streets are those of OpenStreetMap */
 (function (root) {

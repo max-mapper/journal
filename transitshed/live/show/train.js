@@ -1,4 +1,4 @@
-/* The showroom of the trains, part 2: one train as a 3D model, from the same files as the 3D view of the map.
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* The showroom of the trains, part 2: one train as a 3D model, from the same files as the 3D view of the map.
    Shape and fronts: bodies/<model>.json, with the code of bodies.js (mesh, shape, paint and its two shaders; nothing is copied, nothing in that file is changed).
    Sides: cars/<model>.webp at once, then painted again finer from sharp/<model>.json.gz by sharp.js as a worker.
    bodies.js is read into a scope of its own, so that the 3D view of the map finds its globals as before.

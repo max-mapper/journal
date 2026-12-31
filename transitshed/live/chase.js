@@ -1,4 +1,4 @@
-/* The train map in 3D: real terrain, the trains of train-live.js as bodies on it, free or behind a train. Loaded only when the viewer asks for it.
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* The train map in 3D: real terrain, the trains of train-live.js as bodies on it, free or behind a train. Loaded only when the viewer asks for it.
    Interface: CONTRACT.md, section n. How it works and what is simplified: JAPAN-3D.md. Plain JS, no dependencies but TrainLive and MapLibre GL JS 4.7.1.
    Nothing here may break the flat map: every step runs inside a try, and any error ends in the flat map. */
 (function (root) {

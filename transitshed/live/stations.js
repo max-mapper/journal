@@ -1,4 +1,4 @@
-/* The platforms of the stations in the 3D view (chase.js loads this file when 3D opens; without it the view is as before).
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* The platforms of the stations in the 3D view (chase.js loads this file when 3D opens; without it the view is as before).
    Files: stops/list.json and stops/<x>-<y>.json, made by build/japan-stations.mjs from the platform outlines of OpenStreetMap
    ((c) OpenStreetMap contributors, ODbL) and the stations of the map. Notes: JAPAN-3D.md, "Stations: platforms".
    Since 2026-12-28 trains and tracks are life size in 3D and lie where they really do. REAL are the place of a platform, its length and width, at which tracks it stands, that it has a roof,

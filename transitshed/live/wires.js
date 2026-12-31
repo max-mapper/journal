@@ -1,4 +1,4 @@
-/* The overhead wires of the 3D view: contact wire, messenger wire, droppers, poles and beams. Loaded by chase.js.
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* The overhead wires of the 3D view: contact wire, messenger wire, droppers, poles and beams. Loaded by chase.js.
    After https://github.com/alzin/japan-rail-sim (MIT, Copyright (c) 2026 alzin; notice in THIRD-PARTY.txt): heights of the wires, sag, beams over all tracks, a tube and an insulator over each. Written anew, no three.js.
    Real: which tracks have wires (wires.json, from OpenStreetMap, build/japan-wires.mjs) and where the tracks lie. ASSUMED: where the poles stand, their form, one messenger wire everywhere, that a side track has wires where its line has. */
 (function (root) {

@@ -1,4 +1,4 @@
-/* The station buildings in the 3D view (chase.js loads this file when 3D opens; without it the view is as before).
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* The station buildings in the 3D view (chase.js loads this file when 3D opens; without it the view is as before).
    Files: houses/list.json and houses/<x>-<y>.json, made by build/japan-houses.mjs from the outlines of OpenStreetMap ((c) OpenStreetMap contributors, ODbL).
    Notes: JAPAN-3D.md, "Station buildings".
    REAL: the outline and its place, the name of the station, the colour of its company or line, height, levels and colours where the data name them, and which tracks run under or over it.

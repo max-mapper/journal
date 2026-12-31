@@ -1,4 +1,4 @@
-/* The showroom of the trains (show.js), part 1: the drawing kit. Plain WebGL2, no library, one global TrainShow.
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* The showroom of the trains (show.js), part 1: the drawing kit. Plain WebGL2, no library, one global TrainShow.
    Here: numbers (matrices), programs, a builder for meshes, and the shaders that all scenes share (sky, land, wires, glow, shadow, veil).
    World: metres, z up, the track runs along +x. Colours are worked out as the screen shows them (no linear light), so a train keeps the colours of its drawing.
    How it is put together: SHOW.md. */

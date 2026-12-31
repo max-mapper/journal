@@ -1,4 +1,4 @@
-/* Below the ground and above it: where a line runs in a tunnel, in a cutting, on a bridge or a bank (engine/height/, made by build/japan-heights.mjs
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* Below the ground and above it: where a line runs in a tunnel, in a cutting, on a bridge or a bank (engine/height/, made by build/japan-heights.mjs
    from OpenStreetMap), how deep that is, and the cut in the ground through which a train below it is seen from above. Loaded by chase.js when 3D opens.
    The places are real (the ways of OpenStreetMap and their layer). The depths and heights are not in the data: HEIGHT.deep and HEIGHT.up are typical
    and marked as assumed in JAPAN-3D.md.

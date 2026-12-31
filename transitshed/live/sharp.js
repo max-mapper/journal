@@ -1,4 +1,4 @@
-/* Sharp trains close by. train-live.js loads this file when a car is drawn larger than its picture (16 points a metre), in the flat map and in 3D; plain JS, no dependencies, one global TrainSharp.
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* Sharp trains close by. train-live.js loads this file when a car is drawn larger than its picture (16 points a metre), in the flat map and in 3D; plain JS, no dependencies, one global TrainSharp.
    The picture of a car stays; over it come tiles of 512 x 256 points, painted from the shapes of the drawing (sharp/<model>.json.gz, made by build/japan-sharp.mjs; fronts, ends and roofs: bodies/<model>.json) at 32 to 1024 points a metre, only for
    what is on the screen. A table says for each row which tile lies where; where there is none, the picture shows. So nothing is ever missing, and nothing moves when a tile comes. How it works: SHARP.md.
    The same file is the worker that paints. Any error here switches this file off, nothing else. */

@@ -1,4 +1,4 @@
-// From trains a day to people at the doors (ChaseRiders.Plan). riders.json (build/japan-riders.mjs) holds the trains a day.
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ // From trains a day to people at the doors (ChaseRiders.Plan). riders.json (build/japan-riders.mjs) holds the trains a day.
 // All of the formula is ASSUMED. Only n, the trains a day, comes from the timetable. Pure: the same input gives the same people.
 ;(function (root) {
   'use strict';

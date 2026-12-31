@@ -1,0 +1,25 @@
+Train map of Japan and list of all trains (transitshed, trains)
+Copyright (c) 2026 Max Yasuda
+
+The pages, the program code, the side drawings of the trains and the 3D models made for this map are licensed under
+Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0).
+https://creativecommons.org/licenses/by-nc/4.0/
+You may share and change them if you name Max Yasuda, link to the licence and say what you changed. Commercial use is not allowed.
+
+This does not cover what was made by others. It keeps the licence or terms of its owner:
+- Data made from OpenStreetMap (tracks, lanes, stations, platforms, bridges, crossings, places, building outlines): (c) OpenStreetMap contributors, Open Database License (ODbL) 1.0
+- Lines and stations: National Land Numerical Information, MLIT. Heights and aerial photos: GSI. Photo buildings: Project PLATEAU, MLIT, CC BY 4.0
+- Timetables, trains a day, limited express stops and other data: see "All map credits" on the map
+- Station melodies (live/melodies): the rights belong to their composers, publishers and recorders
+- Sounds of the ride (live/ride): authors and licences are in live/ride/list.json
+- Parts after open source projects: live/THIRD-PARTY.txt. MapLibre GL JS: map-ui/maplibre-gl.LICENSE.txt. Draco: live/draco-LICENSE.txt
+- Names, liveries and marks of the railways belong to the railways
+
+----------------------------------------------------------------------
+
+日本の列車の地図・列車一覧
+© 2026 Max Yasuda
+
+ページ、プログラム、列車の側面図、この地図のために作った3Dモデルは、クリエイティブ・コモンズ 表示-非営利 4.0 国際（CC BY-NC 4.0）で提供します。
+https://creativecommons.org/licenses/by-nc/4.0/deed.ja
+他の人が作ったもの（OpenStreetMap などのデータ、駅メロディ、写真付きの建物、オープンソースの部分など）は対象外で、それぞれの権利者のライセンスや条件に従います。

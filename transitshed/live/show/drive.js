@@ -1,4 +1,4 @@
-/* The showroom of the trains, part 5: the viewer drives the train. Loaded at the first press of "Drive", together with live/drive.js (src/trains-drive.js), the driving of the map.
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* The showroom of the trains, part 5: the viewer drives the train. Loaded at the first press of "Drive", together with live/drive.js (src/trains-drive.js), the driving of the map.
    The lever, the numbers beside it, the train as a mass, the target speed, the arrow of the brake, the rules of a stop and all assumed values are those of that file; nothing of them is written again here.
    What the map has and the showroom has not is a timetable and an engine that knows a line. So this file makes a small line up, in the form of the engine (line() below), and take() of live/drive.js drives on it:
    - One stop in each strip of the scene, always at the same place (stop(meta) of the scene file: the platform by the sea, before the red bridge, beside the tea garden). The strip repeats, so the line has no end.

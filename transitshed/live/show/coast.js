@@ -1,4 +1,4 @@
-/* The showroom of the trains, scene "Sea at sunset": a single track on a sea wall, a tiny platform over the water, a road and a few houses under wooded hills, a shrine gate in the shallows.
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* The showroom of the trains, scene "Sea at sunset": a single track on a sea wall, a tiny platform over the water, a road and a few houses under wooded hills, a shrine gate in the shallows.
    All of it is made up, in the style of the coast lines of western Japan; no real place is copied and no map data is used. Two times: sunset, and a summer day.
    The sea lies to the left of a train (the open side); the sun stands low over it, a little ahead. */
 (function (root) {

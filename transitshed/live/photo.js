@@ -1,4 +1,4 @@
-/* Photo buildings for the 3D map: which tiles of PLATEAU's 3D city model (every city that has photos) are shown, when they are asked for and how they are drawn. Loaded by chase.js in 3D, only near a ward.
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* Photo buildings for the 3D map: which tiles of PLATEAU's 3D city model (every city that has photos) are shown, when they are asked for and how they are drawn. Loaded by chase.js in 3D, only near a ward.
    A tile holds a few large buildings of a big area (coarse) or all buildings of a small one (fine). Every building stands only once: as a photo building or as a plain one. Notes: JAPAN-3D.md */
 (function (root) {
   'use strict';

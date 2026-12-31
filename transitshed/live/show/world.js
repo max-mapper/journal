@@ -1,4 +1,4 @@
-/* The showroom of the trains, part 3: what scenes are built from. A line of track that repeats, the land beside it, ballast, rails, masts and wires, trees and houses,
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* The showroom of the trains, part 3: what scenes are built from. A line of track that repeats, the land beside it, ballast, rails, masts and wires, trees and houses,
    and the camera moves. A scene file (show/<name>.js) uses these and adds what is its own. All of it is made in code from numbers; no picture or model comes from elsewhere.
    A scene is a strip along +x that repeats after `L` metres, so a train can run for ever. Places across the strip are given as metres to the left (+) of the middle line. */
 (function (root) {

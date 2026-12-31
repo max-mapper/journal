@@ -1,4 +1,4 @@
-/* The driver's cab in first person: walls, windscreen, desk, one-handle master controller and three working displays. Loaded by drive.js (src/trains-drive.js) when somebody drives.
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* The driver's cab in first person: walls, windscreen, desk, one-handle master controller and three working displays. Loaded by drive.js (src/trains-drive.js) when somebody drives.
    After Japan Rail Sim (https://github.com/alzin/japan-rail-sim), src/render/train/cab.ts, body.ts and instruments.ts: Copyright (c) 2026 alzin, MIT License (THIRD-PARTY.txt).
    Its measures and displays, written anew without three.js. It is the cab of an E235 (colours after a photo: black round the displays, light grey desk, blue seat); every other train gets the same one (ASSUMED).
 

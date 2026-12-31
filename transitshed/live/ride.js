@@ -1,4 +1,4 @@
-/* The sounds of the ride of a followed train (live/ride.js, loaded after live/sound.js when the build has the part `ride`).
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* The sounds of the ride of a followed train (live/ride.js, loaded after live/sound.js when the build has the part `ride`).
 
    Real recordings only, nothing is made by the machine: live/ride/list.json names the pieces (build/japan-ride.py cuts them out of recordings with a free licence; their authors and licences are
    in the list and on the page under "About"). What this file does with them: it plays a piece from a place in it, repeats a loop, fades pieces into each other and sets how loud they are.

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
+<meta name="author" content="Max Yasuda"><meta name="copyright" content="© 2026 Max Yasuda, CC BY-NC 4.0"><link rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>Japan by train</title>
@@ -9,8 +10,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 26C10 26 10 8 28 8' fill='none' stroke='%231f5fbf' stroke-width='5'/%3E%3Ccircle cx='11' cy='20' r='5' fill='%23fff' stroke='%231c1e21' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="../map-ui/maplibre-gl.4.7.1.css">
-<link rel="stylesheet" href="../map-ui/map-ui.47d2da3590.css">
-<link rel="stylesheet" href="../map-ui/trains.555e6573e1.css">
+<link rel="stylesheet" href="../map-ui/map-ui.244e772571.css">
+<link rel="stylesheet" href="../map-ui/trains.84a8eda9ff.css">
 <script>
 // The network and the background map start downloading now, beside the map library. A failure is kept as { error } and shown in the list.
 window.__mapData = (function (get) { return { get: get, net: get('net.json'), style: get('https://tiles.openfreemap.org/styles/positron') }; })(function (u) { var c = new AbortController(), k = setTimeout(function () { c.abort(); }, 2e4); /* no answer in 20 s: failed, so "Try again" shows */ return fetch(u, { signal: c.signal }).then(function (r) { clearTimeout(k); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(function (e) { return { error: String(e && e.message || e) }; }); });
@@ -95,9 +96,9 @@ window.__mapData = (function (get) { return { get: get, net: get('net.json'), st
 })();
 window.MAP_PAGE.runs = "ec93400d"; // runs.json of this build: which trains run where
 window.MAP_PAGE.feet = "06a485d3"; // footprints.json of this build: the shapes of the stations
-window.MAP_PAGE.live = "567e2df3"; // live/ of this build: the moving trains
+window.MAP_PAGE.live = "3c42ab19"; // live/ of this build: the moving trains
 window.MAP_PAGE.hol = ["2026-12-30","2026-12-31","2027-01-01","2027-01-11","2027-02-11","2027-02-23","2027-03-22","2027-04-29","2027-05-03","2027-05-04","2027-05-05","2027-07-19","2027-08-11","2027-09-20","2027-09-23","2027-10-11","2027-11-03","2027-11-23","2027-12-30","2027-12-31"]; // days from Monday to Friday with the holiday timetable, without the days of single railways
 </script>
 <script src="../map-ui/maplibre-gl.4.7.1.js" defer></script>
-<script src="../map-ui/trains.0b12c9a3c3.js" defer></script>
+<script src="../map-ui/trains.239315c06a.js" defer></script>
 </body></html>

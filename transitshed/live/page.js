@@ -1,4 +1,4 @@
-/* trains-view.js: how much of the screen the map gets, and what lies under it. Put in front of trains-live.js by the build and shipped in the same file, transitshed/live/page.js.
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* trains-view.js: how much of the screen the map gets, and what lies under it. Put in front of trains-live.js by the build and shipped in the same file, transitshed/live/page.js.
    1. All panels away: one button (map, card of a train) hides the sidebar, the card and the buttons of the map, and uses the full screen of the browser where there is one. A small bar stays: the followed train, or only the button that brings the panels back.
    2. The sidebar and the card can be folded on their own.
    3. The background: map or aerial photo. T.base('photo' | 'map') sets it for the flat map, T.base() says which one it is. In 3D the ground is always the painted photo (paint.js); the choice for the flat map stays as it is and is back when 3D ends.

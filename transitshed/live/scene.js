@@ -1,4 +1,4 @@
-/* Things beside the track in the 3D view (chase.js loads this file when 3D opens; without it the view is as before).
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* Things beside the track in the 3D view (chase.js loads this file when 3D opens; without it the view is as before).
    1. Level crossings (fumikiri) at their real places: cross/index.json and cross/<x>-<y>.json, made by build/japan-crossings.mjs from OpenStreetMap
       (railway=level_crossing, railway=crossing; (c) OpenStreetMap contributors, ODbL). Notes: JAPAN-3D.md, "Level crossings".
    Nothing here moves the map, and nothing is drawn see-through. */

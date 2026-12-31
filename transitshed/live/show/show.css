@@ -1,4 +1,4 @@
-/* The showroom of the trains: its panels over the 3D canvas. Colours, corners and shadows are the tokens of the page (map-ui.css). */
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* The showroom of the trains: its panels over the 3D canvas. Colours, corners and shadows are the tokens of the page (map-ui.css). */
 .shw { position: fixed; inset: 0; z-index: 1000; background: #dfe6ec; color: var(--ink, #1c1e21); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif; overflow: hidden; -webkit-user-select: none; user-select: none; --gap: 10px; --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px); }
 .shw * { box-sizing: border-box; }
 .shw [hidden] { display: none !important; }

@@ -1,4 +1,4 @@
-/* The showroom of the trains, part 4: its panels. The canvas with touch, mouse and keys; the choice of a train (search, kinds, surprise me), of a scene and of a view; the facts of the train from our own texts.
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* The showroom of the trains, part 4: its panels. The canvas with touch, mouse and keys; the choice of a train (search, kinds, surprise me), of a scene and of a view; the facts of the train from our own texts.
    All texts in English and Japanese. Look: the tokens of the page (map-ui.css), with show.css. */
 (function (root) {
   'use strict';

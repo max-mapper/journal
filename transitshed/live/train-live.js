@@ -1,4 +1,4 @@
-/* Moving trains for all of Japan: a MapLibre GL JS 4.7.1 custom WebGL2 layer that puts every train where the timetable has it now.
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* Moving trains for all of Japan: a MapLibre GL JS 4.7.1 custom WebGL2 layer that puts every train where the timetable has it now.
    Data: ../CONTRACT.md, sections a to l. This interface: section m. Plain JS, no dependencies.
 
    const live = TrainLive.attach(map, {

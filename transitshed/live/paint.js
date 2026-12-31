@@ -1,4 +1,4 @@
-/* The painted world of the 3D view, an experiment (Max, 2026-12-31), after "Summer Cycle" by Prasenjit (StarKnightt), MIT: github.com/StarKnightt/summer-cycle.
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* The painted world of the 3D view, an experiment (Max, 2026-12-31), after "Summer Cycle" by Prasenjit (StarKnightt), MIT: github.com/StarKnightt/summer-cycle.
    Made by engine/paint/build.sh from engine/paint/*.js. Part 1: an aerial photo tile becomes a painted one, and says where trees and grass are. Runs in a worker.
    Everything comes from the photo of that place: nothing is invented but the size of a crown (from how much green stands together) and the brush. */
 (function (root) {

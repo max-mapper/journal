@@ -1,4 +1,4 @@
-/* The viewer drives the followed train. src/trains-drive.js -> live/drive.js, loaded when "Drive" is tapped (3D view of the map).
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* The viewer drives the followed train. src/trains-drive.js -> live/drive.js, loaded when "Drive" is tapped (3D view of the map).
 
    Controls, train and safety systems after Japan Rail Sim (github.com/alzin/japan-rail-sim; physics.ts, atc.ts, game.ts, hud.ts): Copyright (c) 2026 alzin,
    MIT License (THIRD-PARTY.txt). Written anew here, for trains that belong to a timetable and an engine of their own.

@@ -1,4 +1,4 @@
-/* The showroom of the trains, scene "Mt Fuji": a double track on a low bank across rice fields, a tea garden on a rise, a village, and a great mountain behind.
+/*! © 2026 Max Yasuda, CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/ (parts by others: LICENSE.txt) */ /* The showroom of the trains, scene "Mt Fuji": a double track on a low bank across rice fields, a tea garden on a rise, a village, and a great mountain behind.
    All of it is made up, in the style of the fields south of Mt Fuji; no real place is copied and no map data is used. Two times: a spring morning with water on the fields, an autumn afternoon with ripe rice.
    The mountain lies 21 km away at the side and behind, so that a train coming towards the eye has it over its roof. */
 (function (root) {
