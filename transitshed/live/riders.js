@@ -1888,13 +1888,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
   const NEW_A_SCAN = 4; // new visits made in one look (the rest in the next)
   const POSES = 12; // trains placed at their stop in one look
   const AGAIN = 1200; // ms until a stop that could not be made yet is tried again
-  const SHOWN = [9, 14]; // visits in work or shown: phone, strong
-  const CAP = [160, 260]; // people of one stop at most: phone, strong
+  const SHOWN = [20, 24]; // visits in work or shown: phone, strong. One that is shown stays: see choose()
+  const CAP = [110, 220]; // people of one stop at most: phone, strong (Max, 2026-12-31: rather fewer than some that disappear)
+  const FEW = 0.65; // times that for a stop planned while the device is slow
+  const LOTS = [440, 700]; // figures drawn: only those beyond NEARBY metres are thinned out for it, slowly
+  const NEARBY = 70;
   const KEPT = 32; // solved visits kept
-  const BYTES = 8 * 1024 * 1024; // of recorded walks
+  const BYTES = 12 * 1024 * 1024; // of recorded walks
   const REACH = 460; // m: figures farther from the eye are not filled in
   const AWAY = 300; // m: a driven train this far off ends its live visit
-  const Q = [1, 0.75, 0.5, 0.35, 0.2];
+  const Q = [1, 0.8, 0.6];
   const HANDS = 2; // workers that solve the walks
   const LONG = 75; // s of a stop in which people get on and off
   const WARM = 30; // s of a new live visit that are run ahead, 1 s a picture (ASSUMED)
@@ -1944,7 +1947,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
       this.buf = new Float32Array(96 * 12);
       this.n = 0; this.shown = 0; this.m = null; this.ver = null;
       this.data = 'wait'; this.asked = false; this.why = null; this.broken = null;
-      this.level = 0; this.pictures = 0; this.good = null; this.bad = null; this.rest = 0;
+      this.level = 0; this.pictures = 0; this.good = null; this.share = 1; this.close = this.wide = 0;
       this.pool = undefined; this.solving = 0; this.queue = []; // workers: undefined: not asked, null: none, else a list of { w, v, job }
       this.ms = 0; this.spent = 0; this.lastSec = null; this.lastScan = -Infinity;
       this.draw3 = null; this.gl = null; this.drawn = null; this.eye = [0, 0, 0];
@@ -1994,20 +1997,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
       } catch (e) { none(); }
     }
 
-    // fewer figures when the pictures take too long (load: smoothed ms of a picture, chase.js; 16.7 is the room at 60 a second).
-    // The figures cost under 1 ms, and the load is high for some seconds while a town comes in: so the limits lie near the room, and the way back up is quick
+    // when pictures take too long (load: smoothed ms of a picture, chase.js): fewer figures far away, fewer people for the next trains. Nobody who stands near is ever taken away, and never all of them
+    // (until copy 170 all were gone for 10 s after 5 slow seconds; the figures cost under 1 ms, so that helped nothing)
     govern(now) {
       const load = this.f.load || 0;
       this.pictures++;
-      if (this.rest) { if (now < this.rest) return false; this.rest = 0; this.level = Q.length - 1; this.bad = null; }
-      // the rest of the map alone costs more than that on a slow phone: then half of the figures stay, unless the pictures really come late
-      if (this.pictures % 30 === 0 && (load > 14 || this.ms > 3)) { this.level = Math.max(this.level, Math.min(load > 22 || this.ms > 3 ? Q.length - 1 : 2, this.level + 1)); this.good = null; }
-      else if (this.level > 2 && load < 20 && this.ms < 2 && this.pictures % 60 === 0) this.level--;
-      if (load < 11.5 && this.ms < 2) { if (this.good == null) this.good = now; else if (now - this.good > 1500) { this.level = Math.max(0, this.level - 1); this.good = now; } } else this.good = null;
-      if (this.level === Q.length - 1 && load > 20) {
-        if (this.bad == null) this.bad = now; else if (now - this.bad > 5000) { this.rest = now + 10000; return false; }
-      } else this.bad = null;
-      return true;
+      if (this.pictures % 90 === 0 && load > 24) { this.level = Math.min(Q.length - 1, this.level + 1); this.good = null; }
+      if (load < 17) { if (this.good == null) this.good = now; else if (now - this.good > 4000) { this.level = Math.max(0, this.level - 1); this.good = now; } } else this.good = null;
     }
 
     picture(now) {
@@ -2015,7 +2011,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
       this.why = this.gate();
       if (this.why) return;
       if (!this.asked) this.load();
-      if (!this.govern(now)) { this.why = 'slow'; return; }
+      this.govern(now);
       const f = this.f, D = f.live.D, sec = D.ck.sec, m = f.stops.now;
       const ver = f.stops.ver + '/' + (f.stops.caveV || 0);
       if (ver !== this.ver || m !== this.m) { this.m = m; this.ver = ver; this.rebind(); }
@@ -2148,7 +2144,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
       const dayType = v.dayType, seed = v.seed;
       const c = P.Plan.count(h.st, h.sec, h.d, h.e, dayType);
       const nd = doors.length / 5;
-      const cap = CAP[f.strong ? 1 : 0]; // not fewer when pictures are slow: it is slow while a page opens, and these stay for minutes. gl.js draws fewer then
+      const cap = Math.round(CAP[f.strong ? 1 : 0] * (this.level > 1 ? FEW : 1));
       const N = P.Plan.people({ seed, n: c.n, hour: (((a / 3600) % 24) + 24) % 24, dayType, doors, open0: win.open0, close0: live ? win.open0 + 600 : shut, first: h.first, last: h.e, cap });
       const agents = [], figs = [], E = strip.exits, ne = E.length / 2;
       let m = 0;
@@ -2352,7 +2348,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
         let keep = false;
         if (stage) {
           const at = placeOf(stage);
-          const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) * v.at.k <= 0.5;
+          const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) * v.at.k <= 2;
           if (near(at.a, v.at.a) && near(at.b, v.at.b)) {
             const strip = root.ChaseStops.strip(stage, v.face, true);
             if (strip && !strip.gated) { v.stage = stage; v.strip = strip; v.at = at; keep = true; }
@@ -2368,10 +2364,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
       for (const v of this.visits.values()) if (v.play) m.set(v, (sec > v.play.tracks.t1 + 1 ? 1e6 : 0) + Math.hypot(E.x - v.at.mid[0], E.y - v.at.mid[1]) * v.at.k + 0.2 * Math.max(0, v.a - sec)); // those of the past go first, then the farthest and the latest
       const solved = [...m.keys()].sort((a, b) => m.get(b) - m.get(a));
       const size = (v) => v.play.tracks.keys.byteLength + v.play.tracks.off.byteLength;
-      let bytes = 0, n = solved.length;
+      let bytes = 0, n = solved.length; const seen = new Set(this.active);
       for (const v of solved) bytes += size(v);
       for (const v of solved) {
         if (n <= KEPT && bytes <= BYTES) break;
+        if (seen.has(v)) continue; // not from under the eyes of the viewer
         this.visits.delete(v.key); n--; bytes -= size(v);
       }
     }
@@ -2388,11 +2385,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
       }
       // near ones first, by 40 m; of those at the same distance the ones with a train, then the next to have one
       const when = (v) => (v.live || (sec >= v.a - 20 && sec <= Math.min(v.b + 15, v.a + 90)) ? 0 : Math.min(Math.abs(sec - v.a), Math.abs(sec - v.b)));
-      list.sort((a, b) => (Math.floor(a.dist / 40) - Math.floor(b.dist / 40)) || when(a) - when(b));
+      // who is shown already counts as 60 m nearer: crowds do not take turns while the viewer moves
+      const was = new Set(this.active), rank = (v) => Math.floor(Math.max(0, v.dist - (was.has(v) && v.play ? 60 : 0)) / 40);
+      list.sort((a, b) => rank(a) - rank(b) || (was.has(b) ? 1 : 0) - (was.has(a) ? 1 : 0) || when(a) - when(b));
       const most = SHOWN[this.f.strong ? 1 : 0];
       this.queue = list.slice(0, 2 * most); // solved before they are shown
-      if (list.length > most) list.length = most;
-      this.active = list;
+      // one that must go fades out first, one that comes fades in
+      const dt = clamp(this.f.dt || 0.016, 0, 0.1), on = new Set(list.slice(0, most)), out = [];
+      for (const v of list) { const goal = on.has(v) ? 1 : 0; if (v.fade === undefined) v.fade = goal && v.dist < 150 && !was.size ? 1 : 0; v.fade += clamp(goal - v.fade, -dt / 0.8, dt / 0.8); if (goal || (was.has(v) && v.fade > 0)) out.push(v); }
+      this.active = out;
     }
 
     /* places on the platforms shown, near the eye, for the buildings that stand before them (look2 of chase.js makes those see-through): [[x, y of the world, z], ...] */
@@ -2511,12 +2512,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
       this.eye[0] = (E.x - m.ox) * m.k;
       this.eye[1] = (E.y - m.oy) * m.k;
       this.eye[2] = E.z1 != null ? E.z1 : (E.z || 0) + 30;
+      this.close = this.wide = 0;
       for (const v of this.active) {
         if (v.dist > REACH || (v.cave && !this.f.caveOn)) continue;
         const before = this.n;
         if (v.live) this.fillLive(v, sec); else if (v.play) this.fillPlay(v, sec);
         if (this.n > before) this.shown++;
       }
+      // room for those far away: a share of them that changes slowly, always the same ones first
+      const most = LOTS[this.f.strong ? 1 : 0] * Q[this.level], goal = clamp((most - this.close) / Math.max(1, this.wide), 0.12, 1), K = (this.share += (goal - this.share) * (goal < this.share ? 0.06 : 0.02)), B = this.buf, E3 = this.eye;
+      for (let i = 0; i < this.n; i++) { const o = i * 12, d = Math.hypot(B[o] - E3[0], B[o + 1] - E3[1], B[o + 2] - E3[2]); if (d <= NEARBY) continue; const k = 1 + (K - 1) * clamp((d - NEARBY) / 40, 0, 1), rank = (B[o + 6] * 977.13 + B[o + 7] * 31.7) % 1; B[o + 10] *= clamp((k * 1.1 - rank) / 0.1, 0, 1) * clamp((436 - d) / 25, 0, 1); }
     }
 
     fillPlay(v, sec) {
@@ -2573,7 +2578,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
       B[at + 4] = turns - Math.floor(turns);
       B[at + 5] = clamp(s.speed / 0.25, 0, 1);
       B[at + 6] = fig.h; B[at + 7] = fig.build; B[at + 8] = fig.k8; B[at + 9] = fig.k9;
-      B[at + 10] = show;
+      B[at + 10] = show * (v.fade === undefined ? 1 : v.fade);
+      if ((X - E[0]) * (X - E[0]) + (Y - E[1]) * (Y - E[1]) + (Z - E[2]) * (Z - E[2]) > NEARBY * NEARBY) this.wide++; else this.close++;
       B[at + 11] = s.dist % 64;
       this.n++;
     }
@@ -2585,7 +2591,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = Draw;
         const start = clock(), m = this.m;
         if (!this.draw3) this.draw3 = new P.Draw(this.mist);
         this.gl = gl;
-        this.drawn = this.draw3.draw(gl, Float32Array.from(local(MVP, world, m.ox, m.oy, m.k)), haze, this.eye, this.buf, this.n, this.q);
+        this.drawn = this.draw3.draw(gl, Float32Array.from(local(MVP, world, m.ox, m.oy, m.k)), haze, this.eye, this.buf, this.n, 1);
         this.spent += clock() - start;
       } catch (e) { this.fail(e, gl); }
     }
