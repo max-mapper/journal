@@ -67,7 +67,7 @@
 .shw-bared .shw-msg.shw-soft { bottom: calc(var(--sab) + 24px); background: rgba(20, 24, 30, .62); color: #fff; box-shadow: none; }
 .shw-msg.shw-soft { top: auto; bottom: calc(var(--sab) + 150px); transform: translateX(-50%); padding: 8px 16px; border-radius: 20px; font-size: 14px; color: var(--ink2, #5b6068); }
 .shw:not(.shw-ready) .shw-msg.shw-soft { top: 42%; bottom: auto; }
-.shw-hint { position: absolute; left: 50%; bottom: calc(var(--sab) + 152px); transform: translateX(-50%); margin: 0; padding: 6px 14px; border-radius: 16px; background: rgba(20, 24, 30, .62); color: #fff; font-size: 13px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .6s; }
+.shw-hint { position: absolute; left: 50%; bottom: calc(var(--sab) + 152px); transform: translateX(-50%); margin: 0; padding: 6px 14px; border-radius: 16px; background: rgba(20, 24, 30, .62); color: #fff; font-size: 13px; width: max-content; max-width: calc(100vw - 24px); box-sizing: border-box; text-align: center; pointer-events: none; opacity: 0; transition: opacity .6s; }
 .shw-ready:not(.shw-used):not(.shw-wait) .shw-hint { opacity: 1; }
 .shw-unbare { position: absolute; right: calc(var(--gap) + var(--sar)); top: calc(var(--gap) + var(--sat)); opacity: .0; transition: opacity .3s; }
 .shw-unbare:focus-visible { opacity: 1; }
