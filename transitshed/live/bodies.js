@@ -263,6 +263,9 @@ void main(){ if (face == 32) { float a = .34 * (1. - light) * (1. - smoothstep(.
     { of: ['jr-e1'], text: 'E1: 3D model by n-rails (n-rails.net), changed', ja: 'E1系：n-rails（n-rails.net）の3Dモデルを改変', url: 'https://n-rails.net/' },
     { of: ['jr-e26'], text: 'E26: 3D model by れるらば (rerulaba), changed', ja: 'E26系：れるらば（rerulaba）の3Dモデルを改変', url: 'https://jyouban6101.wixsite.com/reruraba-rs' },
     { of: ['jr-kiha187', 'kintetsu-16600', 'kintetsu-22600'], text: 'KiHa 187, Kintetsu 16600 and 22600: 3D models by TOS (tos.aikotoba.jp), changed version', ja: 'キハ187系・近鉄16600系・22600系：TOS（tos.aikotoba.jp）の3Dモデルの改変版', url: 'https://tos.aikotoba.jp/' },
+    { of: ['meitetsu-8800'], text: 'Meitetsu 8800: 3D model by れるらば (rerulaba), changed', ja: '名鉄8800系：れるらば（rerulaba）の3Dモデルを改変', url: 'https://jyouban6101.wixsite.com/reruraba-rs' },
+    { of: ['tobu-1700', 'tobu-5700'], text: 'Tobu 1700 and 5700: 3D models by 髪ノ毛 (島北車両), changed', ja: '東武1700系・5700系：髪ノ毛（島北車両）の3Dモデルを改変', url: 'https://am14-101.jimdofree.com/railsim-pi/' },
+    { of: ['keihan-1900', 'keihan-3000-old'], text: 'Keihan 1900 and old 3000: 3D models by 伍ﾊﾁ (FIFTYEIGHT-FACTORY), changed', ja: '京阪1900系・3000系（初代）：伍ﾊﾁ（FIFTYEIGHT-FACTORY）の3Dモデルを改変', url: 'https://fiftyeight-factory.jimdofree.com/' },
   ];
   const api = { Bodies, MADE, _: { DOORS, DOOR, DOORGL, DOOR_TIME, doorRow, doorsOpen, doorWindow, doorData, doorsOf: Bodies.prototype.doorsOf, mesh, shape, paint, choose, slots, SLOT, VS, FS, section, noses, carFile, recolour, meshesOf, meshDoors, noseGl, noseDrop, noseDraw, NOSES, NOSE, WIDE, HEAD, JOIN, PAGE, GEAR, FAR, ROOF, END, FRONT, SHEET, NX, NJ, FX, FJ, NG, BIG, SMALL, N } }; if (typeof module !== 'undefined' && module.exports) module.exports = api; root.ChaseBodies = api;
 })(typeof window !== 'undefined' ? window : globalThis);

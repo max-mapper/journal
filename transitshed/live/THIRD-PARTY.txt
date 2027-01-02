@@ -119,3 +119,7 @@ E1 (meshes/jr-e1.json): 3D model by n-rails, https://n-rails.net/, changed. The 
 E26 (meshes/jr-e26.json): 3D model by れるらば (rerulaba, れるらば技研), https://jyouban6101.wixsite.com/reruraba-rs, changed.
 KiHa 187, Kintetsu 16600, Kintetsu 22600 (meshes/jr-kiha187.json, kintetsu-16600.json, kintetsu-22600.json):
 3D models by TOS (TOS ～Foresight～), https://tos.aikotoba.jp/, changed version / 改変版.
+Meitetsu 8800 (meshes/meitetsu-8800.json): 3D model by れるらば (rerulaba, れるらば技研), https://jyouban6101.wixsite.com/reruraba-rs, changed.
+Tobu 1700, Tobu 5700 (meshes/tobu-1700.json, tobu-5700.json): 3D models by 髪ノ毛 (島北車両), https://am14-101.jimdofree.com/railsim-pi/, changed.
+Keihan 1900, old Keihan 3000 (meshes/keihan-1900.json, keihan-3000-old.json):
+3D models by 伍ﾊﾁ (FIFTYEIGHT-FACTORY), https://fiftyeight-factory.jimdofree.com/, changed. Not for sale.
