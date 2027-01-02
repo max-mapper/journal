@@ -102,3 +102,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+----------------------------------------------------------------------
+
+The shape of the E5 and H5 trains (meshes/jr-e5.json) is from "E5 Shinkansen N scale" by ChitinCanOpener,
+https://www.printables.com/model/1372491, released under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
+Colours, windows, doors, lamps and the part under the nose were added here.
