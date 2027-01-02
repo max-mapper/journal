@@ -85,3 +85,5 @@
 .bath-i { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #d2452f; color: #fff; font: 700 15px/1 system-ui, sans-serif; font-style: normal; }
 .bath-row .km { grid-column: auto; margin-left: auto; font-size: 13px; color: var(--ink); white-space: nowrap; }
 .bath-card { padding: 0 16px 18px; font-size: 14.5px; line-height: 1.5; } .bath-card dl { margin: 10px 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; } .bath-card dt { font-weight: 700; } .bath-card dd { margin: 0; overflow-wrap: anywhere; } .bath-links { display: flex; flex-wrap: wrap; gap: 6px 18px; } .bath-links a { padding: 8px 0; }
+/* ropeways */
+.rope-i { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #0d6b70; color: #fff; } .rope-card .btn { margin-top: 8px; } .rope-pic { margin: 10px 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .rope-pic img { height: auto; max-width: 100%; }
