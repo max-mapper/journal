@@ -108,3 +108,14 @@ SOFTWARE.
 The shape of the E5 and H5 trains (meshes/jr-e5.json) is from "E5 Shinkansen N scale" by ChitinCanOpener,
 https://www.printables.com/model/1372491, released under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
 Colours, windows, doors, lamps and the part under the nose were added here.
+
+----------------------------------------------------------------------
+
+The shapes and the paint of these trains come from models that others made for railway simulators. All of them were
+changed here (2027-01): fewer triangles, paint as patches of colour; marks, displays, running gear and couplers left out.
+The mesh files are not under the licence of this site; the rights of the authors stay as they are.
+
+E1 (meshes/jr-e1.json): 3D model by n-rails, https://n-rails.net/, changed. The author has given up all rights.
+E26 (meshes/jr-e26.json): 3D model by れるらば (rerulaba, れるらば技研), https://jyouban6101.wixsite.com/reruraba-rs, changed.
+KiHa 187, Kintetsu 16600, Kintetsu 22600 (meshes/jr-kiha187.json, kintetsu-16600.json, kintetsu-22600.json):
+3D models by TOS (TOS ～Foresight～), https://tos.aikotoba.jp/, changed version / 改変版.
